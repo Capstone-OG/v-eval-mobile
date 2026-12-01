@@ -141,6 +141,19 @@
 - **Tối giản giao diện Thông báo & Xóa tab Cảnh báo thừa**:
   - Tối giản bảng màu `NotificationCenterModal.jsx` (cả danh sách và chi tiết thông báo) về tông trắng/xám Slate tối giản (`#FFFFFF`, `#F8FAFC`, `#E2E8F0`, chữ `#0F172A`/`#475569`), bỏ banner xanh đậm, bỏ các khung icon và badge sặc sỡ; chỉ giữ dấu chấm nhỏ nhận diện chưa xem.
   - Gỡ bỏ tab **Cảnh báo** bị trùng lặp ở thanh điều hướng đáy (`src/app/(tabs)/_layout.jsx`) và xóa các file thừa (`src/app/(tabs)/alerts.jsx`, `StudentAlertsScreen.jsx`, `ParentAlertsScreen.jsx`) vì toàn bộ thông báo đã tập trung tại Chuông thông báo kế bên Avatar.
+- **Tái thiết kế layout trang Hồ sơ cá nhân (`src/screens/shared/AccountScreen.jsx`)**:
+  - Kết nối `resource={resource}` vào `Page` để hỗ trợ kéo làm mới (pull-to-refresh) và trạng thái tải/lỗi đồng nhất.
+  - Thiết kế **Hero Identity Card** tinh gọn với khung Avatar, họ tên, email, nhãn vai trò/trạng thái hoạt động và thanh tóm tắt nhanh (Ngày tạo · Cơ sở/Vai trò).
+  - Nâng cấp 2 thẻ **Thông tin cá nhân** và **Thông tin học tập**: đưa nút `"Chỉnh sửa"` nhỏ gọn lên góc phải tiêu đề thẻ, phân bổ lưới 2 cột cho các chỉ số mục tiêu (`Mục tiêu ĐGNL / 1200`, `Giờ học / ngày`), danh sách dòng thông tin có icon định danh tinh tế, hiển thị mã tài khoản dạng monospace rõ ràng và sửa vị trí trường `Cơ sở` nằm đúng trong danh sách thông tin.
+  - Đưa thông báo thành công/lỗi lên đầu trang dạng banner có nút đóng; tối ưu form chỉnh sửa với 2 nút `Hủy` / `Lưu thay đổi` nằm ngang; bảo toàn 100% logic validate, API `updateProfile` / `updateStudentProfile` và đăng xuất.
+  - Tinh chỉnh toàn bộ nút bấm trên `AccountScreen.jsx`: nâng cấp nút `"Chỉnh sửa"` sang dạng soft-blue pill có độ nổi rõ ràng, chuyển cụm **Bảo mật tài khoản** (`Đổi email`, `Đổi mật khẩu`, `Quên mật khẩu? Đặt lại qua OTP`) thành danh sách hàng hành động có icon và mũi tên điều hướng gọn gàng, tinh gọn nút `Làm mới dữ liệu hồ sơ` và nút `Đăng xuất`; cho phép tên Cơ sở trong Hero Strip xuống tối đa 2 dòng tránh cắt chữ.
+  - Cân đối tỷ lệ **Top App Header (`src/components/ui.jsx`)**: căn chuẩn tỷ lệ thực ảnh logo `1877x838` (`108x48`, bỏ khoảng thụt thừa bên trái và phóng to cân xứng với trang), nâng kích thước nút Chuông và Avatar lên `42x42`, nâng nhẹ cỡ chữ H1 `pageTitle` (`28px`).
+  - **Nâng cấp Popup Modal chỉnh sửa hồ sơ (`AccountScreen.jsx`) & màn Đổi mật khẩu (`AccountSecurityScreen.jsx`)**:
+    - Chuyển chế độ chỉnh sửa Thông tin cá nhân và Thông tin học tập sang **Centered Modal Popup** nổi bật (header có icon định danh, hỗ trợ `KeyboardAvoidingView`, ô nhập liệu có icon & viền sáng khi focus, hiển thị lỗi ngay trong modal, cặp nút `Hủy`/`Lưu thay đổi` sắc nét).
+    - Gỡ bỏ dòng `Đổi email` không có backend endpoint khỏi thẻ Bảo mật tài khoản (đồng bộ hợp đồng API chỉ có `changePassword`).
+    - Tái thiết kế `AccountSecurityScreen.jsx` với nút quay lại hồ sơ, ô nhập mật khẩu có icon + nút ẩn/hiện mật khẩu, highlight khi focus và danh sách kiểm tra độ mạnh mật khẩu trực quan theo thời gian thực.
+    - **Khắc phục giật ô nhập & Tích hợp Lịch chọn Ngày thi dự kiến (`AccountScreen.jsx`)**: tách lớp nền backdrop `<Pressable style={StyleSheet.absoluteFill} />` ra phía sau `<View style={styles.modalCard}>` để triệt tiêu xung đột touch-responder gây giật bàn phím trên iOS; thay ô gõ tay `YYYY-MM-DD` bằng **Lịch chọn ngày trực quan** (chuyển tháng/năm, nút Hôm nay, lưới T2–CN, khóa không cho chọn hoặc quay về ngày/tháng/năm trong quá khứ kèm validate khi lưu, hiển thị `DD/MM/YYYY` và chuẩn hóa `YYYY-MM-DD` khi gửi API).
+    - **Chuẩn hóa nút Back trên Top App Header (`ui.jsx`, `ForgotPasswordScreen.jsx`, `AccountSecurityScreen.jsx`)**: thêm prop `onBack` / `backLabel` vào `Page` để hiển thị nút pill `‹ Quay lại` bo tròn nổi khối (`42px`, đồng bộ với nút Chuông & Avatar) ở góc trái Top App Header trên các màn con, bỏ dòng text quay lại lẻ dưới tiêu đề trang và loại bỏ nút quay lại thừa ở cuối thẻ `ForgotPasswordScreen`; dọn sạch OTP/mật khẩu tạm khi quay lại.
 - **Kiểm thử vận hành**:
   - Bổ sung 3 unit tests mới trong `tests/alerts.test.js`.
   - ESLint (`npm run lint`): 0 lỗi, 0 cảnh báo.
@@ -169,9 +182,28 @@
 - **Tối giản giao diện Thông báo & Xóa tab Cảnh báo thừa**:
   - Tối giản bảng màu `NotificationCenterModal.jsx` (cả danh sách và chi tiết thông báo) về tông trắng/xám Slate tối giản (`#FFFFFF`, `#F8FAFC`, `#E2E8F0`, chữ `#0F172A`/`#475569`), bỏ banner xanh đậm, bỏ các khung icon và badge sặc sỡ; chỉ giữ dấu chấm nhỏ nhận diện chưa xem.
   - Gỡ bỏ tab **Cảnh báo** bị trùng lặp ở thanh điều hướng đáy (`src/app/(tabs)/_layout.jsx`) và xóa các file thừa (`src/app/(tabs)/alerts.jsx`, `StudentAlertsScreen.jsx`, `ParentAlertsScreen.jsx`) vì toàn bộ thông báo đã tập trung tại Chuông thông báo kế bên Avatar.
+- **Tái thiết kế layout trang Hồ sơ cá nhân (`src/screens/shared/AccountScreen.jsx`)**:
+  - Kết nối `resource={resource}` vào `Page` để hỗ trợ kéo làm mới (pull-to-refresh) và trạng thái tải/lỗi đồng nhất.
+  - Thiết kế **Hero Identity Card** tinh gọn với khung Avatar, họ tên, email, nhãn vai trò/trạng thái hoạt động và thanh tóm tắt nhanh (Ngày tạo · Cơ sở/Vai trò).
+  - Nâng cấp 2 thẻ **Thông tin cá nhân** và **Thông tin học tập**: đưa nút `"Chỉnh sửa"` nhỏ gọn lên góc phải tiêu đề thẻ, phân bổ lưới 2 cột cho các chỉ số mục tiêu (`Mục tiêu ĐGNL / 1200`, `Giờ học / ngày`), danh sách dòng thông tin có icon định danh tinh tế, hiển thị mã tài khoản dạng monospace rõ ràng và sửa vị trí trường `Cơ sở` nằm đúng trong danh sách thông tin.
+  - Đưa thông báo thành công/lỗi lên đầu trang dạng banner có nút đóng; tối ưu form chỉnh sửa với 2 nút `Hủy` / `Lưu thay đổi` nằm ngang; bảo toàn 100% logic validate, API `updateProfile` / `updateStudentProfile` và đăng xuất.
+  - Tinh chỉnh toàn bộ nút bấm trên `AccountScreen.jsx`: nâng cấp nút `"Chỉnh sửa"` sang dạng soft-blue pill có độ nổi rõ ràng, chuyển cụm **Bảo mật tài khoản** (`Đổi email`, `Đổi mật khẩu`, `Quên mật khẩu? Đặt lại qua OTP`) thành danh sách hàng hành động có icon và mũi tên điều hướng gọn gàng, tinh gọn nút `Làm mới dữ liệu hồ sơ` và nút `Đăng xuất`; cho phép tên Cơ sở trong Hero Strip xuống tối đa 2 dòng tránh cắt chữ.
+  - Cân đối tỷ lệ **Top App Header (`src/components/ui.jsx`)**: căn chuẩn tỷ lệ thực ảnh logo `1877x838` (`108x48`, bỏ khoảng thụt thừa bên trái và phóng to cân xứng với trang), nâng kích thước nút Chuông và Avatar lên `42x42`, nâng nhẹ cỡ chữ H1 `pageTitle` (`28px`).
+  - **Nâng cấp Popup Modal chỉnh sửa hồ sơ (`AccountScreen.jsx`) & màn Đổi mật khẩu (`AccountSecurityScreen.jsx`)**:
+    - Chuyển chế độ chỉnh sửa Thông tin cá nhân và Thông tin học tập sang **Centered Modal Popup** nổi bật (header có icon định danh, hỗ trợ `KeyboardAvoidingView`, ô nhập liệu có icon & viền sáng khi focus, hiển thị lỗi ngay trong modal, cặp nút `Hủy`/`Lưu thay đổi` sắc nét).
+    - Gỡ bỏ dòng `Đổi email` không có backend endpoint khỏi thẻ Bảo mật tài khoản (đồng bộ hợp đồng API chỉ có `changePassword`).
+    - Tái thiết kế `AccountSecurityScreen.jsx` với nút quay lại hồ sơ, ô nhập mật khẩu có icon + nút ẩn/hiện mật khẩu, highlight khi focus và danh sách kiểm tra độ mạnh mật khẩu trực quan theo thời gian thực.
+    - **Khắc phục giật ô nhập & Tích hợp Lịch chọn Ngày thi dự kiến (`AccountScreen.jsx`)**: tách lớp nền backdrop `<Pressable style={StyleSheet.absoluteFill} />` ra phía sau `<View style={styles.modalCard}>` để triệt tiêu xung đột touch-responder gây giật bàn phím trên iOS; thay ô gõ tay `YYYY-MM-DD` bằng **Lịch chọn ngày trực quan** (chuyển tháng/năm, nút Hôm nay, lưới T2–CN, khóa không cho chọn hoặc quay về ngày/tháng/năm trong quá khứ kèm validate khi lưu, hiển thị `DD/MM/YYYY` và chuẩn hóa `YYYY-MM-DD` khi gửi API).
+    - **Chuẩn hóa nút Back trên Top App Header (`ui.jsx`, `ForgotPasswordScreen.jsx`, `AccountSecurityScreen.jsx`)**: thêm prop `onBack` / `backLabel` vào `Page` để hiển thị nút pill `‹ Quay lại` bo tròn nổi khối (`42px`, đồng bộ với nút Chuông & Avatar) ở góc trái Top App Header trên các màn con, bỏ dòng text quay lại lẻ dưới tiêu đề trang và loại bỏ nút quay lại thừa ở cuối thẻ `ForgotPasswordScreen`; dọn sạch OTP/mật khẩu tạm khi quay lại.
 - **Kiểm thử vận hành**:
   - Bổ sung 3 unit tests mới trong `tests/alerts.test.js`.
   - ESLint (`npm run lint`): 0 lỗi, 0 cảnh báo.
   - TypeScript check (`npm run check:js`): 0 lỗi.
   - Unit tests (`npm test`): 18/18 tests đạt.
   - Web export (`npm run export:web`): xuất bản thành công không lỗi. Không sửa đổi Backend hay Web Client.
+
+## [01/12/2026] - Giữ backend hiện có, gỡ đổi email
+
+- Theo yêu cầu người dùng, hoàn tác backend đổi email: controller, interface/template mail, command và 7 test mới đều được gỡ; tài liệu Identity trả về nội dung trước tác vụ. Các thay đổi đăng ký có sẵn từ trước được giữ nguyên.
+- Mobile bỏ nút/adapter/luồng đổi email; email chỉ xem như client hiện có. Giữ sửa hồ sơ, đổi mật khẩu và reset OTP dựa trên các endpoint backend đã tồn tại.
+- Kiểm chứng: ba file backend được sửa cho đổi email không còn diff; không còn tham chiếu change-email trong source. Mobile 19 test đạt; lint/check:js và iOS export được kiểm tra lại. Chưa thực hiện thay đổi tài khoản thật trên thiết bị. Không stage/commit/push.

@@ -198,6 +198,8 @@ export function Page({
   children,
   resource,
   headerRight,
+  onBack,
+  backLabel = 'Quay lại',
   hideHeader = false,
   showTopBar = true,
   backgroundGlow = true
@@ -227,51 +229,71 @@ export function Page({
         </View>
       )}
 
-      {/* Top App Header with Brand Logo, Notification Bell & User Profile Avatar (Khi đã đăng nhập) */}
-      {showTopBar && !!user && (
+      {/* Top App Header: Back button (on pushed sub-screens) or Brand Logo + Bell & Avatar */}
+      {showTopBar && (!!user || !!onBack) && (
         <View style={s.appHeader}>
-          <View style={s.appHeaderLogo}>
-            <BrandLogo width={116} height={32} />
-          </View>
-          <View style={s.appHeaderActions}>
+          {onBack ? (
             <TouchableOpacity
-              activeOpacity={0.8}
-              onPress={() => notifications?.openBell?.()}
-              style={s.appHeaderBellBtn}
+              activeOpacity={0.78}
+              onPress={onBack}
+              style={s.appHeaderBackBtn}
               accessibilityRole="button"
-              accessibilityLabel={
-                unreadCount > 0
-                  ? `Mở thông báo, có ${unreadCount} thông báo chưa xem`
-                  : 'Mở thông báo'
-              }
+              accessibilityLabel={backLabel}
             >
-              <Ionicons
-                name="notifications-outline"
-                size={20}
-                color={colors.ink}
-              />
-              {unreadCount > 0 && (
-                <View style={s.appHeaderBellBadge}>
-                  <Text style={s.appHeaderBellBadgeText}>
-                    {unreadCount > 9 ? '9+' : unreadCount}
-                  </Text>
-                </View>
-              )}
+              <Ionicons name="chevron-back" size={18} color={colors.ink} />
+              <Text style={s.appHeaderBackText}>{backLabel}</Text>
             </TouchableOpacity>
+          ) : (
+            <View style={s.appHeaderLogo}>
+              <BrandLogo width={108} height={48} />
+            </View>
+          )}
 
-            <TouchableOpacity
-              activeOpacity={0.8}
-              onPress={() => setProfileModalVisible(true)}
-              style={s.appHeaderAvatarBtn}
-              accessibilityRole="button"
-              accessibilityLabel="Mở menu tài khoản"
-            >
-              <View style={s.appHeaderAvatar}>
-                <Text style={s.appHeaderAvatarText}>{userInitials}</Text>
-              </View>
-              <View style={s.appHeaderOnlineDot} />
-            </TouchableOpacity>
-          </View>
+          {user ? (
+            <View style={s.appHeaderActions}>
+              <TouchableOpacity
+                activeOpacity={0.8}
+                onPress={() => notifications?.openBell?.()}
+                style={s.appHeaderBellBtn}
+                accessibilityRole="button"
+                accessibilityLabel={
+                  unreadCount > 0
+                    ? `Mở thông báo, có ${unreadCount} thông báo chưa xem`
+                    : 'Mở thông báo'
+                }
+              >
+                <Ionicons
+                  name="notifications-outline"
+                  size={21}
+                  color={colors.ink}
+                />
+                {unreadCount > 0 && (
+                  <View style={s.appHeaderBellBadge}>
+                    <Text style={s.appHeaderBellBadgeText}>
+                      {unreadCount > 9 ? '9+' : unreadCount}
+                    </Text>
+                  </View>
+                )}
+              </TouchableOpacity>
+
+              <TouchableOpacity
+                activeOpacity={0.8}
+                onPress={() => setProfileModalVisible(true)}
+                style={s.appHeaderAvatarBtn}
+                accessibilityRole="button"
+                accessibilityLabel="Mở menu tài khoản"
+              >
+                <View style={s.appHeaderAvatar}>
+                  <Text style={s.appHeaderAvatarText}>{userInitials}</Text>
+                </View>
+                <View style={s.appHeaderOnlineDot} />
+              </TouchableOpacity>
+            </View>
+          ) : (
+            <View style={s.appHeaderLogo}>
+              <BrandLogo width={92} height={41} />
+            </View>
+          )}
         </View>
       )}
 
@@ -448,8 +470,9 @@ export const s = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'space-between',
     paddingHorizontal: 20,
-    paddingTop: Platform.OS === 'ios' ? 6 : 10,
-    paddingBottom: 8,
+    paddingTop: Platform.OS === 'ios' ? 8 : 12,
+    paddingBottom: 10,
+    minHeight: 62,
     backgroundColor: 'transparent',
     zIndex: 10
   },
@@ -457,15 +480,47 @@ export const s = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center'
   },
+  appHeaderBackBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+    height: 42,
+    paddingLeft: 10,
+    paddingRight: 15,
+    borderRadius: 21,
+    backgroundColor: '#FFFFFF',
+    borderWidth: 1,
+    borderColor: '#E2E8F0',
+    ...Platform.select({
+      ios: {
+        shadowColor: '#0F172A',
+        shadowOffset: { width: 0, height: 3 },
+        shadowOpacity: 0.08,
+        shadowRadius: 6
+      },
+      android: {
+        elevation: 2.5
+      },
+      web: {
+        boxShadow: '0 3px 8px rgba(15, 23, 42, 0.07)'
+      }
+    })
+  },
+  appHeaderBackText: {
+    fontSize: 13.5,
+    fontWeight: '700',
+    color: colors.ink,
+    letterSpacing: -0.1
+  },
   appHeaderActions: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 10
   },
   appHeaderBellBtn: {
-    width: 38,
-    height: 38,
-    borderRadius: 19,
+    width: 42,
+    height: 42,
+    borderRadius: 21,
     backgroundColor: '#FFFFFF',
     borderWidth: 1,
     borderColor: '#E2E8F0',
@@ -475,26 +530,26 @@ export const s = StyleSheet.create({
     ...Platform.select({
       ios: {
         shadowColor: '#0F172A',
-        shadowOffset: { width: 0, height: 2 },
+        shadowOffset: { width: 0, height: 3 },
         shadowOpacity: 0.08,
-        shadowRadius: 4
+        shadowRadius: 6
       },
       android: {
-        elevation: 2
+        elevation: 2.5
       },
       web: {
-        boxShadow: '0 2px 6px rgba(15, 23, 42, 0.06)'
+        boxShadow: '0 3px 8px rgba(15, 23, 42, 0.07)'
       }
     })
   },
   appHeaderBellBadge: {
     position: 'absolute',
-    top: -3,
-    right: -3,
-    minWidth: 18,
-    height: 18,
+    top: -2,
+    right: -2,
+    minWidth: 19,
+    height: 19,
     paddingHorizontal: 4,
-    borderRadius: 9,
+    borderRadius: 10,
     backgroundColor: colors.rose,
     borderWidth: 2,
     borderColor: '#FFFFFF',
@@ -511,9 +566,9 @@ export const s = StyleSheet.create({
     position: 'relative'
   },
   appHeaderAvatar: {
-    width: 38,
-    height: 38,
-    borderRadius: 19,
+    width: 42,
+    height: 42,
+    borderRadius: 21,
     backgroundColor: '#1D4ED8',
     alignItems: 'center',
     justifyContent: 'center',
@@ -522,27 +577,30 @@ export const s = StyleSheet.create({
     ...Platform.select({
       ios: {
         shadowColor: '#1D4ED8',
-        shadowOffset: { width: 0, height: 2 },
-        shadowOpacity: 0.18,
-        shadowRadius: 4
+        shadowOffset: { width: 0, height: 3 },
+        shadowOpacity: 0.22,
+        shadowRadius: 6
       },
       android: {
-        elevation: 2
+        elevation: 3
+      },
+      web: {
+        boxShadow: '0 3px 10px rgba(29, 78, 216, 0.24)'
       }
     })
   },
   appHeaderAvatarText: {
-    fontSize: 14,
+    fontSize: 15,
     fontWeight: '800',
     color: '#FFFFFF',
     letterSpacing: 0.5
   },
   appHeaderOnlineDot: {
     position: 'absolute',
-    bottom: -1,
-    right: -1,
-    width: 11,
-    height: 11,
+    bottom: 0,
+    right: 0,
+    width: 12,
+    height: 12,
     borderRadius: 6,
     backgroundColor: '#10B981',
     borderWidth: 2,
@@ -661,41 +719,41 @@ export const s = StyleSheet.create({
     alignSelf: 'center'
   },
   pageHeader: {
-    paddingTop: 4,
-    paddingBottom: 2,
-    gap: 4
+    paddingTop: 6,
+    paddingBottom: 4,
+    gap: 5
   },
   pageEyebrowRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 5,
+    gap: 6,
     marginBottom: 1
   },
   pageEyebrowDot: {
-    width: 5,
-    height: 5,
-    borderRadius: 2.5,
+    width: 6,
+    height: 6,
+    borderRadius: 3,
     backgroundColor: colors.blue
   },
   pageEyebrowText: {
-    fontSize: 10,
+    fontSize: 11,
     fontWeight: '800',
     color: colors.blue,
-    letterSpacing: 1.0
+    letterSpacing: 1.1
   },
   pageTitle: {
-    fontSize: 27,
+    fontSize: 28,
     fontWeight: '900',
     color: '#0F172A',
     letterSpacing: -0.7,
-    lineHeight: 33
+    lineHeight: 35
   },
   pageSubtitle: {
-    fontSize: 13,
+    fontSize: 13.5,
     color: '#64748B',
     fontWeight: '500',
     marginTop: 2,
-    lineHeight: 18
+    lineHeight: 19
   },
   title: {
     fontSize: 16,

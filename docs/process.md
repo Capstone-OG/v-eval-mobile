@@ -27,6 +27,7 @@ Nguồn API: Identity auth; Practice Analytics, Schedules, Predictions và Early
 | Tái thiết kế UI/UX Mobile | Hoàn thành [27/11/2026] | Hiện đại hóa toàn diện giao diện Auth, Student, Parent, Shared và bottom tabs; bảo toàn 100% logic; pass 10/10 test, lint và type check |
 | Nâng cấp Lịch học & Khắc phục cấn Bottom Tab | Hoàn thành [30/11/2026] | Dùng useSafeAreaInsets nâng tab bar khỏi mép dưới; tái thiết kế StudentScheduleScreen với bộ chọn ngày T2-CN, thống kê ca học, bộ lọc trạng thái và modal chi tiết ca học chuẩn Web; lint/typecheck/12 test đạt 100% |
 | Chuông thông báo Header & Xem chi tiết | Hoàn thành [01/12/2026] | Thêm chuông thông báo + badge số chưa xem cạnh Avatar; tối giản UI danh sách & chi tiết thông báo tông trắng/Slate; xóa tab Cảnh báo trùng lặp ở bottom tab; tự đánh dấu đã xem qua Backend API PATCH /read (Học sinh) và lưu cục bộ thiết bị (Phụ huynh); 18/18 test, lint, check:js, web export đạt |
+| Tái thiết kế layout Hồ sơ cá nhân | Hoàn thành [01/12/2026] | Nâng cấp AccountScreen.jsx (Hero Card, Popup Modal chỉnh sửa tách backdrop hết giật iOS, Lịch chọn Ngày thi dự kiến T2-CN, lưới 2 cột mục tiêu, nút Chỉnh sửa soft-blue, thẻ Bảo mật gọn gàng), nâng cấp AccountSecurityScreen.jsx và cân đối Top Header (logo 108x48, chuông/avatar 42x42) trong ui.jsx |
 | Thiết bị thật / backend thật / signed build | Chờ nghiệm thu | Cần môi trường Gateway truy cập được, tài khoản test và thiết bị |
 
 Không tạo commit hoặc thay đổi trạng thái merge đang có sẵn ở System-Repo.
@@ -117,3 +118,14 @@ Theo yêu cầu bổ sung của người dùng, phần chỉ xem ở trên đư�
 | Chỉnh sửa cá nhân | Hoàn thành | Student/parent: tên tối đa 150 ký tự, số điện thoại Việt Nam, lưu/hủy, session sync |
 | Chỉnh sửa học tập | Hoàn thành | Student: trường tối đa 255 ký tự, mục tiêu, ngày thi hợp lệ, số giờ; bảo toàn campus |
 | Kiểm chứng | Đạt cục bộ | Lint/check:js, 18 test và Android export; chưa nghiệm thu cập nhật API thật trên thiết bị |
+## Bảo mật tài khoản [01/12/2026]
+
+Yêu cầu bổ sung của người dùng mở email đăng nhập từ chỉ xem sang đổi có xác thực. AccountSecurityScreen dùng adapter qua Bearer/refresh, không chỉnh email trong PUT hồ sơ chung. Gửi POST Users/me/change-email không OTP để yêu cầu mã; gửi cùng email/mật khẩu và OTP để xác nhận. Identity dùng Type CHANGE_EMAIL:userId với email đích để ràng buộc mã, tiêu thụ OTP và thu hồi refresh token cùng lần SaveChanges. Session mobile được xóa sau thành công; access token cũ hết hiệu lực theo TTL hiện hành. Đổi mật khẩu dùng endpoint sẵn có; không thay đổi chính sách thu hồi token của endpoint đổi mật khẩu. Reset OTP vẫn thu hồi refresh token theo backend hiện có.
+
+| Hạng mục | Trạng thái | Chi tiết |
+| --- | --- | --- |
+| Đổi email | Hoàn thành code | Password + OTP email mới; kiểm tra duy nhất, báo lỗi gửi mail, không trả OTP; restart Identity cần thiết |
+| Đổi mật khẩu | Hoàn thành code | Current/new/confirm, validation, ẩn mật khẩu, logout sau thành công |
+| Đặt lại mật khẩu | Hoàn thành code | Truy cập được từ tài khoản đã đăng nhập; OTP/reset và logout sau thành công |
+| Nghiệm thu | Đạt cục bộ | Identity build, 7 backend test, 19 mobile test, lint/check:js, Android/web export; SMTP/thiết bị thật chưa nghiệm thu |
+- Kiểm chứng bổ sung: iOS Hermes export cũng đạt tại .local_logs/account-security-ios; Android/iOS/web đều bundle thành công.

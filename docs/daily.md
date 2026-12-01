@@ -207,3 +207,13 @@
 - Theo yêu cầu người dùng, hoàn tác backend đổi email: controller, interface/template mail, command và 7 test mới đều được gỡ; tài liệu Identity trả về nội dung trước tác vụ. Các thay đổi đăng ký có sẵn từ trước được giữ nguyên.
 - Mobile bỏ nút/adapter/luồng đổi email; email chỉ xem như client hiện có. Giữ sửa hồ sơ, đổi mật khẩu và reset OTP dựa trên các endpoint backend đã tồn tại.
 - Kiểm chứng: ba file backend được sửa cho đổi email không còn diff; không còn tham chiếu change-email trong source. Mobile 19 test đạt; lint/check:js và iOS export được kiểm tra lại. Chưa thực hiện thay đổi tài khoản thật trên thiết bị. Không stage/commit/push.
+
+## [01/12/2026] - Refresh local LAN API address
+
+- Updated local .env API URL from stale 192.168.1.254:5212 to current Wi-Fi address 192.168.2.14:5212. No backend changes.
+- Confirmed Gateway listens on 0.0.0.0:5212 and GET /api/v1/campuses returns HTTP 200 through the current LAN address. Physical-device access remains to be confirmed after Expo restart/reload.
+
+
+## [01/12/2026] Mobile project setup checkpoint
+
+Versioned Expo SDK 58 package/lockfile, Router entry configuration, app icons and branding, example LAN environment and development guidance. Local .env, dependencies and build logs remain ignored. Verification of the complete working tree: lint, JavaScript checks, 19 tests and web export passed. No backend changes or push.

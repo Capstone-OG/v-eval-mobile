@@ -149,3 +149,12 @@ Validation: lint and JavaScript checks, 18 tests including update whitelisting/s
 The user requested that mobile mirror the existing client's supported account actions without backend extensions. All newly added email-change backend source and tests were removed; the controller and mail interface/implementation match their prior tracked versions. Identity documentation was restored to its pre-task state, and pre-existing registration changes were preserved. The isolated email-change build output was removed.
 
 Mobile no longer exposes email editing or calls change-email. Personal/academic updates, authenticated password change and OTP password recovery use existing endpoints only. The password screen preserves validation, masking, failure handling and logout after success. No database/account/mail actions were executed. Validation includes zero diff for the three email-change backend files, removed endpoint references and 19 passing mobile tests; lint/type checks and iOS bundle are rechecked. Earlier claims about adding an email-change API are withdrawn.
+
+## [01/12/2026] Local network configuration correction
+
+The computer moved from 192.168.1.254 to 192.168.2.14 while the mobile local environment retained the previous address. Updated only the mobile .env API host. Gateway already listens on all interfaces; the current LAN endpoint returned HTTP 200 for campuses. No backend code/configuration or API contract changed. Restart/reload Expo to load the environment value; physical-device verification remains pending.
+
+
+## [01/12/2026] Mobile project setup checkpoint
+
+Versioned Expo SDK 58 package/lockfile, Router entry configuration, app icons and branding, example LAN environment and development guidance. Local .env, dependencies and build logs remain ignored. Verification of the complete working tree: lint, JavaScript checks, 19 tests and web export passed. No backend changes or push.

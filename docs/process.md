@@ -129,3 +129,18 @@ Yêu cầu bổ sung của người dùng mở email đăng nhập từ chỉ xe
 | Đặt lại mật khẩu | Hoàn thành code | Truy cập được từ tài khoản đã đăng nhập; OTP/reset và logout sau thành công |
 | Nghiệm thu | Đạt cục bộ | Identity build, 7 backend test, 19 mobile test, lint/check:js, Android/web export; SMTP/thiết bị thật chưa nghiệm thu |
 - Kiểm chứng bổ sung: iOS Hermes export cũng đạt tại .local_logs/account-security-ios; Android/iOS/web đều bundle thành công.
+
+## LAN configuration [01/12/2026]
+
+| Item | Status | Detail |
+| --- | --- | --- |
+| Local mobile API address | Updated | .env now points to current computer IP 192.168.2.14:5212; restart Expo after env changes |
+| Gateway LAN reachability | Passed on host | HTTP 200 on /api/v1/campuses; no backend modifications |
+
+
+## Project setup checkpoint [01/12/2026]
+
+| Component | Status | Detail |
+| --- | --- | --- |
+| Expo project configuration and branding | Versioned | Package/lockfile, entrypoints, SDK config, icons and developer guidance |
+| Verification | Passed | Lint, JS checks, 19 tests and web export of complete tree |

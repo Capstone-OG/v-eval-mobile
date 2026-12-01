@@ -9,3 +9,5 @@
 - Mobile LAN connection: corrected local API IP to 192.168.2.14:5212 after Wi-Fi IP changed; host LAN API check returned HTTP 200. No BE changes; restart Expo/reload app to use updated .env.
 
 - Functional checkpoint: version Expo project configuration, branding and developer setup; lint/JS checks, 19 tests and web export passed. Local env/build files excluded; no push.
+
+- Functional checkpoint: mobile authentication/session/API adapters and 19 contract tests; lint/JS checks and web export passed. Registration school/goal persistence limitation documented after BE rollback; no backend changes or push.

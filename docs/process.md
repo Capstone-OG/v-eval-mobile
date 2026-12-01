@@ -144,3 +144,12 @@ Yêu cầu bổ sung của người dùng mở email đăng nhập từ chỉ xe
 | --- | --- | --- |
 | Expo project configuration and branding | Versioned | Package/lockfile, entrypoints, SDK config, icons and developer guidance |
 | Verification | Passed | Lint, JS checks, 19 tests and web export of complete tree |
+
+
+## Authentication checkpoint [01/12/2026]
+
+| Component | Status | Detail |
+| --- | --- | --- |
+| Auth and session/API files | Versioned | Login/register/OTP/recovery, refresh/session, adapters and contract tests |
+| Verification | Passed | Lint, JS checks, 19 tests and web export |
+| Registration school/goal persistence | Existing limitation | Backend rollback retained; update after login uses student profile API |

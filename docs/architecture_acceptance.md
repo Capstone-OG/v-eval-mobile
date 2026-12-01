@@ -158,3 +158,8 @@ The computer moved from 192.168.1.254 to 192.168.2.14 while the mobile local env
 ## [01/12/2026] Mobile project setup checkpoint
 
 Versioned Expo SDK 58 package/lockfile, Router entry configuration, app icons and branding, example LAN environment and development guidance. Local .env, dependencies and build logs remain ignored. Verification of the complete working tree: lint, JavaScript checks, 19 tests and web export passed. No backend changes or push.
+
+
+## [01/12/2026] Authentication and API checkpoint
+
+Versioned login, role-specific registration, email verification, forgot-password entry routes/screens, SessionContext, authenticated HTTP/API adapters, resource loading/format utilities and client contract tests. Existing tracked password/profile screens use these APIs. Verification: lint, JS checks, 19 tests and web export passed. Registration school/goal payload is sent by mobile but not persisted by current backend registration after the requested rollback; profile updates after login use the existing endpoint. No backend extension or push.

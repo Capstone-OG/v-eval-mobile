@@ -163,3 +163,8 @@ Versioned Expo SDK 58 package/lockfile, Router entry configuration, app icons an
 ## [01/12/2026] Authentication and API checkpoint
 
 Versioned login, role-specific registration, email verification, forgot-password entry routes/screens, SessionContext, authenticated HTTP/API adapters, resource loading/format utilities and client contract tests. Existing tracked password/profile screens use these APIs. Verification: lint, JS checks, 19 tests and web export passed. Registration school/goal payload is sent by mobile but not persisted by current backend registration after the requested rollback; profile updates after login use the existing endpoint. No backend extension or push.
+
+
+## [01/12/2026] Companion screen checkpoint
+
+Versioned student progress dashboard, weekly timetable, score forecast and parent linked-child summaries, with tab route entrypoints and shared account route. Added onboarding, source navigation and current feature-gap guides. Existing profile/security and notification commits remain intact. Validation of the final code tree passed: lint, JavaScript checks, 19 tests and web export. Real-device/live API acceptance remains separate; no backend/Web Client changes or push.

@@ -153,3 +153,12 @@ Yêu cầu bổ sung của người dùng mở email đăng nhập từ chỉ xe
 | Auth and session/API files | Versioned | Login/register/OTP/recovery, refresh/session, adapters and contract tests |
 | Verification | Passed | Lint, JS checks, 19 tests and web export |
 | Registration school/goal persistence | Existing limitation | Backend rollback retained; update after login uses student profile API |
+
+
+## Companion screen checkpoint [01/12/2026]
+
+| Component | Status | Detail |
+| --- | --- | --- |
+| Student/parent companion screens | Versioned | Progress, weekly timetable, score forecast, linked-child summaries and tab routes |
+| User/developer guides | Versioned | README, source guide, API audit and current gap review |
+| Final code verification | Passed | Lint, JS checks, 19 tests and web export; live-device acceptance separate |

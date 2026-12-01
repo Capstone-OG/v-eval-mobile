@@ -11,3 +11,5 @@
 - Functional checkpoint: version Expo project configuration, branding and developer setup; lint/JS checks, 19 tests and web export passed. Local env/build files excluded; no push.
 
 - Functional checkpoint: mobile authentication/session/API adapters and 19 contract tests; lint/JS checks and web export passed. Registration school/goal persistence limitation documented after BE rollback; no backend changes or push.
+
+- Functional checkpoint: mobile progress, weekly schedule, forecast, parent summaries and tab routes with onboarding/source/gap guides. Final tree passed lint, JS checks, 19 tests and web export; no BE/Web changes and no push.

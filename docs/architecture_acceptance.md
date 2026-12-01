@@ -1,0 +1,133 @@
+# Mobile architecture acceptance
+
+## [27/11/2026]
+
+V-Eval Companion is a separate Expo SDK 58 React Native application written in JavaScript and JSX. Expo Router provides authentication and role-specific bottom-tab navigation. The application uses the existing Identity and Practice APIs through the Gateway; web DOM/MUI components and browser storage are not reused.
+
+Students can view progress, weekly schedules, server-provided score forecasts and in-app alerts, and mark alerts read. Parents can view linked-child summaries and warnings from the existing parent dashboard contract. Parent timetable/forecast tabs are deliberately absent until an explicit authorized backend contract exists. Interactive assessments, AI chat and administration remain web responsibilities under LI-07.
+
+Native sessions use Expo SecureStore. Browser preview sessions are memory-only. The HTTP client shares refresh operations across concurrent 401 responses, times out requests, preserves refresh credentials on transient network failure and rejects responses after a session transition. Account changes unmount role screens; resource generation checks prevent stale results from replacing current data.
+
+Validation: six Node tests passed for login payloads and role admission, concurrent refresh, logout isolation, transient refresh failure, existing endpoint contracts and date/forecast formatting. ESLint and the JavaScript module/syntax check passed. Expo dependency compatibility passed. Android and iOS Hermes bundles and a web bundle exported successfully. A local Chrome smoke check at 390px used intercepted API fixtures for student and parent login, role screens, logout, runtime errors and horizontal overflow; both roles passed. These fixtures are not application fallback data.
+
+Native signed binaries were not built or installed, and no real user credentials were used. Live Gateway authorization, real-device SecureStore behavior, device safe areas, HTTP/HTTPS transport, accessibility and production push delivery still require acceptance on target devices. Background push is not implemented. Existing root repository merge conflicts predate this work and remain unstaged/unresolved by this task.
+
+References: [Expo project setup](https://docs.expo.dev/get-started/create-a-project/), [Router installation](https://docs.expo.dev/router/installation/), [SDK 58 SecureStore](https://docs.expo.dev/versions/v58.0.0/sdk/securestore/).
+
+## [27/11/2026] Role-based source organization
+
+Screen implementations now live in `src/screens/student`, `parent`, `auth`, and `shared`, with descriptive role/function filenames. Expo Router files remain route adapters with unchanged paths and tab configuration. Student and parent dashboard/alert components are separate; parents continue to use only the authorized parent dashboard API. Shared login/account screens and existing infrastructure remain reusable. README and source-guide document edit locations. ESLint, JavaScript checks and all six existing tests passed (tests used in-process isolation to avoid sandbox spawn restrictions). Physical-device acceptance remains outstanding.
+- Validation [27/11/2026]: Android/iOS Hermes bundles and web export passed after allowing Hermes outside the sandbox; output: mobile .local_logs/role-folder-export. Real-device testing remains pending.
+
+## [27/11/2026] Mobile registration and API audit
+
+- Added student/parent registration, email OTP verification and login navigation under mobile src/screens/auth. Registration and verification use the existing Identity backend contracts; passwords are not passed through route params and returned development OTP values are not exposed.
+- Audited all mobile endpoints and response DTOs against Identity/Practice controllers and Gateway routes. Corrected refresh-token path to /api/auth/refresh-token; added ASP.NET text/plain success and validation error handling.
+- Added docs/api-audit.md and updated source-guide/README. ESLint, check:js, eight tests and Android/iOS/web exports passed (.local_logs/register-api-export).
+- Live Gateway check at configured 192.168.2.14:5212 failed to connect. Real database writes, email delivery, authentication and role authorization remain unverified; no live registration email was sent.
+- Existing root merge remains pending. No staging, commit or push.
+## [27/11/2026] Mobile password recovery
+
+- Added ForgotPasswordScreen under mobile src/screens/auth with a login entry point: email request, server OTP verification, new/confirm password, success and return to login.
+- Connected POST /api/auth/forgot-password, /verify-reset-otp and /reset-password using the existing Identity commands. Added resend OTP, change email, busy/error handling and backend-compatible validation.
+- OTP/password stay in screen state; no route parameters or persisted credentials. Returned development OTP is filtered out. Successful reset clears form secrets; backend rechecks OTP and revokes refresh tokens.
+- Ten API/session tests, JavaScript check and Android/iOS/web exports passed (.local_logs/password-recovery-export). Real-device, mail delivery and database reset remain unverified; Gateway port 5212 has no listener at this check.
+- Updated mobile README, source guide and API audit. Existing root merge remains pending; no staging, commit or push.
+
+## [27/11/2026] Mobile UI & Layout Modernization
+
+A comprehensive visual and layout overhaul was completed across all mobile screens without modifying any underlying business logic, session handling, or API contracts.
+
+1. **Design System & Primitives (`src/components/ui.jsx`)**:
+   - Integrated official web ecosystem brand asset `v-eval-logo-v2.png` into mobile `BrandLogo` component.
+   - Depth-enhanced ambient background in `Page`: 320px curved ice-blue top backdrop (`#EFF6FF`) with pastel ambient glow orbs (`bgOrb1`, `bgOrb2`) removing flat white emptiness.
+   - Comprehensive button animation redesign: spring physics touch feedback (`scale: 0.96` on touch in, `1.0` on release via `Animated.spring`), custom icon badge container (`btnIconBox`), colored depth shadows, top edge highlight borders, and distinct secondary/danger variants.
+   - Palette updated with deep primary navy (`#1d4ed8` / `#1e3a8a`), slate text tones, soft border colors (`#e2e8f0`), and status tint backgrounds (green, amber, rose, blue).
+   - Added `Badge` component for role, readiness, severity, and status display.
+   - Refined `Button`, `Metric`, and `Card` components with subtle native elevation and shadow styling.
+
+2. **Navigation & Tab Bar (`src/app/(tabs)/_layout.jsx`)**:
+   - Modernized bottom tab bar with 60pt height, filled vs. outline icon switching for active states, and refined typography.
+
+3. **Authentication Flows (`src/screens/auth`)**:
+   - `LoginScreen` & `RegisterScreen` restructured with airy, organic Brand Headers on top of the ambient backdrop with the web logo, "ÔN THI ĐGNL ĐHQG TP.HCM 2026" badge, and a single elevated form card.
+   - `RegisterScreen` role switch transformed with a smooth, spring-animated sliding indicator (`Animated.spring`), eliminating rigid snapping when toggling between Student and Parent.
+   - Form inputs feature embedded iconography, inline password visibility toggles, clear error alert banners, and large-spaced OTP inputs across login, registration, OTP email verification, and 3-step password recovery screens.
+
+4. **Student & Parent Experience (`src/screens/student`, `parent`, `shared`)**:
+   - Implemented high-contrast hero score cards, visual competency progress bars, and status-coded timetable session cards.
+   - Early warning alert cards feature color-coded severity borders (Red, Yellow, Green, Violet).
+   - Parent children list features student identification chips, readiness tier badges, and teacher contact cards.
+
+5. **Validation**:
+   - 10/10 automated tests in `test/companion-api.test.js` passed (`pass 10, fail 0`).
+   - `npm run check:js` (TypeScript syntax & module check) passed with 0 errors.
+   - `npm run lint` (ESLint) passed with 0 warnings/errors.
+   - Zero modifications to API payloads, query parameters, state hooks, or route endpoints.
+
+## [27/11/2026] Registration OTP entry correction
+
+- Compared mobile with web WebLoginPage: successful registration automatically opens the email OTP step.
+- Removed the redundant standalone verification button from mobile login. RegisterScreen already routes automatically to VerifyAccountScreen with the registration email after the API succeeds; this behavior is retained.
+- Login now offers login, registration and password recovery. OTP is entered by the user from email, never auto-filled from backend development responses.
+- ESLint and JavaScript checks passed. No backend changes, staging, commit or push; existing merge remains pending.
+
+## [30/11/2026] Safe-Area Tab Navigation and Student Calendar Parity
+
+1. **Safe-Area Navigation Elevation (`src/app/(tabs)/_layout.jsx`)**:
+   - Replaced fixed 60pt height and 8pt bottom padding with dynamic safe-area insets via `useSafeAreaInsets` from `react-native-safe-area-context`.
+   - `paddingBottom` now computes as `Math.max(insets.bottom, Platform.OS === 'android' ? 12 : 16)` and height as `62 + bottomInset`, preventing any overlap with the iOS home indicator bar or Android navigation bar/gestures.
+   - Active tab icons receive a dedicated circular pill background (`#EFF6FF`) for crisp visual affordance.
+
+2. **Student Schedule Parity with Web Experience (`src/screens/student/StudentScheduleScreen.jsx`)**:
+   - Integrated full visual parity with the web client's `WeeklyScheduleCalendar`:
+     - Compact Week-First Calendar: 7-day Week Strip is rendered as default for minimal vertical footprint; 7-column Month Grid opens as an on-demand popover when tapping the month header and closes upon tapping outside.
+     - Day-by-Day Focus: Tapping any date filters and presents that specific day's sessions; removed redundant status filter chips.
+     - Centered Detail Dialog Parity: Replaced bottom sheet with a centered modal dialog aligned with web `ScheduleSessionDialog`: executive navy banner (`#1E3A8A`), uniform Slate `#F8FAFC` cards with `#E2E8F0` borders for Date & Time, Class & Campus, Room & Readiness, Teacher & mini-avatar, Attendance status, and Socratic ZPD preparation hints; streamlined bottom action to a modern, tactile `"Đóng"` button with iconography.
+     - Top App Header & Cohesive Canvas: Integrated a sticky top app header with official V-Eval logo, interactive user avatar, and quick-profile/logout popup modal blending seamlessly into the background; unified weekly calendar card with an integrated footer date summary, removing disjointed floating boxes.
+
+3. **Core UI & Screen Improvements**:
+   - `src/components/ui.jsx`: Extended `Page` bottom padding to 96–104pt to eliminate any content truncation beneath the elevated tab bar; refined `Card` border radius (22px) and elevation; introduced standardized H1/H2 dashboard typography (`fontSize: 27`, `fontWeight: 900`) and eyebrow tags across all screens.
+   - `StudentProgressScreen.jsx`: Standardized into unified `Page` title "Tiến độ học tập" with personalized greeting subtitle; added target score difference badge calculating remaining points needed.
+   - `StudentForecastScreen.jsx`: Added visual IRT score bar indicator within the 1200 scale.
+   - `StudentAlertsScreen.jsx`: Added All / Unread / Read filter pills and new notification chips.
+   - `AccountScreen.jsx`: Added identity & course grid and hardened logout card.
+
+4. **Verification**:
+   - No modifications made to backend services or web client code.
+   - `npm run lint` passed with 0 errors and 0 warnings.
+   - `npm run check:js` passed with 0 errors.
+   - `npm test` passed 12/12 test cases.
+   - `npm run export:web` bundled 15 artifacts successfully.
+   - No Git commits or branch modifications made. Existing root merge remains pending.
+## [01/12/2026] Read-only personal account acceptance
+
+The account screen retrieves the authenticated user via GET /api/v1/users/me and student-only academic details via GET /api/v1/students/me/profile. The existing HTTP client supplies Bearer authentication, refresh and session-race protection. Parent accounts do not request student profiles. Personal fields are server-provided; missing fields have an explicit placeholder, zero values are preserved, and user IDs are not truncated. Loading, failure, retry, refresh and logout remain available. No profile writes were added: the reviewed LI-07 scope does not explicitly include mobile profile editing, and the mobile gap review records it as unimplemented.
+
+Removed application introduction, Expo version, technical storage copy, fixed exam target and unconditional verification badge. Validation passed: lint, JavaScript type checks, 13 contract/session tests, and Android export. Sandbox child-process restrictions required rerunning tests/Hermes export outside the sandbox. Authenticated live-device verification remains pending.
+
+## [01/12/2026] Header Notification Bell, Detail View, and Read-State Synchronization
+
+1. **Shared Notification Architecture (`src/context/NotificationContext.jsx`, `src/utils/alerts.js`)**:
+   - Introduced `NotificationProvider` mounted at root (`src/app/_layout.jsx`) as a single source of truth for alerts, unread counts, and modal navigation across all tabs.
+   - Standardized alert normalization (`normalizeStudentAlerts`, `normalizeParentAlerts`), technical token cleanup (`cleanAlertMessage`), and unread-first chronological sorting.
+2. **Top Header Bell, Minimal Monochrome List/Detail UI & Tab Cleanup (`src/components/ui.jsx`, `src/components/NotificationCenterModal.jsx`, `src/app/(tabs)/_layout.jsx`)**:
+   - Added a minimal circular notification bell button next to the profile avatar in `Page`'s transparent top app header with a live unread badge counter (`9+` cap).
+   - Implemented a single unified `NotificationCenterModal` in a clean minimalist white/slate palette (removing dark colored banners, colored icon boxes, and colorful severity pills) switching seamlessly between list mode (All / Unread / Read filters, bulk mark-all-read, refresh) and full detail mode (complete message, related student info for parents, teacher `resolutionNotes` and `resolvedAt`, subtle read-state line, back-to-list and close controls).
+   - Removed the redundant `alerts` bottom tab (`src/app/(tabs)/alerts.jsx`, `StudentAlertsScreen.jsx`, `ParentAlertsScreen.jsx`) now that notifications are centralized in the top-bar bell across all screens.
+3. **Read-State Persistence Strategy**:
+   - **Students**: Opening an unread alert triggers an optimistic state update followed by `PATCH /api/practice/early-warnings/{alertId}/read?studentId={studentId}`, persisting `is_read = true` in the Practice Service database; failures roll back local state and expose an inline retry control.
+   - **Parents**: Because `AiParentAlertDto` on the Parent Dashboard does not expose a persisted alert ID or parent-authorized `PATCH /read` endpoint, read status is persisted per user on device via `readAlertsStorage` (`expo-secure-store` on native, `localStorage` with memory fallback on web).
+4. **Verification**:
+   - No backend or web client files were modified.
+   - `npm run lint` (ESLint including React Compiler rules): 0 errors, 0 warnings.
+   - `npm run check:js`: 0 errors.
+   - `npm test`: 18/18 tests passed (including 3 new alert utility tests in `tests/alerts.test.js`).
+   - `npm run export:web`: 15 web bundles exported cleanly. No Git staging, commit, or push performed.
+## [01/12/2026] Profile editing extension — supersedes read-only decision
+
+The user explicitly requested mobile profile updates after reviewing FE-03 / UC06. Mobile now allows students and parents to update name and phone via PUT /api/v1/users/me/profile, and students to update school, target score, exam date and daily study hours via PUT /api/v1/students/me/profile. These are independent saves with cancel, pending state and API errors; no combined-save success is claimed across separate backend writes. Personal success updates the current session and persisted user without replacing tokens, role or campus. Stored-session write failure does not misreport a successful server write as a failed profile update; current memory is updated.
+
+Validation follows the current backend: name required/max 150, Vietnamese phone, school max 255, integer score 0–1200, daily hours 0.1–24, real calendar dates. Existing nullable numeric/date values cannot be cleared because backend null means preserve; the form requires replacement. Email, IDs, account status, campus and avatar remain read-only. Update payloads whitelist editable fields and retain Bearer/refresh handling. API failures preserve the editing draft. The earlier read-only-only implementation decision is superseded by this extension, without changing the original Word specification.
+
+Validation: lint and JavaScript checks, 18 tests including update whitelisting/session preservation/failure handling, and Android Hermes export passed. Live authenticated device/database writes remain unverified.

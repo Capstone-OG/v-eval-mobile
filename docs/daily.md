@@ -1,0 +1,177 @@
+# Nhật ký triển khai
+
+## [27/11/2026]
+
+- Tạo project React Native độc lập bằng Expo SDK 58, JavaScript/JSX và Expo Router.
+- Nối các route API hiện có cho đăng nhập, tiến độ học sinh, parent dashboard, lịch theo tuần, dự báo, cảnh báo và đánh dấu đã đọc.
+- Thêm SecureStore native, refresh đồng thời, xử lý timeout/lỗi mạng, chống dữ liệu trả về từ phiên cũ, trạng thái rỗng và retry.
+- Giữ phạm vi LI-07; phụ huynh chỉ đọc parent dashboard và cảnh báo từ dữ liệu con đã liên kết. Chưa triển khai push nền hoặc thi/luyện tập/chat mobile.
+- Thêm test HTTP/session/contract, kiểm tra lint và JS, export bundle Android/iOS/web và smoke test browser 390px với API fixture. Kiểm chứng backend thật và thiết bị thật còn chờ.
+
+## [27/11/2026] Tách giao diện theo role
+
+- Tách `src/screens/student`, `parent`, `auth`, `shared`; đặt tên màn hình theo vai trò và chức năng.
+- Tách tiến độ/danh sách con và cảnh báo thành component riêng cho học sinh, phụ huynh. Route Expo Router giữ nguyên.
+- Thêm `docs/source-guide.md` và cập nhật README để tìm file giao diện, API, phiên, thành phần dùng chung.
+- Lint, check:js và 6 test đạt; test chạy không cách ly tiến trình vì sandbox chặn spawn.
+- Validation [27/11/2026]: Android/iOS Hermes bundles and web export passed after allowing Hermes outside the sandbox; output: mobile .local_logs/role-folder-export. Real-device testing remains pending.
+
+## [27/11/2026] Mobile registration and API audit
+
+- Added student/parent registration, email OTP verification and login navigation under mobile src/screens/auth. Registration and verification use the existing Identity backend contracts; passwords are not passed through route params and returned development OTP values are not exposed.
+- Audited all mobile endpoints and response DTOs against Identity/Practice controllers and Gateway routes. Corrected refresh-token path to /api/auth/refresh-token; added ASP.NET text/plain success and validation error handling.
+- Added docs/api-audit.md and updated source-guide/README. ESLint, check:js, eight tests and Android/iOS/web exports passed (.local_logs/register-api-export).
+- Live Gateway check at configured 192.168.2.14:5212 failed to connect. Real database writes, email delivery, authentication and role authorization remain unverified; no live registration email was sent.
+- Existing root merge remains pending. No staging, commit or push.
+## [27/11/2026] Mobile password recovery
+
+- Added ForgotPasswordScreen under mobile src/screens/auth with a login entry point: email request, server OTP verification, new/confirm password, success and return to login.
+- Connected POST /api/auth/forgot-password, /verify-reset-otp and /reset-password using the existing Identity commands. Added resend OTP, change email, busy/error handling and backend-compatible validation.
+- OTP/password stay in screen state; no route parameters or persisted credentials. Returned development OTP is filtered out. Successful reset clears form secrets; backend rechecks OTP and revokes refresh tokens.
+- Ten API/session tests, JavaScript check and Android/iOS/web exports passed (.local_logs/password-recovery-export). Real-device, mail delivery and database reset remain unverified; Gateway port 5212 has no listener at this check.
+- Updated mobile README, source guide and API audit. Existing root merge remains pending; no staging, commit or push.
+
+## [27/11/2026] Tái thiết kế toàn diện giao diện Mobile UI/UX
+
+- Tinh chỉnh và hiện đại hóa layout cho toàn bộ các màn hình ứng dụng di động (`src/screens/auth`, `student`, `parent`, `shared`) và bottom tabs navigation.
+- Mở rộng hệ thống thành phần giao diện nền tảng `src/components/ui.jsx`: thêm thành phần `Badge`, cải tiến `Metric`, `Button`, thẻ `Card` có hiệu ứng shadow/elevation mượt mà trên cả iOS, Android và Web.
+- Tối ưu trải nghiệm xác thực & đồng bộ nhận diện Web:
+  - Đồng bộ `BrandLogo` chính thức (`v-eval-logo-v2.png`) từ web-client sang mobile.
+  - Bổ sung background ambient có chiều sâu vào `Page` (`bgTopBackdrop` uốn cong 320px màu `#EFF6FF` kết hợp các quả cầu phát sáng mềm mại `bgOrb1`, `bgOrb2`) xóa tan cảm giác nền trắng phẳng đơn điệu.
+  - Tái cấu trúc `LoginScreen` & `RegisterScreen`: Brand Header thoáng đãng, tự nhiên trên nền background ambient với logo web, badge "ÔN THI ĐGNL ĐHQG TP.HCM 2026", tiêu đề lớn và thẻ form nổi khối duy nhất, loại bỏ hiện tượng hộp lồng hộp thô cứng.
+  - Tích hợp hiệu ứng chuyển động mượt mà (Smooth Animation):
+    - Bộ chọn vai trò (*Học sinh / Phụ huynh*) trên `RegisterScreen` dùng thanh trượt lò xo `Animated.spring` trượt êm ái giữa 2 tab thay vì nhảy giật đột ngột.
+    - Toàn bộ nút bấm `Button` được trang bị hiệu ứng xúc giác co giãn lò xo khi chạm và thả (`scale: 0.96` → `1.0`), mang lại phản hồi cảm ứng mượt mà và cao cấp.
+  - `RegisterScreen`: Các trường nhập liệu chuẩn hóa có icon, nút ẩn/hiện mật khẩu cho cả hai trường mật khẩu.
+  - `VerifyAccountScreen`: Trường nhập OTP 6 chữ số cỡ lớn, banner thông báo email và trạng thái xác thực thành công trực quan.
+  - `ForgotPasswordScreen`: Thanh tiến trình 3 bước (Email → OTP → Mật khẩu mới) với badge trạng thái, icon trực quan và hỗ trợ gửi lại mã tiện lợi.
+- Tối ưu giao diện học sinh và phụ huynh:
+  - `StudentProgressScreen` & `StudentForecastScreen`: Thẻ Hero Card tương phản cao hiển thị điểm số dự báo / mục tiêu, thanh tiến độ, các thẻ năng lực thành phần và danh sách bài thi thử trực quan.
+  - `StudentScheduleScreen`: Header chọn tuần trực quan, thẻ lịch học phân loại màu sắc theo trạng thái (đã diễn ra / sắp tới), hiển thị phòng học và giáo viên.
+  - `StudentAlertsScreen` & `ParentAlertsScreen`: Thẻ cảnh báo phân màu theo mức độ rủi ro (đỏ / vàng / xanh lá) với dải màu biên trái và badge phân loại.
+  - `ParentChildrenScreen`: Thẻ học sinh với avatar định danh, mức độ sẵn sàng thi, số giờ học và thông tin liên hệ giáo viên.
+  - `AccountScreen`: Avatar chữ cái đầu, badge vai trò, trạng thái xác thực và nút đăng xuất màu cảnh báo.
+- Bảo toàn 100% logic dữ liệu, gọi API, xác thực và route điều hướng; 10/10 unit/integration tests, JavaScript check và ESLint pass sạch.
+
+## [27/11/2026] Registration OTP entry correction
+
+- Compared mobile with web WebLoginPage: successful registration automatically opens the email OTP step.
+- Removed the redundant standalone verification button from mobile login. RegisterScreen already routes automatically to VerifyAccountScreen with the registration email after the API succeeds; this behavior is retained.
+- Login now offers login, registration and password recovery. OTP is entered by the user from email, never auto-filled from backend development responses.
+- ESLint and JavaScript checks passed. No backend changes, staging, commit or push; existing merge remains pending.
+
+## [30/11/2026] Nâng cấp trải nghiệm Mobile: Khắc phục cấn Bottom Tab Bar & Tái thiết kế Lịch học chuẩn Web
+
+- **Khắc phục triệt để lỗi cấn Bottom Tab Bar**:
+  - Tích hợp `useSafeAreaInsets` từ `react-native-safe-area-context` vào `src/app/(tabs)/_layout.jsx`.
+  - Tính toán động `paddingBottom = Math.max(insets.bottom, 12)` và `tabHeight = 62 + bottomInset`, nâng toàn bộ thanh tab bar lên cao cách ly an toàn khỏi thanh điều hướng cử chỉ hệ thống (iOS Home Indicator và Android Navigation Bar / 3-button nav).
+  - Bổ sung hiệu ứng bao bọc icon (`iconWrapperActive`) với nền xanh nhạt `#EFF6FF` làm nổi bật tab đang chọn.
+- **Tái thiết kế toàn diện màn hình Lịch học (`src/screens/student/StudentScheduleScreen.jsx`)**:
+  - **Mặc định Lịch Tuần nhỏ gọn & Popup Lịch Tháng sổ ra khi bấm, tắt khi chạm ra ngoài**:
+    - Giao diện mặc định là **Lịch Tuần (Week Strip 7 ngày: T2 – CN)** nhỏ gọn, thoáng đãng, chạm vào bất kỳ ngày nào để xem ca học ngày đó.
+    - Nút chọn tháng thiết kế dạng pill (`Tháng MM, YYYY ▾`): khi học sinh bấm vào thì **Lịch Tháng (Month Grid 7 cột)** mới mở bung sổ ra để tra cứu nhanh; chạm ra ngoài vùng lịch tháng (backdrop click) sẽ tự động đóng lại rất gọn gàng.
+    - Điều hướng tuần trước / sau (`< >`) và nút quay về "Hôm nay" tiện lợi.
+  - **Xóa bỏ hàng nút lọc trạng thái thừa**: Loại bỏ thanh filter trạng thái ("Tất cả", "Sắp diễn ra", ...) vì từng thẻ ca học đã hiển thị sẵn badge trạng thái trực quan, giúp giao diện gọn gàng và tập trung vào lịch.
+  - **Chuẩn hóa Popup chi tiết ca học chuẩn Web Client (`ScheduleSessionDialog`) & Nút Đóng tinh gọn**:
+    - Popup căn giữa màn hình (`justifyContent: 'center'`, viền bo cong 24px, đổ bóng sâu 20dp).
+    - Banner đầu trang màu Xanh Navy/Blue thanh lịch (`#1E3A8A`) với badge "Buổi X", phân loại ca học ("Chữa đề & Lớp học" / "Phụ đạo ZPD"), tiêu đề bài học và nút đóng `✕`.
+    - Đồng bộ bảng màu Slate `#F8FAFC` trung tính, chuyên nghiệp tương tự bản Web, loại bỏ hoàn toàn các khối màu lòe loẹt:
+      - Cụm Ngày học & Khung giờ học với icon xanh dương thanh nhã.
+      - Thẻ Lớp học & Cơ sở với huy hiệu "Trực tiếp tại cơ sở".
+      - Thẻ Phòng học (với badge "Sẵn sàng") & Giảng viên phụ trách (kèm avatar mini).
+      - Hàng trạng thái Điểm danh buổi học kèm badge trực quan.
+      - Hộp Lời nhắc chuẩn bị bài học ZPD với dải viền xanh định vị rõ ràng.
+    - Nút đóng chi tiết được tinh chỉnh thành nút `"Đóng"` bo cong 14px mềm mại, viền Slate `#CBD5E1` thanh lịch kèm icon `close-circle-outline` rõ ràng và thẩm mỹ cao.
+- **Tích hợp Top App Header di động đồng bộ 100% màu nền Canvas**:
+  - Bổ sung thanh điều hướng đỉnh trang (`AppHeader`) cố định hiển thị ở tất cả các tab với nền trong suốt `backgroundColor: 'transparent'`, hoàn toàn triệt tiêu khối màu trắng/lệch màu trên đầu màn hình:
+    - Bên trái: Logo thương hiệu V-Eval chính thức (`v-eval-logo-v2.png`, kích thước chuẩn 116x32).
+    - Bên phải: Avatar người dùng bo tròn với chữ cái viết tắt định danh (`userInitials`) và chấm xanh trực tuyến (Online Status Dot).
+  - Tích hợp Modal menu nhanh khi học sinh/phụ huynh chạm vào Avatar:
+    - Hiển thị Avatar lớn, họ tên đầy đủ, email và badge vai trò (`Học sinh` / `Phụ huynh`).
+    - Nút truy cập nhanh "Tài khoản & Hồ sơ".
+    - Nút "Đăng xuất" nổi bật với màu đỏ cảnh báo, tự động dọn dẹp phiên và đăng xuất an toàn.
+- **Tối ưu hóa bố cục Lịch học liền mạch, tinh tế (Loại bỏ các hộp rời rạc)**:
+  - Tối giản tiêu đề trang về đúng chuẩn `"Thời khóa biểu & Lịch học"` kèm phụ đề súc tích, phân cấp thị giác hiện đại.
+  - Tích hợp thông tin ngày đang chọn trực tiếp vào chân thẻ Lịch Tuần (`calendarFooter`): gồm chấm tròn xanh, ngày thứ đang chọn và số lượng ca học trong ngày.
+  - Loại bỏ hoàn toàn khối thẻ hộp rời rạc (`selectedDayHeader`) gây cảm giác chắp vá, giúp luồng giao diện từ lịch tuần xuống danh sách ca học liền mạch, thoáng đãng và đẹp mắt.
+- **Chuẩn hóa hệ thống Header dùng chung (H1/H2 Dashboard chuẩn Web) cho toàn bộ màn hình**:
+  - Tích hợp cụm Header chuẩn mực trực tiếp vào `Page` (`src/components/ui.jsx`):
+    - **Eyebrow Tag**: Nhãn định vị danh mục nhỏ gọn trên đầu (`eyebrow`) màu xanh dương đậm nét (`fontSize: 10`, `fontWeight: 800`, chữ in hoa kèm chấm xanh định vị).
+    - **H1 Page Title nổi bật**: Kiểu chữ Ink `#0F172A` cỡ lớn đậm nét (`fontSize: 27`, `fontWeight: 900`, `letterSpacing: -0.7`), giúp người dùng nhận diện ngay lập tức mình đang ở phân hệ nào của ứng dụng.
+    - **H2/Subtitle súc tích**: Phụ đề mô tả chuyên môn rõ ràng, nhã nhặn.
+  - Đồng bộ hóa toàn bộ các màn hình chỉ bằng việc truyền biến vào `Page`:
+    - *Tiến độ học tập* (`StudentProgressScreen.jsx`): `title="Tiến độ học tập"`, `subtitle="Xin chào, {studentName} 👋 · Báo cáo năng lực và độ sẵn sàng thi."`, `eyebrow="ĐGNL ĐHQG-HCM 2026"`.
+    - *Thời khóa biểu* (`StudentScheduleScreen.jsx`): `title="Thời khóa biểu"`, `subtitle="Theo dõi lịch tuần và chi tiết ca học trực tiếp tại cơ sở."`, `eyebrow="LỊCH HỌC TRỰC TIẾP"`.
+    - *Dự báo Năng lực* (`StudentForecastScreen.jsx`): `title="Dự báo Năng lực"`, `eyebrow="MÔ HÌNH AI IRT"`.
+    - *Cảnh báo & Nhắc nhở* (`StudentAlertsScreen.jsx`): `title="Cảnh báo & Nhắc nhở"`, `eyebrow="TRUNG TÂM THÔNG BÁO"`.
+    - *Tài khoản cá nhân* (`AccountScreen.jsx`): `title="Tài khoản cá nhân"`, `eyebrow="HỒ SƠ CÁ NHÂN"`.
+    - *Danh sách các con* (`ParentChildrenScreen.jsx`): `title="Danh sách các con"`, `eyebrow="PHỤ HUYNH ĐỒNG HÀNH"`.
+    - *Thông báo Phụ huynh* (`ParentAlertsScreen.jsx`): `title="Thông báo Phụ huynh"`, `eyebrow="CẢNH BÁO HỌC TẬP"`.
+- **Tinh chỉnh giao diện các màn hình di động**:
+  - `src/components/ui.jsx`: Nâng `paddingBottom` của `Page` lên 104px (iOS) / 96px (Android) đảm bảo nội dung cuối trang không bị che khuất bởi thanh tab bar; bo tròn viền thẻ 22px và nâng cấp đổ bóng mềm mại.
+  - `StudentProgressScreen.jsx`: Thêm huy hiệu tính khoảng cách điểm số thực tế so với mục tiêu ("Cần thêm +X điểm để chạm mục tiêu").
+  - `StudentForecastScreen.jsx`: Bổ sung thanh đo dự báo IRT trực quan trên dải điểm 1200.
+  - `StudentAlertsScreen.jsx`: Bổ sung bộ lọc trạng thái thông báo ("Tất cả", "Chưa đọc", "Đã đọc") và huy hiệu "Mới".
+  - `AccountScreen.jsx`: Nâng cấp lưới thông tin định danh & khóa học, thông tin bảo mật và nút đăng xuất.
+- **Kiểm thử vận hành**:
+  - Không sửa đổi bất kỳ mã nguồn Backend hay Web client nào.
+  - ESLint (`npm run lint`): 0 cảnh báo, 0 lỗi.
+  - TypeScript Type Check (`npm run check:js`): 0 lỗi.
+  - Unit Tests (`npm test`): 12/12 tests pass 100%.
+  - Production Web Export (`npm run export:web`): 15 bundles xuất bản thành công không lỗi.
+## [01/12/2026] - Hồ sơ cá nhân mobile
+
+- Trang Tài khoản đọc hồ sơ hiện tại từ GET /api/v1/users/me; học sinh đọc thêm GET /api/v1/students/me/profile. Hiển thị ảnh/tên, vai trò, email, điện thoại, mã tài khoản đầy đủ, trạng thái, ngày tạo, cơ sở và thông tin học tập từ API; thiếu dữ liệu ghi Chưa cập nhật.
+- Bỏ giới thiệu V-Eval Companion Mobile, phiên bản Expo, mô tả kỹ thuật SecureStore, mục tiêu thi cố định và nhãn xác thực mặc định. Giữ đăng xuất, thêm tải lại và trạng thái lỗi/tải.
+- Phạm vi: docs/report_tong_chuan_hoa.md LI-07 chưa nêu sửa hồ sơ mobile; docs/mobile-gap-review.md ghi chưa triển khai. Chỉ xem theo yêu cầu; không gọi PUT hồ sơ.
+- Kiểm tra: lint, check:js, 13/13 test và export Android đạt. Chưa nghiệm thu API có xác thực trên thiết bị thật.
+
+## [01/12/2026] - Chuông thông báo Top Header, Chi tiết thông báo & Đồng bộ trạng thái đã xem
+
+- **Chuông thông báo kế bên Avatar (`src/components/ui.jsx`)**:
+  - Thêm nút chuông thông báo (`notifications` / `notifications-outline`) nằm ngay cạnh Avatar trong Top App Header cố định ở mọi màn hình đã đăng nhập.
+  - Hiển thị huy hiệu số lượng thông báo chưa xem (`unreadCount`, rút gọn `9+` nếu lớn hơn 9) và chấm đỏ đồng bộ trên icon tab Cảnh báo (`src/app/(tabs)/_layout.jsx`).
+- **Hộp thông báo & Xem chi tiết thông báo (`src/components/NotificationCenterModal.jsx`)**:
+  - Khi bấm vào chuông: mở popup Trung tâm Thông báo (banner Xanh Navy `#1E3A8A`, bộ lọc `Tất cả` / `Chưa xem` / `Đã xem`, nút `Đọc hết`, làm mới và liên kết mở nhanh trang Cảnh báo đầy đủ).
+  - Chạm vào từng thông báo (từ popup chuông hoặc trực tiếp trên `StudentAlertsScreen` / `ParentAlertsScreen`) chuyển sang màn xem **Chi tiết thông báo** đầy đủ (nội dung đầy đủ đã làm sạch ký hiệu kỹ thuật, học sinh liên quan với vai trò phụ huynh, lời nhắn từ giáo viên `resolutionNotes` và thời gian xử lý `resolvedAt`, nút quay lại danh sách và nút `"Đóng"`).
+- **Quản lý & Lưu trạng thái đã xem (`src/context/NotificationContext.jsx`, `src/services/storage.js`, `src/utils/alerts.js`)**:
+  - Tạo `NotificationProvider` dùng chung toàn ứng dụng (gắn tại `src/app/_layout.jsx`) đồng bộ realtime giữa Chuông thông báo, tab Cảnh báo và Modal chi tiết.
+  - **Học sinh**: Khi mở xem chi tiết thông báo chưa đọc, hệ thống cập nhật optimistic state ngay lập tức và gọi API Backend `PATCH /api/practice/early-warnings/{alertId}/read?studentId={studentId}` để lưu vĩnh viễn `is_read = true` trong Database (tự hoàn tác và báo lỗi nếu gọi API thất bại).
+  - **Phụ huynh**: Do `AiParentAlertDto` trong Parent Dashboard chưa có `alertId` và endpoint `PATCH /read` riêng cho phụ huynh, trạng thái đã xem được lưu bền vững trên thiết bị qua `readAlertsStorage` (`SecureStore` trên native / `localStorage` trên web preview).
+- **Tối giản giao diện Thông báo & Xóa tab Cảnh báo thừa**:
+  - Tối giản bảng màu `NotificationCenterModal.jsx` (cả danh sách và chi tiết thông báo) về tông trắng/xám Slate tối giản (`#FFFFFF`, `#F8FAFC`, `#E2E8F0`, chữ `#0F172A`/`#475569`), bỏ banner xanh đậm, bỏ các khung icon và badge sặc sỡ; chỉ giữ dấu chấm nhỏ nhận diện chưa xem.
+  - Gỡ bỏ tab **Cảnh báo** bị trùng lặp ở thanh điều hướng đáy (`src/app/(tabs)/_layout.jsx`) và xóa các file thừa (`src/app/(tabs)/alerts.jsx`, `StudentAlertsScreen.jsx`, `ParentAlertsScreen.jsx`) vì toàn bộ thông báo đã tập trung tại Chuông thông báo kế bên Avatar.
+- **Kiểm thử vận hành**:
+  - Bổ sung 3 unit tests mới trong `tests/alerts.test.js`.
+  - ESLint (`npm run lint`): 0 lỗi, 0 cảnh báo.
+  - TypeScript check (`npm run check:js`): 0 lỗi.
+  - Unit tests (`npm test`): 18/18 tests đạt.
+  - Web export (`npm run export:web`): xuất bản thành công không lỗi. Không sửa đổi Backend hay Web Client.
+### [01/12/2026] Bổ sung cập nhật hồ sơ theo yêu cầu
+
+- Mở rộng trang Tài khoản: chỉnh sửa họ tên/điện thoại cho student và parent; học sinh sửa trường, điểm mục tiêu, ngày thi, giờ học mỗi ngày. Lưu/hủy riêng từng phần, khóa thao tác khi lưu, hiển thị validation và lỗi API.
+- Gọi PUT Users/me/profile và Students/me/profile; chỉ gửi trường cho phép, không gửi email/ID/role/campus. Backend giữ nguyên ảnh khi không gửi avatarUrl. Cập nhật tên/điện thoại trong phiên và bộ nhớ lưu sau khi server xác nhận, tải lại hồ sơ.
+- Người dùng đã yêu cầu rõ bổ sung cập nhật hồ sơ mobile; quyết định chỉ xem ở mục trước được thay thế. FE-03/UC06 là yêu cầu hồ sơ chung; cập nhật phạm vi triển khai mobile, không diễn giải LI-07 là lệnh cấm sửa hồ sơ.
+- Kiểm tra: lint/check:js, 18/18 test và Android export đạt; chưa ghi hồ sơ thật trên thiết bị hoặc database.
+
+## [01/12/2026] - Chuông thông báo Top Header, Chi tiết thông báo & Đồng bộ trạng thái đã xem
+
+- **Chuông thông báo kế bên Avatar (`src/components/ui.jsx`)**:
+  - Thêm nút chuông thông báo (`notifications` / `notifications-outline`) nằm ngay cạnh Avatar trong Top App Header cố định ở mọi màn hình đã đăng nhập.
+  - Hiển thị huy hiệu số lượng thông báo chưa xem (`unreadCount`, rút gọn `9+` nếu lớn hơn 9) và chấm đỏ đồng bộ trên icon tab Cảnh báo (`src/app/(tabs)/_layout.jsx`).
+- **Hộp thông báo & Xem chi tiết thông báo (`src/components/NotificationCenterModal.jsx`)**:
+  - Khi bấm vào chuông: mở popup Trung tâm Thông báo (banner Xanh Navy `#1E3A8A`, bộ lọc `Tất cả` / `Chưa xem` / `Đã xem`, nút `Đọc hết`, làm mới và liên kết mở nhanh trang Cảnh báo đầy đủ).
+  - Chạm vào từng thông báo (từ popup chuông hoặc trực tiếp trên `StudentAlertsScreen` / `ParentAlertsScreen`) chuyển sang màn xem **Chi tiết thông báo** đầy đủ (nội dung đầy đủ đã làm sạch ký hiệu kỹ thuật, học sinh liên quan với vai trò phụ huynh, lời nhắn từ giáo viên `resolutionNotes` và thời gian xử lý `resolvedAt`, nút quay lại danh sách và nút `"Đóng"`).
+- **Quản lý & Lưu trạng thái đã xem (`src/context/NotificationContext.jsx`, `src/services/storage.js`, `src/utils/alerts.js`)**:
+  - Tạo `NotificationProvider` dùng chung toàn ứng dụng (gắn tại `src/app/_layout.jsx`) đồng bộ realtime giữa Chuông thông báo, tab Cảnh báo và Modal chi tiết.
+  - **Học sinh**: Khi mở xem chi tiết thông báo chưa đọc, hệ thống cập nhật optimistic state ngay lập tức và gọi API Backend `PATCH /api/practice/early-warnings/{alertId}/read?studentId={studentId}` để lưu vĩnh viễn `is_read = true` trong Database (tự hoàn tác và báo lỗi nếu gọi API thất bại).
+  - **Phụ huynh**: Do `AiParentAlertDto` trong Parent Dashboard chưa có `alertId` và endpoint `PATCH /read` riêng cho phụ huynh, trạng thái đã xem được lưu bền vững trên thiết bị qua `readAlertsStorage` (`SecureStore` trên native / `localStorage` trên web preview).
+- **Tối giản giao diện Thông báo & Xóa tab Cảnh báo thừa**:
+  - Tối giản bảng màu `NotificationCenterModal.jsx` (cả danh sách và chi tiết thông báo) về tông trắng/xám Slate tối giản (`#FFFFFF`, `#F8FAFC`, `#E2E8F0`, chữ `#0F172A`/`#475569`), bỏ banner xanh đậm, bỏ các khung icon và badge sặc sỡ; chỉ giữ dấu chấm nhỏ nhận diện chưa xem.
+  - Gỡ bỏ tab **Cảnh báo** bị trùng lặp ở thanh điều hướng đáy (`src/app/(tabs)/_layout.jsx`) và xóa các file thừa (`src/app/(tabs)/alerts.jsx`, `StudentAlertsScreen.jsx`, `ParentAlertsScreen.jsx`) vì toàn bộ thông báo đã tập trung tại Chuông thông báo kế bên Avatar.
+- **Kiểm thử vận hành**:
+  - Bổ sung 3 unit tests mới trong `tests/alerts.test.js`.
+  - ESLint (`npm run lint`): 0 lỗi, 0 cảnh báo.
+  - TypeScript check (`npm run check:js`): 0 lỗi.
+  - Unit tests (`npm test`): 18/18 tests đạt.
+  - Web export (`npm run export:web`): xuất bản thành công không lỗi. Không sửa đổi Backend hay Web Client.

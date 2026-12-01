@@ -1,0 +1,119 @@
+# Kiến trúc và tiến độ mobile
+
+## Kiến trúc
+
+Project độc lập `All Services/v-eval-mobile`; dùng React Native/Expo, toàn bộ UI là JSX. `src/app` dùng Expo Router cho auth và bottom tabs; `SessionContext` quản lý phiên; HTTP client gửi Bearer token tới cùng API Gateway với web. Không thay đổi backend hoặc các web checkout.
+
+Native lưu phiên bằng SecureStore, browser preview chỉ dùng bộ nhớ. Client có timeout, một refresh request khi nhiều API cùng trả 401, và chặn response của phiên đã đăng xuất. Không giả lập dữ liệu thật khi lỗi backend.
+
+Nguồn API: Identity auth; Practice Analytics, Schedules, Predictions và EarlyWarnings. Phụ huynh dùng Analytics Parent Dashboard, không thay header định danh để truy cập student forecast/alerts.
+
+Đăng ký qua Identity `/api/auth/register` với role STUDENT/PARENT, sau đó xác thực OTP email qua `/api/auth/verify-account` rồi đăng nhập. Màn hình nằm trong `src/screens/auth`; đăng ký không tự tạo phiên. Xem [đối chiếu API](./api-audit.md) để phân biệt kiểm tra contract và nghiệm thu backend thật.
+
+## Theo dõi triển khai
+
+| Hạng mục | Trạng thái | Chi tiết |
+| --- | --- | --- |
+| Expo JavaScript/JSX và Router | Hoàn thành | Project, cấu hình native/web, navigation và hướng dẫn môi trường |
+| Auth và lưu phiên | Hoàn thành | SecureStore, refresh, retry và logout; có test phiên/API |
+| Quên mật khẩu | Hoàn thành code [27/11/2026] | Email → OTP → mật khẩu mới; gửi lại mã/đổi email; 10 test và export ba nền tảng đạt, email/database thật chưa nghiệm thu |
+| Đăng ký và OTP email | Hoàn thành code [27/11/2026] | Form hai role, validation theo backend, xác thực OTP và quay lại login; chưa nghiệm thu email/database thật |
+| Đối chiếu API mobile | Hoàn thành [27/11/2026] | Sửa refresh về /api/auth/refresh-token; hỗ trợ text/plain và lỗi validation; Gateway 5212 hiện không kết nối được |
+| Học sinh | Hoàn thành bản đầu | Tiến độ, lịch tuần, dự báo, cảnh báo in-app và đánh dấu đã đọc |
+| Phụ huynh | Hoàn thành phạm vi API hiện có | Con đã liên kết, tiến độ, mức sẵn sàng và cảnh báo |
+| Lịch/dự báo của con cho phụ huynh | Chờ backend | Chưa có contract quyền đọc rõ ràng; không mở tab |
+| Push khi app đóng | Chưa triển khai | Cần device registration API, sender worker, Expo/FCM/APNs |
+| Kiểm tra cục bộ | Đạt | Unit tests, lint, JS syntax check, bundle ba nền tảng và browser smoke với fixture |
+| Tái thiết kế UI/UX Mobile | Hoàn thành [27/11/2026] | Hiện đại hóa toàn diện giao diện Auth, Student, Parent, Shared và bottom tabs; bảo toàn 100% logic; pass 10/10 test, lint và type check |
+| Nâng cấp Lịch học & Khắc phục cấn Bottom Tab | Hoàn thành [30/11/2026] | Dùng useSafeAreaInsets nâng tab bar khỏi mép dưới; tái thiết kế StudentScheduleScreen với bộ chọn ngày T2-CN, thống kê ca học, bộ lọc trạng thái và modal chi tiết ca học chuẩn Web; lint/typecheck/12 test đạt 100% |
+| Chuông thông báo Header & Xem chi tiết | Hoàn thành [01/12/2026] | Thêm chuông thông báo + badge số chưa xem cạnh Avatar; tối giản UI danh sách & chi tiết thông báo tông trắng/Slate; xóa tab Cảnh báo trùng lặp ở bottom tab; tự đánh dấu đã xem qua Backend API PATCH /read (Học sinh) và lưu cục bộ thiết bị (Phụ huynh); 18/18 test, lint, check:js, web export đạt |
+| Thiết bị thật / backend thật / signed build | Chờ nghiệm thu | Cần môi trường Gateway truy cập được, tài khoản test và thiết bị |
+
+Không tạo commit hoặc thay đổi trạng thái merge đang có sẵn ở System-Repo.
+
+## [27/11/2026] Cấu trúc màn hình theo vai trò
+
+Giao diện được triển khai tại `src/screens/student`, `src/screens/parent`, `src/screens/auth`, `src/screens/shared`. `src/app` quản lý route và tab, gọi các màn hình; API/context/hooks/UI dùng chung giữ ở thư mục hiện có. Xem [hướng dẫn sửa file](./source-guide.md).
+
+| Hạng mục | Trạng thái | Chi tiết |
+| --- | --- | --- |
+| Tách màn hình theo role | Hoàn thành | StudentProgress/StudentSchedule/StudentForecast/StudentAlerts; ParentChildren/ParentAlerts |
+| Màn hình dùng chung | Hoàn thành | LoginScreen trong auth; AccountScreen trong shared |
+| Điều hướng | Giữ nguyên | Route chọn màn hình theo role; tab phụ huynh vẫn không mở lịch/dự báo |
+| Kiểm tra | Đạt | ESLint, check:js, 6 test; nghiệm thu thiết bị thật vẫn cần thực hiện |
+- Validation [27/11/2026]: Android/iOS Hermes bundles and web export passed after allowing Hermes outside the sandbox; output: mobile .local_logs/role-folder-export. Real-device testing remains pending.
+
+## [27/11/2026] Tối ưu hóa layout và giao diện người dùng Mobile
+
+Đã hoàn tất việc chuẩn hóa và nâng cấp layout cho toàn bộ các màn hình:
+- **Design Tokens & UI Primitives**: Tích hợp `BrandLogo` chuẩn web (`v-eval-logo-v2.png`), nâng cấp `Button` với hiệu ứng xúc giác lò xo (`Animated.spring` touch scale), hộp icon riêng và bóng đổ chiều sâu sắc nét; bổ sung background ambient có chiều sâu vào `Page` (`bgTopBackdrop` uốn cong 320px màu `#EFF6FF` kết hợp các quả cầu phát sáng mềm mại); bảng màu chuẩn, hỗ trợ thẻ `Badge`, `Card` có elevation.
+- **Thanh điều hướng**: `src/app/(tabs)/_layout.jsx` chuẩn hóa icon active (filled) / inactive (outline), chiều cao touch target 60pt và border phân tách mờ.
+- **Nhóm Auth & Chuyển động mượt mà**: Tái cấu trúc `LoginScreen` & `RegisterScreen` thoáng đãng trên nền background ambient; tích hợp thanh trượt vai trò (*Học sinh / Phụ huynh*) có animation lò xo lướt êm ái trên `RegisterScreen`; input có icon và eye toggle; banner lỗi/thành công rõ ràng.
+- **Nhóm Student**: Hero cards cho điểm ước tính/dự báo, danh sách buổi học theo tuần phân màu trạng thái, thẻ cảnh báo học tập có border màu nhận diện mức độ.
+- **Nhóm Parent & Shared**: Danh thiếp con cái, thông tin giáo viên phụ trách, danh sách cảnh báo phụ huynh và màn hình tài khoản chuẩn hóa.
+- **Bảo toàn nghiệp vụ**: Giữ nguyên 100% logic API, state hooks, validation rules và SessionContext.
+
+
+## [27/11/2026] Registration OTP entry correction
+
+- Compared mobile with web WebLoginPage: successful registration automatically opens the email OTP step.
+- Removed the redundant standalone verification button from mobile login. RegisterScreen already routes automatically to VerifyAccountScreen with the registration email after the API succeeds; this behavior is retained.
+- Login now offers login, registration and password recovery. OTP is entered by the user from email, never auto-filled from backend development responses.
+- ESLint and JavaScript checks passed. No backend changes, staging, commit or push; existing merge remains pending.
+
+## [30/11/2026] Tái thiết kế Lịch học & Khắc phục cấn Bottom Tab
+
+Đã hoàn thành các hạng mục tối ưu hóa UI/UX di động theo yêu cầu:
+1. **Khắc phục lỗi cấn Bottom Tab Bar**:
+   - Sử dụng `useSafeAreaInsets` trong `src/app/(tabs)/_layout.jsx`.
+   - Tính toán khoảng đệm `paddingBottom` và chiều cao `tabHeight` linh hoạt theo từng thiết bị, nâng thanh điều hướng lên cao hơn vùng cử chỉ đáy (Home Indicator trên iOS và phím/thanh điều hướng trên Android).
+   - Thêm `iconWrapperActive` với nền màu `#EFF6FF` tạo điểm nhấn cho tab đang được chọn.
+2. **Tái thiết kế màn hình Lịch học (`src/screens/student/StudentScheduleScreen.jsx`) chuẩn Student Web**:
+   - Giao diện mặc định là Lịch Tuần (Week Strip 7 ngày: T2-CN) nhỏ gọn; Lịch Tháng (Month Grid) sổ ra khi học sinh chạm vào thanh chọn tháng và tự động đóng lại khi chạm ra ngoài.
+   - Hiển thị chấm chỉ báo ca học trên từng ô ngày; chạm vào bất kỳ ngày nào để xem ngay ca học của ngày đó.
+   - Loại bỏ hàng nút lọc trạng thái thừa vì từng thẻ ca học đã có badge trạng thái trực quan.
+   - Chuẩn hóa Popup chi tiết ca học căn giữa màn hình (Center Dialog) theo chuẩn `ScheduleSessionDialog` của Web: banner Xanh Navy `#1E3A8A` trang nhã, thẻ thông tin màu Slate `#F8FAFC` viền `#E2E8F0` đồng nhất, phân chia rõ ràng ngày/giờ, lớp học, phòng học, giảng viên, trạng thái điểm danh và lời nhắc chuẩn bị ZPD; nút hành động `"Đóng"` tinh gọn với icon và viền bo mềm mại.
+   - Bổ sung Top App Header cố định có Logo V-Eval và Avatar người dùng với nền trong suốt đồng bộ 100% màu nền canvas; chạm vào avatar mở menu popup thông tin và Đăng xuất nhanh chóng.
+   - Tối giản tiêu đề Thời khóa biểu trang nhã, tích hợp trạng thái ngày chọn trực tiếp vào chân thẻ Lịch Tuần (`calendarFooter`), loại bỏ các khối hộp rời rạc gây chắp vá.
+3. **Nâng cấp các màn hình khác**:
+   - `src/components/ui.jsx`: Tăng khoảng đệm chân trang `Page` lên 96–104px tránh che khuất nội dung bởi thanh tab bar; nâng cấp đổ bóng viền thẻ `Card`.
+   - `src/components/ui.jsx`: Chuẩn hóa hệ thống Header dùng chung với H1 cỡ lớn đậm nét (`fontSize: 27`), eyebrow nhãn phân hệ và subtitle súc tích; áp dụng đồng bộ qua các màn hình (`StudentProgressScreen`, `StudentScheduleScreen`, `StudentForecastScreen`, `StudentAlertsScreen`, `AccountScreen`, `ParentChildrenScreen`, `ParentAlertsScreen`).
+   - `StudentForecastScreen.jsx`: Bổ sung thanh trực quan hóa điểm dự báo IRT.
+   - `StudentAlertsScreen.jsx`: Bổ sung bộ lọc Tất cả / Chưa đọc / Đã đọc.
+   - `AccountScreen.jsx`: Tối ưu giao diện tài khoản và thông tin phiên làm việc.
+4. **Kiểm thử chất lượng**:
+   - Không can thiệp vào backend hoặc web client.
+   - Lint sạch 100% (`npm run lint`), TypeScript check sạch (`npm run check:js`), 12/12 unit tests đạt (`npm test`), và export web bundle đạt 100%.
+## Hồ sơ cá nhân [01/12/2026]
+
+AccountScreen dùng useResource và API adapter qua HTTP client có Bearer/refresh để đọc Identity Users/me và Students/me/profile riêng học sinh. Không dùng hồ sơ phiên lưu làm dữ liệu mới nhất; lỗi API hiển thị lỗi và cho tải lại. Phạm vi LI-07 không nêu cập nhật hồ sơ mobile; màn hình chỉ xem, không gửi PUT. Phụ huynh không gọi endpoint hồ sơ học sinh.
+
+| Hạng mục | Trạng thái | Chi tiết |
+| --- | --- | --- |
+| Hồ sơ cá nhân chỉ xem | Hoàn thành | Dữ liệu Identity thật, thông tin học tập riêng student, làm mới/lỗi/tải, đăng xuất |
+| Dọn nội dung trang Tài khoản | Hoàn thành | Bỏ giới thiệu/phiên bản/công nghệ, thông tin cố định và nhãn xác thực mặc định |
+| Kiểm tra | Đạt | Lint, check:js, 13 test, Android export; thiết bị/backend có xác thực chưa nghiệm thu |
+
+## Chuông thông báo & Chi tiết thông báo [01/12/2026]
+
+Tích hợp chuông thông báo dùng chung (`NotificationProvider` + `NotificationCenterModal`) cạnh Avatar trên Top App Header:
+- **Kiến trúc dữ liệu**: `src/context/NotificationContext.jsx` quản lý tập trung danh sách thông báo, số lượng chưa xem (`unreadCount`), modal 2 chế độ (`list` và `detail` trên một Modal duy nhất tránh lỗi lồng Modal trên iOS) và đồng bộ trực tiếp với `StudentAlertsScreen`, `ParentAlertsScreen`, Top Header và tab bar.
+- **Lưu trạng thái đã xem**:
+  - Học sinh: cập nhật state ngay lập tức (optimistic) kết hợp gọi API `PATCH /api/practice/early-warnings/{alertId}/read?studentId={studentId}` để lưu bền vững vào Database (`system_alerts.is_read`).
+  - Phụ huynh: lưu trạng thái đã xem bền vững trên thiết bị qua `readAlertsStorage` (`SecureStore` / `localStorage`) do DTO `AiParentAlertDto` chưa có endpoint đánh dấu đã đọc riêng ở backend.
+
+| Hạng mục | Trạng thái | Chi tiết |
+| --- | --- | --- |
+| Chuông thông báo cạnh Avatar | Hoàn thành | Icon chuông đơn giản + badge đỏ đếm số chưa xem (tối đa `9+`), xóa tab Cảnh báo thừa ở bottom tabs |
+| Danh sách & Chi tiết thông báo tối giản | Hoàn thành | Giao diện trắng/xám Slate tối giản, bỏ các thẻ nhiều màu; lọc Tất cả/Chưa xem/Đã xem, nút Đọc hết, xem chi tiết đầy đủ kèm lời nhắn giáo viên |
+| Lưu trạng thái đã xem | Hoàn thành | Tự động đánh dấu đã xem khi mở chi tiết; gọi API PATCH với Học sinh, lưu local storage với Phụ huynh |
+| Kiểm tra | Đạt | ESLint 0 lỗi, check:js 0 lỗi, 18/18 test (gồm `tests/alerts.test.js`), web export thành công |
+## Cập nhật hồ sơ mobile [01/12/2026]
+
+Theo yêu cầu bổ sung của người dùng, phần chỉ xem ở trên được mở rộng thành xem và chỉnh sửa. AccountScreen dùng hai form và hai lần lưu độc lập, tránh lưu dở một biểu mẫu gồm nhiều API. Users/me/profile cập nhật họ tên/điện thoại; SessionContext và client đồng bộ hồ sơ phiên sau thành công. Students/me/profile cập nhật trường, mục tiêu 0–1200, ngày thi YYYY-MM-DD và giờ học 0,1–24. Client giới hạn payload; email, ID, vai trò, trạng thái và cơ sở chỉ xem. Ngày/điểm/giờ đã có cần giá trị thay thế vì backend không hỗ trợ xóa bằng null. Ảnh đại diện hiện chỉ xem.
+
+| Hạng mục | Trạng thái | Chi tiết |
+| --- | --- | --- |
+| Chỉnh sửa cá nhân | Hoàn thành | Student/parent: tên tối đa 150 ký tự, số điện thoại Việt Nam, lưu/hủy, session sync |
+| Chỉnh sửa học tập | Hoàn thành | Student: trường tối đa 255 ký tự, mục tiêu, ngày thi hợp lệ, số giờ; bảo toàn campus |
+| Kiểm chứng | Đạt cục bộ | Lint/check:js, 18 test và Android export; chưa nghiệm thu cập nhật API thật trên thiết bị |

@@ -7,6 +7,7 @@ import { useResource } from '../../hooks/useResource';
 import { Body, Card, Empty, Page, Title, colors } from '../../components/ui';
 import { date, number } from '../../utils/format';
 import ResultSummaryModal from '../../components/ResultSummaryModal';
+import { enrichRecentExams } from '../../utils/examScores';
 
 function getDomainVisual(domainCode = '') {
   const code = String(domainCode).toUpperCase();
@@ -28,7 +29,11 @@ function getDomainVisual(domainCode = '') {
 export default function StudentProgressScreen() {
   const { user, api } = useSession();
   const [selectedExam, setSelectedExam] = useState(null);
-  const resource = useResource(() => api.dashboard(user.id), user.id);
+  const resource = useResource(async () => {
+    const [dashboard, history] = await Promise.allSettled([api.dashboard(user.id), api.scores(user.id)]);
+    if (dashboard.status === 'rejected') throw dashboard.reason;
+    return { ...dashboard.value, recentMockExams: enrichRecentExams(dashboard.value?.recentMockExams, history.status === 'fulfilled' ? history.value : []) };
+  }, user.id);
   const data = resource.data;
 
   const studentName = user.fullName ? user.fullName.split(' ').pop() : 'bạn';
@@ -467,19 +472,11 @@ export default function StudentProgressScreen() {
                       <View style={localStyles.examMetaRow}>
                         <Ionicons name="calendar-outline" size={12} color={colors.muted} />
                         <Body style={localStyles.examMetaText}>{date(exam.completedAt)}</Body>
-                        {exam.totalQuestions > 0 ? (
-                          <>
-                            <Text style={localStyles.examDot}>·</Text>
-                            <Body style={localStyles.examMetaText}>
-                              {number(exam.totalCorrect)}/{number(exam.totalQuestions)} câu đúng
-                            </Body>
-                          </>
-                        ) : null}
                       </View>
                     </View>
                     <View style={localStyles.examScorePill}>
-                      <Text style={localStyles.examScoreNum}>{number(exam.score)}</Text>
-                      <Text style={localStyles.examScoreUnit}>điểm</Text>
+                      <Text style={localStyles.examScoreNum}>{exam.examType === 'DIAGNOSTIC' ? `${number(exam.totalCorrect)}/${number(exam.totalQuestions)}` : number(exam.score)}</Text>
+                      <Text style={localStyles.examScoreUnit}>{exam.examType === 'DIAGNOSTIC' ? 'câu đúng' : exam.examType === 'MOCK_EXAM' ? 'điểm' : 'chưa rõ loại bài'}</Text>
                     </View>
                   </TouchableOpacity>
                 ))}
@@ -500,7 +497,7 @@ export default function StudentProgressScreen() {
       ) : (
         <Empty />
       )}
-      {selectedExam ? <ResultSummaryModal key={selectedExam.submissionId} exam={selectedExam} onClose={() => setSelectedExam(null)} /> : null}
+      {selectedExam ? <ResultSummaryModal key={selectedExam.submissionId} exam={selectedExam} diagnostic={selectedExam.examType === 'DIAGNOSTIC'} onClose={() => setSelectedExam(null)} /> : null}
     </Page>
   );
 }

@@ -342,3 +342,7 @@ Student score pagination, tab navigation and hero highlight cleanup form one com
 ## [03/12/2026] Parent commit boundary
 
 Parent features are committed after independent student commit fdaa702. Shared score-screen changes in this parent commit are limited to childId/onBack support and querying the selected child's data. Parent context, routes, result ownership validation, existing API adapters and parent-specific tests are included together to avoid incomplete dependencies. No backend or web code is changed. Final-tree lint/check:js, 28 tests and web export passed; live-device acceptance is pending.
+
+## [03/12/2026] Score-only commit boundary
+
+The commit contains typed exam grouping, diagnostic correct/total answer counts, mock stored scores, overview enrichment and popup category/count handling. It excludes unrelated footer button styling and account/parent/header redesigns. Diagnostic and untyped dashboard scores are cleared rather than converted. Lint/check:js and 33 tests passed; backend/web remain unchanged and physical-device acceptance is pending.

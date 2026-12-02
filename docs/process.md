@@ -369,3 +369,11 @@ ParentChildrenProvider owns the current parent's roster and active-child selecti
 | Student | Committed fdaa702 | Score pagination/navigation and hero cleanup |
 | Parent | Ready for separate commit | Modal linking, per-child routes and overview/results/warnings/tuition; shared result ownership and parent tests |
 | Validation | Passed locally | Lint/check:js, 28 tests and web export; device/live API pending |
+
+## [03/12/2026] Score display fix commit
+
+| Item | Status | Evidence |
+| --- | --- | --- |
+| Diagnostic counts / mock points | Ready for commit | Correct/total for diagnostics, stored points for mocks; no conversion or duplicate records |
+| Verification | Passed | Lint/check:js and 33 tests; device/live-account pending |
+| Unrelated UI changes | Kept separate | Modal button styling, account/parent/header edits excluded |

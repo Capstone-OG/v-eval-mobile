@@ -75,6 +75,7 @@ export default function ResultSummaryModal({ exam, diagnostic = false, onClose, 
     // Keep only summary fields; answer explanations and proctoring evidence belong on web.
     return {
       totalScore: result.totalScore,
+      examType: result.examType,
       totalCorrect: result.totalCorrect,
       totalQuestions: result.totalQuestions,
       completedAt: result.completedAt,
@@ -84,6 +85,7 @@ export default function ResultSummaryModal({ exam, diagnostic = false, onClose, 
   }, `${user.id}:${ownerId}:${diagnostic}:${exam.submissionId}`);
 
   const data = resource.data;
+  const isDiagnostic = data?.examType ? data.examType === 'DIAGNOSTIC' : diagnostic;
   const statusInfo = data ? getStatusInfo(data.status) : null;
   const isCompleted = data?.status === 'COMPLETED';
   const title = exam.examTitle || (diagnostic ? 'Khảo sát đầu vào' : 'Kết quả thi thử');
@@ -99,12 +101,12 @@ export default function ResultSummaryModal({ exam, diagnostic = false, onClose, 
             <View style={styles.bannerTopRow}>
               <View style={styles.categoryPill}>
                 <Ionicons
-                  name={diagnostic ? 'clipboard-outline' : 'ribbon-outline'}
+                  name={isDiagnostic ? 'clipboard-outline' : 'ribbon-outline'}
                   size={12}
                   color="#93C5FD"
                 />
                 <Text style={styles.categoryText}>
-                  {diagnostic ? 'KHẢO SÁT ĐẦU VÀO' : 'KẾT QUẢ THI THỬ'}
+                  {isDiagnostic ? 'KHẢO SÁT ĐẦU VÀO' : 'KẾT QUẢ THI THỬ'}
                 </Text>
               </View>
 
@@ -169,41 +171,27 @@ export default function ResultSummaryModal({ exam, diagnostic = false, onClose, 
                 {/* Main Score Card */}
                 <View style={styles.scoreHeroBox}>
                   <Text style={styles.scoreHeroLabel}>
-                    {diagnostic ? 'ĐIỂM KHẢO SÁT' : 'TỔNG ĐIỂM ĐẠT ĐƯỢC'}
+                    SỐ CÂU TRẢ LỜI ĐÚNG
                   </Text>
                   <View style={styles.scoreHeroRow}>
                     <Text style={styles.scoreHeroValue}>
                       {isCompleted
-                        ? diagnostic
-                          ? `${number(data.totalScore)} / ${number(data.totalQuestions)}`
-                          : number(data.totalScore)
+                        ? `${number(data.totalCorrect)} / ${number(data.totalQuestions)}`
                         : 'Chưa có điểm'}
                     </Text>
-                    {isCompleted && !diagnostic ? (
-                      <Text style={styles.scoreHeroUnit}>điểm</Text>
+                    {isCompleted ? (
+                      <Text style={styles.scoreHeroUnit}>câu</Text>
                     ) : null}
                   </View>
-                  {diagnostic ? (
+                  {isDiagnostic ? (
                     <Text style={styles.scoreHeroNote}>
-                      Điểm khảo sát tính theo số câu của bài.
+                      Số câu đúng trên tổng số câu của bài khảo sát.
                     </Text>
                   ) : null}
                 </View>
 
                 {/* Structured Metrics Grid */}
                 <View style={styles.metaCard}>
-                  <View style={[styles.metaRow, styles.metaRowDivider]}>
-                    <View style={styles.metaLeft}>
-                      <View style={styles.metaIcon}>
-                        <Ionicons name="checkmark-done-outline" size={15} color={colors.blueDark} />
-                      </View>
-                      <Text style={styles.metaLabel}>Số câu đúng</Text>
-                    </View>
-                    <Text style={styles.metaValue}>
-                      {number(data.totalCorrect)} / {number(data.totalQuestions)} câu
-                    </Text>
-                  </View>
-
                   <View style={[styles.metaRow, styles.metaRowDivider]}>
                     <View style={styles.metaLeft}>
                       <View style={styles.metaIcon}>

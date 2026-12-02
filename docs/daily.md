@@ -455,3 +455,9 @@ Versioned student progress dashboard, weekly timetable, score forecast and paren
 
 - Student changes are committed independently as fdaa702. Parent commit contains the per-child workspace, modal linking/request flow, child-scoped results/progress/warnings/tuition, shared result owner checks, adapters and parent tests.
 - Includes the reviewed parent navy UI, modal backdrop, spelled-out hour unit and documentation. Final-tree lint/check:js, 28 tests and web export passed. No backend/web changes or push.
+
+## [03/12/2026] Commit diagnostic answer counts and mock scores
+
+- Diagnostics display totalCorrect/totalQuestions only; dashboard-converted scores are cleared. Mocks retain stored totalScore.
+- Group and deduplicate submissions by authoritative examType and submissionId; overview and popup recognize actual submission type.
+- Validation: lint/check:js and 33 tests passed. Backend and web are unchanged. Unrelated UI edits remain outside this commit.

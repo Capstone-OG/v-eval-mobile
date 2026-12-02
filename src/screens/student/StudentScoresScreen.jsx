@@ -7,6 +7,7 @@ import { Body, Empty, Page, Title, colors } from '../../components/ui';
 import { date, number } from '../../utils/format';
 import ResultSummaryModal from '../../components/ResultSummaryModal';
 import { useToast } from '../../context/ToastContext';
+import { groupExamHistory } from '../../utils/examScores';
 
 const PAGE_SIZE = 5;
 
@@ -69,10 +70,9 @@ export default function StudentScoresScreen({ sectionSwitch, childId, onBack }) 
   const diagnosticSource = resource.data?.[0] || { data: null, error: '' };
   const mockSource = resource.data?.[1] || { data: null, error: '' };
 
-  const diagnosticExams = Array.isArray(diagnosticSource.data) ? diagnosticSource.data : [];
-  const mockExams = Array.isArray(mockSource.data?.recentMockExams)
-    ? mockSource.data.recentMockExams
-    : [];
+  const grouped = groupExamHistory(diagnosticSource.data, mockSource.data?.recentMockExams);
+  const diagnosticExams = grouped.diagnostic;
+  const mockExams = grouped.mock;
 
   const allSections = resource.data
     ? [
@@ -80,7 +80,7 @@ export default function StudentScoresScreen({ sectionSwitch, childId, onBack }) 
           key: 'diagnostic',
           eyebrow: 'ĐÁNH GIÁ ĐẦU VÀO',
           title: 'Khảo sát đầu vào',
-          subtitle: 'Điểm thô theo số câu của bài khảo sát',
+          subtitle: 'Số câu trả lời đúng trên tổng số câu',
           icon: 'clipboard',
           rowIcon: 'document-text-outline',
           diagnostic: true,
@@ -91,12 +91,12 @@ export default function StudentScoresScreen({ sectionSwitch, childId, onBack }) 
           key: 'mock',
           eyebrow: 'THI THỬ CHUẨN HÓA',
           title: 'Thi thử gần đây',
-          subtitle: 'Điểm quy đổi chuẩn thang 1.200 ĐGNL',
+          subtitle: 'Điểm thi thử từ kết quả bài làm',
           icon: 'trophy',
           rowIcon: 'ribbon-outline',
           diagnostic: false,
           exams: mockExams,
-          error: mockSource.error
+          error: diagnosticSource.error
         }
       ]
     : [];
@@ -152,7 +152,7 @@ export default function StudentScoresScreen({ sectionSwitch, childId, onBack }) 
               </View>
               <Text style={styles.summaryLabel}>Thi thử gần đây</Text>
               <Text style={styles.summaryValue} numberOfLines={1}>
-                {mockSource.error ? 'Chưa tải được' : `${number(mockExams.length)} bài`}
+                {diagnosticSource.error ? 'Chưa tải được' : `${number(mockExams.length)} bài`}
               </Text>
               <Text style={styles.summaryHint}>Số bài trong danh sách gần đây</Text>
             </View>
@@ -304,15 +304,11 @@ export default function StudentScoresScreen({ sectionSwitch, childId, onBack }) 
                         {displayedExams.map((exam, index) => {
                           const completed = isCompleted(exam);
                           const badge = exam.status ? getStatusBadge(exam.status) : null;
-                          const primaryScore = !completed
-                            ? 'Chưa có'
-                            : isDiagnostic
-                              ? `${number(exam.totalScore)}/${number(exam.totalQuestions)}`
-                              : number(exam.score);
+                          const primaryScore = !completed ? 'Chưa có' : isDiagnostic ? `${number(exam.totalCorrect)}/${number(exam.totalQuestions)}` : number(exam.score);
                           const scoreUnit = !completed
                             ? 'điểm'
                             : isDiagnostic
-                              ? 'câu'
+                              ? 'câu đúng'
                               : 'điểm';
 
                           return (
@@ -354,14 +350,6 @@ export default function StudentScoresScreen({ sectionSwitch, childId, onBack }) 
                                 <View style={styles.examMetaRow}>
                                   <Ionicons name="calendar-outline" size={12} color={colors.muted} />
                                   <Body style={styles.examMetaText}>{date(exam.completedAt)}</Body>
-                                  {!isDiagnostic && exam.totalQuestions > 0 ? (
-                                    <>
-                                      <Text style={styles.examMetaDot}>·</Text>
-                                      <Body style={styles.examMetaText}>
-                                        {number(exam.totalCorrect)}/{number(exam.totalQuestions)} đúng
-                                      </Body>
-                                    </>
-                                  ) : null}
                                 </View>
 
                                 <View style={styles.examBottomRow}>

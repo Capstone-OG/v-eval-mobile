@@ -75,9 +75,9 @@ export default function ParentChildrenScreen() {
           : await api.requestChildLink(code.trim());
       showToast(
         result?.message ||
-          (linkMode === 'code'
-            ? 'Đã liên kết học sinh.'
-            : 'Đã gửi yêu cầu. Học sinh cần xác nhận trên web.')
+        (linkMode === 'code'
+          ? 'Đã liên kết học sinh.'
+          : 'Đã gửi yêu cầu. Học sinh cần xác nhận trên web.')
       );
       setCode('');
       setLinkOpen(false);
@@ -96,7 +96,7 @@ export default function ParentChildrenScreen() {
 
   const header = (
     <View style={styles.heroWrap}>
-      {/* Signature Deep Royal Navy Parent Portal Banner */}
+      {/* Parent welcome card */}
       <View style={styles.heroBanner}>
         <View pointerEvents="none" style={styles.heroGlowRight} />
         <View pointerEvents="none" style={styles.heroGlowLeft} />
@@ -104,26 +104,26 @@ export default function ParentChildrenScreen() {
         <View style={styles.heroTopRow}>
           <View style={styles.heroPill}>
             <View style={styles.heroLiveDot} />
-            <Text style={styles.heroPillText}>CỔNG PHỤ HUYNH V-EVAL</Text>
+            <Text style={styles.heroPillText}>GÓC ĐỒNG HÀNH</Text>
           </View>
           <View style={styles.heroCountBadge}>
-            <Ionicons name="people" size={12} color="#FEF08A" />
-            <Text style={styles.heroCountText}>{linkedChildren.length} học sinh</Text>
+            <Ionicons name="people-outline" size={13} color="#2563EB" />
+            <Text style={styles.heroCountText}>{resource.error ? 'Chưa tải được' : `${linkedChildren.length} con đã liên kết`}</Text>
           </View>
         </View>
 
         <View style={styles.heroCopy}>
-          <Text style={styles.heroGreeting}>Xin chào, {parentShortName}</Text>
+          <Text style={styles.heroGreeting}>Chào {parentShortName},</Text>
           <Text style={styles.heroDesc}>
-            Đồng hành cùng con theo dõi năng lực ĐGNL, điểm thi thử, nhắc nhở giáo viên và học phí.
+            Cùng con tiến bộ mỗi ngày.
           </Text>
         </View>
 
         <View style={styles.heroActionsRow}>
           <View style={styles.heroStatChip}>
-            <Ionicons name="notifications-outline" size={14} color="#93C5FD" />
+            <Ionicons name="notifications-outline" size={15} color="#D97706" />
             <Text style={styles.heroStatText}>
-              {totalAlerts > 0 ? `${totalAlerts} nhắc nhở` : 'Chưa có cảnh báo'}
+              {resource.error ? 'Chưa tải được nhắc nhở' : totalAlerts > 0 ? `${totalAlerts} nhắc nhở học tập` : 'Chưa có nhắc nhở học tập'}
             </Text>
           </View>
 
@@ -134,7 +134,7 @@ export default function ParentChildrenScreen() {
             onPress={() => setLinkOpen(true)}
             style={styles.addChildBtn}
           >
-            <Ionicons name="person-add" size={15} color="#0B1E4B" />
+            <Ionicons name="add-circle-outline" size={19} color="#FFFFFF" />
             <Text style={styles.addChildBtnText}>Thêm liên kết</Text>
           </TouchableOpacity>
         </View>
@@ -171,156 +171,156 @@ export default function ParentChildrenScreen() {
               style={styles.backdrop}
             />
             <View style={styles.dialog}>
-            {/* Executive Navy Modal Banner */}
-            <View style={styles.modalBanner}>
-              <View pointerEvents="none" style={styles.modalBannerGlow} />
-              <View style={styles.modalBannerRow}>
-                <View style={styles.modalIconBox}>
-                  <Ionicons name="link" size={18} color="#FDE047" />
+              {/* Executive Navy Modal Banner */}
+              <View style={styles.modalBanner}>
+                <View pointerEvents="none" style={styles.modalBannerGlow} />
+                <View style={styles.modalBannerRow}>
+                  <View style={styles.modalIconBox}>
+                    <Ionicons name="link" size={18} color="#FDE047" />
+                  </View>
+                  <View style={{ flex: 1 }}>
+                    <Text style={styles.modalEyebrow}>LIÊN KẾT GIA ĐÌNH</Text>
+                    <Text style={styles.modalHeading}>Thêm liên kết với con</Text>
+                  </View>
+                  <TouchableOpacity
+                    accessibilityRole="button"
+                    accessibilityLabel="Đóng"
+                    disabled={busy}
+                    onPress={closeLink}
+                    style={styles.modalCloseIcon}
+                  >
+                    <Ionicons name="close" size={18} color="#E2E8F0" />
+                  </TouchableOpacity>
                 </View>
-                <View style={{ flex: 1 }}>
-                  <Text style={styles.modalEyebrow}>LIÊN KẾT GIA ĐÌNH</Text>
-                  <Text style={styles.modalHeading}>Thêm liên kết với con</Text>
+              </View>
+
+              <ScrollView
+                keyboardShouldPersistTaps="handled"
+                contentContainerStyle={styles.dialogContent}
+                showsVerticalScrollIndicator={false}
+              >
+                {/* Mode Switcher */}
+                <View style={styles.modeTrack}>
+                  <TouchableOpacity
+                    activeOpacity={0.82}
+                    disabled={busy}
+                    onPress={() => {
+                      setLinkMode('code');
+                      setCode('');
+                    }}
+                    style={[styles.modeTab, linkMode === 'code' && styles.modeTabActive]}
+                  >
+                    <Ionicons
+                      name="key-outline"
+                      size={15}
+                      color={linkMode === 'code' ? '#FFFFFF' : '#475569'}
+                    />
+                    <Text
+                      style={[styles.modeTabText, linkMode === 'code' && styles.modeTabTextActive]}
+                    >
+                      Mã / PIN / Link
+                    </Text>
+                  </TouchableOpacity>
+
+                  <TouchableOpacity
+                    activeOpacity={0.82}
+                    disabled={busy}
+                    onPress={() => {
+                      setLinkMode('request');
+                      setCode('');
+                    }}
+                    style={[styles.modeTab, linkMode === 'request' && styles.modeTabActive]}
+                  >
+                    <Ionicons
+                      name="paper-plane-outline"
+                      size={15}
+                      color={linkMode === 'request' ? '#FFFFFF' : '#475569'}
+                    />
+                    <Text
+                      style={[styles.modeTabText, linkMode === 'request' && styles.modeTabTextActive]}
+                    >
+                      Gửi yêu cầu
+                    </Text>
+                  </TouchableOpacity>
                 </View>
+
+                {/* Mode Explanation Box */}
+                <View style={styles.modeInfoBox}>
+                  <Ionicons name="information-circle-outline" size={17} color={colors.blueDark} />
+                  <Text style={styles.modeInfoText}>
+                    {linkMode === 'code'
+                      ? 'Nhập mã tài khoản, mã PIN hoặc dán đường liên kết mời do con cung cấp để kết nối ngay.'
+                      : 'Nhập email, số điện thoại hoặc mã tài khoản của con. Học sinh cần xác nhận yêu cầu trên web.'}
+                  </Text>
+                </View>
+
+                {/* Focused Input Field */}
+                <View style={styles.inputGroup}>
+                  <Text style={styles.inputLabel}>
+                    {linkMode === 'code' ? 'Mã liên kết / PIN / đường dẫn' : 'Thông tin tài khoản của con'}
+                  </Text>
+                  <View style={[styles.inputBox, inputFocused && styles.inputBoxFocused]}>
+                    <Ionicons
+                      name={linkMode === 'code' ? 'qr-code-outline' : 'person-outline'}
+                      size={18}
+                      color={inputFocused ? colors.blueDark : '#94A3B8'}
+                    />
+                    <TextInput
+                      accessibilityLabel="Mã liên kết học sinh"
+                      value={code}
+                      onChangeText={setCode}
+                      onFocus={() => setInputFocused(true)}
+                      onBlur={() => setInputFocused(false)}
+                      placeholder={
+                        linkMode === 'code'
+                          ? 'Mã tài khoản / PIN / link'
+                          : 'Email / số điện thoại / mã tài khoản'
+                      }
+                      placeholderTextColor="#94A3B8"
+                      autoCapitalize="none"
+                      autoCorrect={false}
+                      editable={!busy}
+                      style={styles.input}
+                      returnKeyType="done"
+                      onSubmitEditing={connect}
+                    />
+                  </View>
+                </View>
+              </ScrollView>
+
+              {/* Modal Footer: Rose-Red Cancel + Royal Blue Submit */}
+              <View style={styles.modalFooter}>
                 <TouchableOpacity
-                  accessibilityRole="button"
-                  accessibilityLabel="Đóng"
+                  activeOpacity={0.82}
                   disabled={busy}
                   onPress={closeLink}
-                  style={styles.modalCloseIcon}
+                  style={[styles.cancelBtn, busy && { opacity: 0.5 }]}
                 >
-                  <Ionicons name="close" size={18} color="#E2E8F0" />
-                </TouchableOpacity>
-              </View>
-            </View>
-
-            <ScrollView
-              keyboardShouldPersistTaps="handled"
-              contentContainerStyle={styles.dialogContent}
-              showsVerticalScrollIndicator={false}
-            >
-              {/* Mode Switcher */}
-              <View style={styles.modeTrack}>
-                <TouchableOpacity
-                  activeOpacity={0.82}
-                  disabled={busy}
-                  onPress={() => {
-                    setLinkMode('code');
-                    setCode('');
-                  }}
-                  style={[styles.modeTab, linkMode === 'code' && styles.modeTabActive]}
-                >
-                  <Ionicons
-                    name="key-outline"
-                    size={15}
-                    color={linkMode === 'code' ? '#FFFFFF' : '#475569'}
-                  />
-                  <Text
-                    style={[styles.modeTabText, linkMode === 'code' && styles.modeTabTextActive]}
-                  >
-                    Mã / PIN / Link
-                  </Text>
+                  <Ionicons name="close" size={16} color="#FFFFFF" />
+                  <Text style={styles.cancelBtnText}>Hủy</Text>
                 </TouchableOpacity>
 
                 <TouchableOpacity
                   activeOpacity={0.82}
-                  disabled={busy}
-                  onPress={() => {
-                    setLinkMode('request');
-                    setCode('');
-                  }}
-                  style={[styles.modeTab, linkMode === 'request' && styles.modeTabActive]}
+                  disabled={busy || !code.trim()}
+                  onPress={connect}
+                  style={[styles.submitBtn, (busy || !code.trim()) && { opacity: 0.55 }]}
                 >
-                  <Ionicons
-                    name="paper-plane-outline"
-                    size={15}
-                    color={linkMode === 'request' ? '#FFFFFF' : '#475569'}
-                  />
-                  <Text
-                    style={[styles.modeTabText, linkMode === 'request' && styles.modeTabTextActive]}
-                  >
-                    Gửi yêu cầu
+                  {busy ? (
+                    <ActivityIndicator size="small" color="#FFFFFF" />
+                  ) : (
+                    <Ionicons
+                      name={linkMode === 'code' ? 'checkmark-circle-outline' : 'send-outline'}
+                      size={16}
+                      color="#FFFFFF"
+                    />
+                  )}
+                  <Text style={styles.submitBtnText}>
+                    {busy ? 'Đang xử lý…' : linkMode === 'code' ? 'Kết nối ngay' : 'Gửi yêu cầu'}
                   </Text>
                 </TouchableOpacity>
               </View>
-
-              {/* Mode Explanation Box */}
-              <View style={styles.modeInfoBox}>
-                <Ionicons name="information-circle-outline" size={17} color={colors.blueDark} />
-                <Text style={styles.modeInfoText}>
-                  {linkMode === 'code'
-                    ? 'Nhập mã tài khoản, mã PIN hoặc dán đường liên kết mời do con cung cấp để kết nối ngay.'
-                    : 'Nhập email, số điện thoại hoặc mã tài khoản của con. Học sinh cần xác nhận yêu cầu trên web.'}
-                </Text>
-              </View>
-
-              {/* Focused Input Field */}
-              <View style={styles.inputGroup}>
-                <Text style={styles.inputLabel}>
-                  {linkMode === 'code' ? 'Mã liên kết / PIN / đường dẫn' : 'Thông tin tài khoản của con'}
-                </Text>
-                <View style={[styles.inputBox, inputFocused && styles.inputBoxFocused]}>
-                  <Ionicons
-                    name={linkMode === 'code' ? 'qr-code-outline' : 'person-outline'}
-                    size={18}
-                    color={inputFocused ? colors.blueDark : '#94A3B8'}
-                  />
-                  <TextInput
-                    accessibilityLabel="Mã liên kết học sinh"
-                    value={code}
-                    onChangeText={setCode}
-                    onFocus={() => setInputFocused(true)}
-                    onBlur={() => setInputFocused(false)}
-                    placeholder={
-                      linkMode === 'code'
-                        ? 'Mã tài khoản / PIN / link'
-                        : 'Email / số điện thoại / mã tài khoản'
-                    }
-                    placeholderTextColor="#94A3B8"
-                    autoCapitalize="none"
-                    autoCorrect={false}
-                    editable={!busy}
-                    style={styles.input}
-                    returnKeyType="done"
-                    onSubmitEditing={connect}
-                  />
-                </View>
-              </View>
-            </ScrollView>
-
-            {/* Modal Footer: Rose-Red Cancel + Royal Blue Submit */}
-            <View style={styles.modalFooter}>
-              <TouchableOpacity
-                activeOpacity={0.78}
-                disabled={busy}
-                onPress={closeLink}
-                style={[styles.cancelBtn, busy && { opacity: 0.5 }]}
-              >
-                <Ionicons name="close-outline" size={17} color="#E11D48" />
-                <Text style={styles.cancelBtnText}>Hủy</Text>
-              </TouchableOpacity>
-
-              <TouchableOpacity
-                activeOpacity={0.82}
-                disabled={busy || !code.trim()}
-                onPress={connect}
-                style={[styles.submitBtn, (busy || !code.trim()) && { opacity: 0.55 }]}
-              >
-                {busy ? (
-                  <ActivityIndicator size="small" color="#FFFFFF" />
-                ) : (
-                  <Ionicons
-                    name={linkMode === 'code' ? 'checkmark-circle-outline' : 'send-outline'}
-                    size={16}
-                    color="#FFFFFF"
-                  />
-                )}
-                <Text style={styles.submitBtnText}>
-                  {busy ? 'Đang xử lý…' : linkMode === 'code' ? 'Kết nối ngay' : 'Gửi yêu cầu'}
-                </Text>
-              </TouchableOpacity>
             </View>
-          </View>
           </KeyboardAvoidingView>
         </View>
         <ToastViewport />
@@ -333,6 +333,7 @@ export default function ParentChildrenScreen() {
       eyebrow="PHỤ HUYNH ĐỒNG HÀNH"
       title="Các con của bạn"
       subtitle="Chọn con để xem tiến độ, kết quả thi, cảnh báo và học phí."
+      hideHeader
       resource={resource}
       contentHeader={header}
     >
@@ -473,152 +474,40 @@ const styles = StyleSheet.create({
     gap: 14
   },
 
-  // 1. Signature Deep Royal Navy Parent Banner
+  // Parent welcome card
   heroBanner: {
-    backgroundColor: '#0B1E4B',
-    borderColor: '#1E3A8A',
-    borderWidth: 1,
-    borderRadius: 26,
-    padding: 20,
-    gap: 14,
-    overflow: 'hidden',
-    position: 'relative',
+    backgroundColor: '#FFFFFF', borderColor: '#DBEAFE', borderWidth: 1,
+    borderRadius: 26, padding: 22, gap: 19, overflow: 'hidden', position: 'relative',
     ...Platform.select({
-      ios: {
-        shadowColor: '#0B1E4B',
-        shadowOffset: { width: 0, height: 12 },
-        shadowOpacity: 0.24,
-        shadowRadius: 22
-      },
-      android: { elevation: 7 },
-      web: { boxShadow: '0 14px 32px rgba(11, 30, 75, 0.24)' }
+      ios: { shadowColor: '#2563EB', shadowOffset: { width: 0, height: 6 }, shadowOpacity: 0.06, shadowRadius: 16 },
+      android: { elevation: 2 },
+      web: { boxShadow: '0 6px 24px rgba(37, 99, 235, 0.06)' }
     })
   },
-  heroGlowRight: {
-    position: 'absolute',
-    top: -55,
-    right: -40,
-    width: 190,
-    height: 190,
-    borderRadius: 95,
-    backgroundColor: 'rgba(37, 99, 235, 0.42)'
-  },
-  heroGlowLeft: {
-    position: 'absolute',
-    bottom: -60,
-    left: -35,
-    width: 160,
-    height: 160,
-    borderRadius: 80,
-    backgroundColor: 'rgba(56, 189, 248, 0.16)'
-  },
-  heroTopRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    flexWrap: 'wrap',
-    gap: 8
-  },
-  heroPill: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 7,
-    backgroundColor: 'rgba(255, 255, 255, 0.1)',
-    borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.14)',
-    paddingHorizontal: 10,
-    paddingVertical: 5,
-    borderRadius: 999
-  },
-  heroLiveDot: {
-    width: 7,
-    height: 7,
-    borderRadius: 4,
-    backgroundColor: '#38BDF8'
-  },
-  heroPillText: {
-    fontSize: 10,
-    fontWeight: '800',
-    color: '#E0F2FE',
-    letterSpacing: 0.8
-  },
-  heroCountBadge: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 5,
-    backgroundColor: 'rgba(250, 204, 21, 0.16)',
-    borderWidth: 1,
-    borderColor: 'rgba(253, 224, 71, 0.34)',
-    paddingHorizontal: 10,
-    paddingVertical: 4.5,
-    borderRadius: 999
-  },
-  heroCountText: {
-    fontSize: 11,
-    fontWeight: '800',
-    color: '#FEF08A'
-  },
-  heroCopy: {
-    gap: 4
-  },
-  heroGreeting: {
-    fontSize: 21,
-    fontWeight: '900',
-    color: '#FFFFFF',
-    letterSpacing: -0.4
-  },
-  heroDesc: {
-    fontSize: 12.5,
-    color: 'rgba(226, 232, 240, 0.82)',
-    lineHeight: 18.5
-  },
-  heroActionsRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    gap: 10,
-    paddingTop: 2
-  },
-  heroStatChip: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 6,
-    backgroundColor: 'rgba(255, 255, 255, 0.08)',
-    borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.12)',
-    paddingHorizontal: 11,
-    paddingVertical: 8,
-    borderRadius: 12
-  },
-  heroStatText: {
-    fontSize: 12,
-    fontWeight: '700',
-    color: '#E2E8F0'
-  },
+  heroGlowRight: { position: 'absolute', top: -68, right: -58, width: 210, height: 210, borderRadius: 105, backgroundColor: '#EFF6FF' },
+  heroGlowLeft: { position: 'absolute', bottom: -96, left: -65, width: 180, height: 180, borderRadius: 90, backgroundColor: '#F5F9FF' },
+  heroTopRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 8 },
+  heroPill: { flexDirection: 'row', alignItems: 'center', gap: 6 },
+  heroLiveDot: { width: 6, height: 6, borderRadius: 3, backgroundColor: '#10B981' },
+  heroPillText: { fontSize: 9, fontWeight: '800', color: '#64748B', letterSpacing: 1.1 },
+  heroCountBadge: { flexDirection: 'row', alignItems: 'center', gap: 5, backgroundColor: '#EFF6FF', paddingHorizontal: 9, paddingVertical: 7, borderRadius: 10 },
+  heroCountText: { fontSize: 10, fontWeight: '700', color: '#2563EB' },
+  heroCopy: { gap: 6 },
+  heroGreeting: { fontSize: 28, fontWeight: '900', color: '#0B1E4B', letterSpacing: -0.8 },
+  heroDesc: { fontSize: 14, color: '#64748B', lineHeight: 21 },
+  heroActionsRow: { gap: 13 },
+  heroStatChip: { flexDirection: 'row', alignItems: 'center', gap: 6 },
+  heroStatText: { fontSize: 12, fontWeight: '600', color: '#64748B' },
   addChildBtn: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 6,
-    backgroundColor: '#FDE047',
-    paddingHorizontal: 14,
-    paddingVertical: 9,
-    borderRadius: 13,
+    minHeight: 46, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8,
+    backgroundColor: '#2563EB', paddingHorizontal: 16, paddingVertical: 12, borderRadius: 15,
     ...Platform.select({
-      ios: {
-        shadowColor: '#FACC15',
-        shadowOffset: { width: 0, height: 4 },
-        shadowOpacity: 0.28,
-        shadowRadius: 8
-      },
-      android: { elevation: 3 },
-      web: { boxShadow: '0 4px 12px rgba(250, 204, 21, 0.3)' }
+      ios: { shadowColor: '#2563EB', shadowOffset: { width: 0, height: 4 }, shadowOpacity: 0.16, shadowRadius: 8 },
+      android: { elevation: 2 },
+      web: { boxShadow: '0 4px 12px rgba(37, 99, 235, 0.16)' }
     })
   },
-  addChildBtnText: {
-    fontSize: 12.5,
-    fontWeight: '900',
-    color: '#0B1E4B'
-  },
+  addChildBtnText: { fontSize: 14, fontWeight: '800', color: '#FFFFFF' },
 
   // List Section Header
   listHeader: {
@@ -1067,19 +956,27 @@ const styles = StyleSheet.create({
   cancelBtn: {
     minHeight: 46,
     flexDirection: 'row',
-    gap: 5,
+    gap: 6,
     paddingHorizontal: 18,
     borderRadius: 14,
-    backgroundColor: '#FFF1F2',
-    borderWidth: 1.2,
-    borderColor: '#FECDD3',
+    backgroundColor: '#E11D48',
     alignItems: 'center',
-    justifyContent: 'center'
+    justifyContent: 'center',
+    ...Platform.select({
+      ios: {
+        shadowColor: '#E11D48',
+        shadowOffset: { width: 0, height: 4 },
+        shadowOpacity: 0.24,
+        shadowRadius: 8
+      },
+      android: { elevation: 3 },
+      web: { boxShadow: '0 4px 12px rgba(225, 29, 72, 0.24)' }
+    })
   },
   cancelBtnText: {
     fontSize: 13.5,
     fontWeight: '800',
-    color: '#BE123C'
+    color: '#FFFFFF'
   },
   submitBtn: {
     flex: 1,

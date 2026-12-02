@@ -106,7 +106,6 @@ export default function StudentForecastScreen({ sectionSwitch }) {
           <View style={styles.heroCard}>
             <View pointerEvents="none" style={styles.heroGlowTopRight} />
             <View pointerEvents="none" style={styles.heroGlowBottomLeft} />
-            <View pointerEvents="none" style={styles.heroHighlightLine} />
 
             {/* Top pills */}
             <View style={styles.heroTopRow}>
@@ -338,14 +337,6 @@ const styles = StyleSheet.create({
     height: 185,
     borderRadius: 92,
     backgroundColor: 'rgba(56, 189, 248, 0.18)'
-  },
-  heroHighlightLine: {
-    position: 'absolute',
-    top: 0,
-    left: 24,
-    right: 24,
-    height: 1,
-    backgroundColor: 'rgba(255, 255, 255, 0.22)'
   },
   heroTopRow: {
     flexDirection: 'row',

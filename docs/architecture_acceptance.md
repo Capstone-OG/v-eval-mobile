@@ -277,3 +277,7 @@ Mobile retains only linking by account code, PIN or URL through the existing POS
 Unlink UI/adapters and parent timetable/forecast tabs were removed because they depended on reverted endpoints. Existing student timetable access has no explicit parent authorization contract; forecast resolves caller identity before the query student ID. These gaps were reported for user backend review instead of modifying BE.
 
 Validation after correction: mobile lint, JavaScript checks and 24 tests passed. Live-account/device linking remains unverified. The previous broader backend test results do not describe the current retained implementation.
+
+## [03/12/2026] Independent student feature commit
+
+Student score pagination, tab navigation and hero highlight cleanup form one commit. Parent-specific props, context imports, adapters and ownership handling are excluded from that commit and remain for the following parent commit. The staged student score module is checked for JSX syntax and absence of parent-context dependencies. Final working-tree lint/check:js, 28 tests and web export passed; device/live API acceptance is pending.

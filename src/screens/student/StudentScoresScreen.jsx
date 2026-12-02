@@ -8,6 +8,8 @@ import { date, number } from '../../utils/format';
 import ResultSummaryModal from '../../components/ResultSummaryModal';
 import { useToast } from '../../context/ToastContext';
 
+const PAGE_SIZE = 5;
+
 function isCompleted(exam) {
   return !exam?.status || exam.status === 'COMPLETED';
 }
@@ -27,9 +29,30 @@ export default function StudentScoresScreen({ sectionSwitch }) {
   const { user, api } = useSession();
   const [selected, setSelected] = useState(null);
   const [filter, setFilter] = useState('all');
+  const [visibleCounts, setVisibleCounts] = useState({
+    diagnostic: PAGE_SIZE,
+    mock: PAGE_SIZE
+  });
+
+  const handleLoadMore = (sectionKey) => {
+    setVisibleCounts((prev) => ({
+      ...prev,
+      [sectionKey]: (prev[sectionKey] || PAGE_SIZE) + PAGE_SIZE
+    }));
+  };
+
+  const handleCollapse = (sectionKey) => {
+    setVisibleCounts((prev) => ({
+      ...prev,
+      [sectionKey]: PAGE_SIZE
+    }));
+  };
 
   const resource = useResource(async () => {
     const results = await Promise.allSettled([api.scores(user.id), api.dashboard(user.id)]);
+    if (results[1].status === 'fulfilled' && results[1].value?.studentId !== user.id) {
+      results[1] = { status: 'rejected', reason: new Error('Dữ liệu trả về không thuộc học sinh đã chọn.') };
+    }
     if (results.every((result) => result.status === 'rejected')) throw results[0].reason;
     results.forEach((result) => {
       if (result.status === 'rejected') showToast(result.reason?.message || 'Không tải được điểm.', 'error');
@@ -265,131 +288,180 @@ export default function StudentScoresScreen({ sectionSwitch }) {
                         <Text style={styles.retryBtnText}>Thử lại</Text>
                       </TouchableOpacity>
                     </View>
-                  ) : section.exams.length ? (
-                    <View style={styles.examList}>
-                      {section.exams.map((exam, index) => {
-                        const completed = isCompleted(exam);
-                        const badge = exam.status ? getStatusBadge(exam.status) : null;
-                        const primaryScore = !completed
-                          ? 'Chưa có'
-                          : isDiagnostic
-                            ? `${number(exam.totalScore)}/${number(exam.totalQuestions)}`
-                            : number(exam.score);
-                        const scoreUnit = !completed
-                          ? 'điểm'
-                          : isDiagnostic
-                            ? 'câu'
-                            : 'điểm';
+                  ) : section.exams.length ? (() => {
+                    const currentLimit = visibleCounts[section.key] || PAGE_SIZE;
+                    const displayedExams = section.exams.slice(0, currentLimit);
+                    const remainingCount = Math.max(0, section.exams.length - displayedExams.length);
+                    const nextStepCount = Math.min(PAGE_SIZE, remainingCount);
+                    const canCollapse =
+                      section.exams.length > PAGE_SIZE && displayedExams.length > PAGE_SIZE;
 
-                        return (
-                          <TouchableOpacity
-                            key={exam.submissionId || `${section.key}-${index}`}
-                            activeOpacity={0.78}
-                            accessibilityRole="button"
-                            accessibilityLabel={`Xem điểm ${exam.examTitle || section.title}`}
-                            style={[
-                              styles.examRow,
-                              index < section.exams.length - 1 && styles.examRowDivider
-                            ]}
-                            onPress={() =>
-                              setSelected({
-                                exam,
-                                diagnostic: isDiagnostic,
-                                title: exam.examTitle || section.title
-                              })
-                            }
-                          >
-                            <View
+                    return (
+                      <View style={styles.examList}>
+                        {displayedExams.map((exam, index) => {
+                          const completed = isCompleted(exam);
+                          const badge = exam.status ? getStatusBadge(exam.status) : null;
+                          const primaryScore = !completed
+                            ? 'Chưa có'
+                            : isDiagnostic
+                              ? `${number(exam.totalScore)}/${number(exam.totalQuestions)}`
+                              : number(exam.score);
+                          const scoreUnit = !completed
+                            ? 'điểm'
+                            : isDiagnostic
+                              ? 'câu'
+                              : 'điểm';
+
+                          return (
+                            <TouchableOpacity
+                              key={exam.submissionId || `${section.key}-${index}`}
+                              activeOpacity={0.78}
+                              accessibilityRole="button"
+                              accessibilityLabel={`Xem điểm ${exam.examTitle || section.title}`}
                               style={[
-                                styles.examIconWrap,
-                                isDiagnostic ? styles.examIconDiag : styles.examIconMock
+                                styles.examRow,
+                                index < displayedExams.length - 1 && styles.examRowDivider
                               ]}
+                              onPress={() =>
+                                setSelected({
+                                  exam,
+                                  diagnostic: isDiagnostic,
+                                  title: exam.examTitle || section.title
+                                })
+                              }
                             >
-                              <Ionicons
-                                name={section.rowIcon}
-                                size={17}
-                                color={isDiagnostic ? colors.blueDark : '#0B1E4B'}
-                              />
-                            </View>
-
-                            <View style={styles.examInfo}>
-                              <Title style={styles.examTitle} numberOfLines={2}>
-                                {exam.examTitle || section.title}
-                              </Title>
-
-                              <View style={styles.examMetaRow}>
-                                <Ionicons name="calendar-outline" size={12} color={colors.muted} />
-                                <Body style={styles.examMetaText}>{date(exam.completedAt)}</Body>
-                                {!isDiagnostic && exam.totalQuestions > 0 ? (
-                                  <>
-                                    <Text style={styles.examMetaDot}>·</Text>
-                                    <Body style={styles.examMetaText}>
-                                      {number(exam.totalCorrect)}/{number(exam.totalQuestions)} đúng
-                                    </Body>
-                                  </>
-                                ) : null}
-                              </View>
-
-                              <View style={styles.examBottomRow}>
-                                {badge ? (
-                                  <View
-                                    style={[
-                                      styles.statusChip,
-                                      { backgroundColor: badge.bg, borderColor: badge.border }
-                                    ]}
-                                  >
-                                    <Text style={[styles.statusChipText, { color: badge.color }]}>
-                                      {badge.label}
-                                    </Text>
-                                  </View>
-                                ) : null}
-                                <Text style={styles.detailLink}>Xem tóm tắt</Text>
-                              </View>
-                            </View>
-
-                            <View style={styles.examRight}>
                               <View
                                 style={[
-                                  styles.scorePill,
-                                  !completed
-                                    ? styles.scorePillPending
-                                    : isDiagnostic
-                                      ? styles.scorePillDiag
-                                      : styles.scorePillMock
+                                  styles.examIconWrap,
+                                  isDiagnostic ? styles.examIconDiag : styles.examIconMock
                                 ]}
                               >
-                                <Text
-                                  style={[
-                                    styles.scoreValue,
-                                    !completed
-                                      ? styles.scoreValuePending
-                                      : isDiagnostic
-                                        ? styles.scoreValueDiag
-                                        : styles.scoreValueMock
-                                  ]}
-                                >
-                                  {primaryScore}
-                                </Text>
-                                <Text
-                                  style={[
-                                    styles.scoreUnit,
-                                    !completed
-                                      ? styles.scoreUnitPending
-                                      : isDiagnostic
-                                        ? styles.scoreUnitDiag
-                                        : styles.scoreUnitMock
-                                  ]}
-                                >
-                                  {scoreUnit}
-                                </Text>
+                                <Ionicons
+                                  name={section.rowIcon}
+                                  size={17}
+                                  color={isDiagnostic ? colors.blueDark : '#0B1E4B'}
+                                />
                               </View>
-                              <Ionicons name="chevron-forward" size={15} color="#94A3B8" />
+
+                              <View style={styles.examInfo}>
+                                <Title style={styles.examTitle} numberOfLines={2}>
+                                  {exam.examTitle || section.title}
+                                </Title>
+
+                                <View style={styles.examMetaRow}>
+                                  <Ionicons name="calendar-outline" size={12} color={colors.muted} />
+                                  <Body style={styles.examMetaText}>{date(exam.completedAt)}</Body>
+                                  {!isDiagnostic && exam.totalQuestions > 0 ? (
+                                    <>
+                                      <Text style={styles.examMetaDot}>·</Text>
+                                      <Body style={styles.examMetaText}>
+                                        {number(exam.totalCorrect)}/{number(exam.totalQuestions)} đúng
+                                      </Body>
+                                    </>
+                                  ) : null}
+                                </View>
+
+                                <View style={styles.examBottomRow}>
+                                  {badge ? (
+                                    <View
+                                      style={[
+                                        styles.statusChip,
+                                        { backgroundColor: badge.bg, borderColor: badge.border }
+                                      ]}
+                                    >
+                                      <Text style={[styles.statusChipText, { color: badge.color }]}>
+                                        {badge.label}
+                                      </Text>
+                                    </View>
+                                  ) : null}
+                                  <Text style={styles.detailLink}>Xem tóm tắt</Text>
+                                </View>
+                              </View>
+
+                              <View style={styles.examRight}>
+                                <View
+                                  style={[
+                                    styles.scorePill,
+                                    !completed
+                                      ? styles.scorePillPending
+                                      : isDiagnostic
+                                        ? styles.scorePillDiag
+                                        : styles.scorePillMock
+                                  ]}
+                                >
+                                  <Text
+                                    style={[
+                                      styles.scoreValue,
+                                      !completed
+                                        ? styles.scoreValuePending
+                                        : isDiagnostic
+                                          ? styles.scoreValueDiag
+                                          : styles.scoreValueMock
+                                    ]}
+                                  >
+                                    {primaryScore}
+                                  </Text>
+                                  <Text
+                                    style={[
+                                      styles.scoreUnit,
+                                      !completed
+                                        ? styles.scoreUnitPending
+                                        : isDiagnostic
+                                          ? styles.scoreUnitDiag
+                                          : styles.scoreUnitMock
+                                    ]}
+                                  >
+                                    {scoreUnit}
+                                  </Text>
+                                </View>
+                                <Ionicons name="chevron-forward" size={15} color="#94A3B8" />
+                              </View>
+                            </TouchableOpacity>
+                          );
+                        })}
+
+                        {remainingCount > 0 || canCollapse ? (
+                          <View style={styles.paginationFooter}>
+                            <Text style={styles.paginationCaption}>
+                              Đang hiển thị {displayedExams.length}/{section.exams.length} bài
+                            </Text>
+                            <View style={styles.paginationActions}>
+                              {remainingCount > 0 ? (
+                                <TouchableOpacity
+                                  activeOpacity={0.8}
+                                  accessibilityRole="button"
+                                  accessibilityLabel={`Xem thêm ${nextStepCount} bài ${section.title}`}
+                                  onPress={() => handleLoadMore(section.key)}
+                                  style={styles.loadMoreBtn}
+                                >
+                                  <Text style={styles.loadMoreText}>
+                                    Xem thêm {nextStepCount} bài (còn {remainingCount})
+                                  </Text>
+                                  <Ionicons
+                                    name="chevron-down"
+                                    size={15}
+                                    color={colors.blueDark}
+                                  />
+                                </TouchableOpacity>
+                              ) : null}
+                              {canCollapse ? (
+                                <TouchableOpacity
+                                  activeOpacity={0.8}
+                                  accessibilityRole="button"
+                                  accessibilityLabel={`Thu gọn danh sách ${section.title}`}
+                                  onPress={() => handleCollapse(section.key)}
+                                  style={styles.collapseBtn}
+                                >
+                                  <Text style={styles.collapseText}>Thu gọn</Text>
+                                  <Ionicons name="chevron-up" size={14} color="#64748B" />
+                                </TouchableOpacity>
+                              ) : null}
                             </View>
-                          </TouchableOpacity>
-                        );
-                      })}
-                    </View>
-                  ) : (
+                          </View>
+                        ) : null}
+                      </View>
+                    );
+                  })() : (
                     <View style={styles.emptyBox}>
                       <View style={styles.emptyIconCircle}>
                         <Ionicons
@@ -920,6 +992,65 @@ const styles = StyleSheet.create({
     fontSize: 12.5,
     fontWeight: '800',
     color: colors.blueDark
+  },
+
+  // Pagination Footer
+  paginationFooter: {
+    borderTopWidth: 1,
+    borderTopColor: '#F1F5F9',
+    paddingTop: 12,
+    marginTop: 4,
+    gap: 8,
+    alignItems: 'center'
+  },
+  paginationCaption: {
+    fontSize: 11.5,
+    fontWeight: '600',
+    color: colors.muted
+  },
+  paginationActions: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    flexWrap: 'wrap',
+    gap: 8,
+    width: '100%'
+  },
+  loadMoreBtn: {
+    flex: 1,
+    minWidth: 180,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 6,
+    backgroundColor: '#EFF6FF',
+    borderWidth: 1,
+    borderColor: '#BFDBFE',
+    borderRadius: 13,
+    paddingHorizontal: 14,
+    paddingVertical: 10
+  },
+  loadMoreText: {
+    fontSize: 13,
+    fontWeight: '800',
+    color: colors.blueDark
+  },
+  collapseBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 4,
+    backgroundColor: '#F8FAFC',
+    borderWidth: 1,
+    borderColor: '#E2E8F0',
+    borderRadius: 13,
+    paddingHorizontal: 13,
+    paddingVertical: 10
+  },
+  collapseText: {
+    fontSize: 12.5,
+    fontWeight: '700',
+    color: '#475569'
   },
 
   // Empty State

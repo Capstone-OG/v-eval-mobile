@@ -277,3 +277,11 @@ Mobile uses the existing connect endpoint and parent dashboard. All backend chan
 | Child timetable | Pending user backend review | Student timetable exists; explicit parent access contract missing |
 | Child forecast | Pending user backend review | Current endpoint resolves caller identity before supplied student ID |
 | Validation | Passed | Lint/check:js and 24 mobile tests; live-account validation pending |
+
+## [03/12/2026] Student commit grouping
+
+| Item | Status | Detail |
+| --- | --- | --- |
+| Student scores/navigation | Ready for commit | Five-item pagination, explicit score-tab navigation, hero highlight cleanup |
+| Parent workspace | Separate commit | Parent routes, roster, adapters and shared child-result ownership |
+| Validation | Passed locally | Lint/check:js, 28 tests and web export on final working tree |

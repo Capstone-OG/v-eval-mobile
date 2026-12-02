@@ -1,6 +1,6 @@
 import React from 'react';
 import { Platform, StyleSheet, View } from 'react-native';
-import { Tabs, Redirect } from 'expo-router';
+import { Tabs, Redirect, router } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useSession } from '../../context/SessionContext';
@@ -91,10 +91,14 @@ export default function TabLayout() {
       />
       <Tabs.Screen
         name="scores"
-        options={{ title: 'Điểm số', href: user.role === 'student' ? undefined : null }}
-        listeners={({ navigation }) => ({
-          tabPress: () => navigation.setParams({ section: 'results' })
-        })}
+        options={{ title: 'Điểm số', href: user.role === 'parent' ? null : undefined }}
+        listeners={{
+          tabPress: (event) => {
+            if (user.role !== 'student') return;
+            event.preventDefault();
+            router.navigate({ pathname: '/(tabs)/scores', params: { section: 'results' } });
+          }
+        }}
       />
       <Tabs.Screen
         name="forecast"

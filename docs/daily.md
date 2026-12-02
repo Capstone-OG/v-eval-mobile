@@ -378,3 +378,9 @@ Versioned student progress dashboard, weekly timetable, score forecast and paren
 - Hoàn tác toàn bộ thay đổi BE vừa thêm; các repo backend sạch so với HEAD. Không sửa Web FE.
 - Gỡ hủy liên kết và lịch/dự báo của con phụ thuộc API mới; đã báo phần thiếu cho người dùng kiểm tra.
 - Kiểm tra: lint/check:js và 24 test mobile đạt; chưa nghiệm thu liên kết bằng tài khoản thật.
+
+## [03/12/2026] Student feature commit
+
+- Commit student score pagination (five items per load-more action), tab navigation fix and hero highlight cleanup independently of parent features.
+- Shared score component parent props and parent ownership wiring are reserved for the next parent commit.
+- Final working-tree lint/check:js and 28 tests passed; web export passed. Device/live API acceptance remains pending.

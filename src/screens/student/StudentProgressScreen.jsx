@@ -88,7 +88,6 @@ export default function StudentProgressScreen() {
             {/* Layered decorative radial light orbs */}
             <View pointerEvents="none" style={localStyles.heroGlowTopRight} />
             <View pointerEvents="none" style={localStyles.heroGlowBottomLeft} />
-            <View pointerEvents="none" style={localStyles.heroHighlightLine} />
 
             {/* Top pills */}
             <View style={localStyles.heroTopRow}>
@@ -549,14 +548,6 @@ const localStyles = StyleSheet.create({
     height: 185,
     borderRadius: 92,
     backgroundColor: 'rgba(56, 189, 248, 0.18)'
-  },
-  heroHighlightLine: {
-    position: 'absolute',
-    top: 0,
-    left: 24,
-    right: 24,
-    height: 1,
-    backgroundColor: 'rgba(255, 255, 255, 0.22)'
   },
   heroTopRow: {
     flexDirection: 'row',

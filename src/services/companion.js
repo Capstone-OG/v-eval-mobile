@@ -14,6 +14,8 @@ export function createCompanion(client) {
     result: (submissionId, diagnostic = false) => client.request(`/api/practice/${diagnostic ? 'diagnostic-submissions' : 'mock-exams'}/${id(submissionId)}`),
     children: (parentId) => client.request(`/api/practice/analytics/parent/${id(parentId)}/children`),
     connectChild: (codeOrLink) => client.request('/api/v1/users/parent-link/connect', { method: 'POST', body: JSON.stringify({ codeOrLink }) }),
+    requestChildLink: (studentIdentifier) => client.request('/api/v1/users/parent-link/request', { method: 'POST', body: JSON.stringify({ studentIdentifier }) }),
+    tuition: (studentId) => client.request(`/api/practice/payments/status-by-student/${id(studentId)}`),
     timetable: (studentId, from, to) => client.request(`/api/practice/schedules/students/${id(studentId)}/timetable?fromDate=${id(from)}&toDate=${id(to)}`),
     forecast: (studentId) => client.request(`/api/practice/predictions/my-forecast?studentId=${id(studentId)}`),
     alerts: (studentId) => client.request(`/api/practice/early-warnings/my-alerts?studentId=${id(studentId)}`),

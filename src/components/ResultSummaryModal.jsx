@@ -16,6 +16,8 @@ import { useSession } from '../context/SessionContext';
 import { useResource } from '../hooks/useResource';
 import { colors } from './ui';
 import { date, number } from '../utils/format';
+import { assertChildResult, linkedChildById } from '../utils/parent';
+import { useParentChildren } from '../context/ParentChildrenContext';
 
 function formatDuration(seconds) {
   const total = Number(seconds);
@@ -59,11 +61,17 @@ function getStatusInfo(status) {
   };
 }
 
-export default function ResultSummaryModal({ exam, diagnostic = false, onClose }) {
+export default function ResultSummaryModal({ exam, diagnostic = false, onClose, childId }) {
   const { user, api } = useSession();
+  const { linkedChildren } = useParentChildren();
+  const linkedChild = linkedChildById(linkedChildren, childId);
+  const ownerId = user.role === 'parent' && linkedChild ? childId : user.id;
   const resource = useResource(async () => {
+    if (user.role === 'parent' && !linkedChild) {
+      throw new Error('Vui lòng chọn học sinh đã liên kết.');
+    }
     const result = await api.result(exam.submissionId, diagnostic);
-    if (result.studentId !== user.id) throw new Error('Không thể xem kết quả của bài làm này.');
+    assertChildResult(result, ownerId);
     // Keep only summary fields; answer explanations and proctoring evidence belong on web.
     return {
       totalScore: result.totalScore,
@@ -73,7 +81,7 @@ export default function ResultSummaryModal({ exam, diagnostic = false, onClose }
       status: result.status,
       totalTimeSpentSeconds: result.totalTimeSpentSeconds
     };
-  }, `${user.id}:${diagnostic}:${exam.submissionId}`);
+  }, `${user.id}:${ownerId}:${diagnostic}:${exam.submissionId}`);
 
   const data = resource.data;
   const statusInfo = data ? getStatusInfo(data.status) : null;

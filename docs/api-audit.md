@@ -58,3 +58,12 @@ Luồng khôi phục giữ OTP và mật khẩu trong state của một màn hì
 | Child forecast | my-forecast resolves caller ID before query studentId | Parent tab remains disabled; reported to user |
 
 All backend changes from the preceding attempt were reverted. No new backend deployment is required for the retained link form. Live-account verification remains pending.
+
+## [03/12/2026] Parent read-only additions
+
+- POST /api/v1/users/parent-link/request: studentIdentifier; authenticated parent, no ParentId override.
+- GET /api/practice/analytics/student/{studentId}/dashboard: selected roster child's real score, competency, roadmap and recent exams.
+- GET /api/practice/diagnostic-submissions/student/{studentId}: selected child's history, same route as web.
+- GET diagnostic-submissions/{id} or mock-exams/{id}: summary only; studentId must match selected child.
+- GET /api/practice/payments/status-by-student/{studentId}: tuition and transactions, read-only; response studentId checked.
+- Parent Dashboard still supplies the roster, teacher and AI alerts. No child X-User-Id overrides, payment writes or new backend routes. Source/contract validation passed; live-account verification pending.

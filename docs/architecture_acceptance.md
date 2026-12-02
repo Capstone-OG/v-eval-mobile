@@ -278,6 +278,67 @@ Unlink UI/adapters and parent timetable/forecast tabs were removed because they 
 
 Validation after correction: mobile lint, JavaScript checks and 24 tests passed. Live-account/device linking remains unverified. The previous broader backend test results do not describe the current retained implementation.
 
+## [03/12/2026] Parent web/mobile comparison and implementation
+
+Compared the uppercase web client with mobile. Added authenticated Identity link requests and read-only child dashboard, history, result summaries and tuition using existing endpoints. ParentChildrenProvider scopes roster/selection to the current account and role; only roster children can be selected. Result summaries reject responses belonging to a different student. Existing backend authorization remains unchanged; mobile roster checks do not replace server authorization.
+
+Web parent forecasting/early-warning adapters send a child's X-User-Id, which may be replaced by Gateway caller claims. Unlink only shows a success toast and reloads; teacher messaging uses browser localStorage; some results views contain fabricated fallback radar/stages. These behaviors are documented and are not copied to mobile. Parent timetable remains pending explicit access-contract review. Payment remains a web responsibility; mobile shows actual tuition/transactions without converting API failure into an unpaid state.
+
+Validation: lint/check:js passed, 28 Node tests passed, web export produced 16 bundles. Tests cover roster selection after relation removal, cross-child result rejection, readiness codes and existing request/tuition contracts. No backend or web repository files changed. Device and live account behavior has not been accepted.
+
+## [03/12/2026] Parent section layout and SET_PARAMS correction
+
+The reported iOS development warning originates from the scores tab listener issuing SET_PARAMS without an active target route. The listener now prevents the student tab's default event and navigates explicitly to the scores route with its results parameter. Parent tab presses use default navigation without parameter dispatch.
+
+ParentResultsScreen is now a tracking menu with four cards. Each card opens the authenticated parent-detail stack route with a section parameter; detailed screens retain the shared selected-child context and offer a return action. ParentChildPicker uses compact horizontal accessible chips instead of a vertical list of full-width buttons. Existing API adapters and ownership checks are unchanged.
+
+Validation: lint/check:js and 28 tests passed; web export passed. A Chrome 390x844 fixture test exercised all four parent sections, back navigation and child selection, plus initial/repeated student score-tab navigation, with no page errors, unhandled navigation warnings or horizontal overflow. This is browser fixture evidence, not physical iOS or live-API acceptance. Backend and web client repositories are unchanged.
+
+Additional validation: iOS Hermes export passed after allowing the compiler outside the sandbox (initial attempt was blocked by spawn EPERM). Physical iPhone navigation remains unverified.
+
+## [03/12/2026] Consolidated parent navigation acceptance
+
+The parent home now combines the four feature cards and linked-child roster in that order. The separate tracking tab is hidden; parent access to the legacy scores route redirects home. ParentFeatureGrid is reused by home and a new profile section of parent-detail. Pressing a child card selects its roster ID before navigation, so profile information and subsequent feature views remain scoped to that child. Profile data comes from the existing Parent Dashboard; no new endpoint was added. Link controls remain available through a collapsed form below the roster.
+
+Validation: lint/check:js and 28 tests passed. Web export passed. Chrome at 390x844 with API fixtures exercised Child B profile, all four feature routes, back navigation, child switching and student score-tab navigation without page errors, navigator warnings or horizontal overflow. Backend and both web clients are unchanged. Physical iOS and live-account verification remain pending.
+
+## [03/12/2026] Single parent feature menu
+
+Parent home now follows select child, select feature, then manage linked children. The profile section presents information only and no longer repeats ParentFeatureGrid. Shared selection and existing API adapters remain unchanged.
+
+Validation: lint/check:js, 28 tests and web export passed. Chrome at 390x844 with API fixtures confirmed top-level child selection, absence of repeated feature buttons in profiles, all four feature routes/back navigation, student navigation and no runtime warnings or horizontal overflow. The screenshot was visually inspected. Backend/web remain unchanged; physical-device verification is pending.
+
+## [03/12/2026] Explicit child route identity
+
+Parent home lists linked children and exposes linking through a modal. Opening a child navigates to its profile and four feature cards. Each feature route carries the same childId. ParentResultsScreen resolves that exact ID against the current parent's roster; an unknown or removed relation never falls back to another child. ResultSummaryModal validates response ownership against the route child rather than a mutable global selection. The global child picker and selection state have been removed.
+
+The linking modal preserves existing connect/request contracts and blocks duplicate submission and closing while busy; errors remain visible through the modal toast viewport. It supports keyboard avoidance and scrollable content. Backend and web clients remain untouched.
+
+Validation: lint/check:js, 28 tests and web export passed. Chrome 390x844 API fixtures exercised three siblings, each profile and all four scoped feature routes, return navigation, modal connect and student score navigation without runtime errors, unhandled navigator actions or horizontal overflow. Physical iOS and live-account acceptance remain pending.
+
+## [03/12/2026] Parent Role Mobile UI/UX Redesign
+
+- **Parent Home & Linking Modal (`src/screens/parent/ParentChildrenScreen.jsx`)**: Upgraded the parent home screen with a Deep Royal Navy (`#0B1E4B`) Parent Portal Hero Banner (personalized greeting, linked student count, alert count, and gold `Thêm liên kết` CTA), executive linked-child cards (readiness-tier top accent stripe, Navy initials avatar, readiness/target chips, 3-column mini KPI strip for readiness/weekly study hours/streak, teacher & alert indicators), and a redesigned Link Child modal (Navy header, darker `rgba(15, 23, 42, 0.68)` applied directly on `modalRoot` `KeyboardAvoidingView` + `statusBarTranslucent` + `collapsable={false}` backdrop preventing RN Fabric view-flattening + elevated dialog shadow, segmented `Mã / PIN / Link` vs `Gửi yêu cầu` toggle, focus-highlighted icon input, unified soft rose-red Cancel button, keyboard avoidance, and modal `ToastViewport`).
+- **Parent Feature Grid (`src/components/ParentFeatureGrid.jsx`)**: Upgraded the 4 tracking tiles (`Tiến độ học tập`, `Kết quả thi`, `Cảnh báo & GV`, `Học phí & gói học`) into elevated Bento cards with color-coded top accent bars, solid icon badges, and tinted chevron indicators while preserving `parentSections` and route navigation.
+- **Parent Detail Views (`src/screens/parent/ParentResultsScreen.jsx`, `src/screens/student/StudentScoresScreen.jsx`)**:
+  - Moved Back navigation cleanly into `Page`'s elevated Top App Header (`onBack`) across all 5 parent detail modes (`profile`, `progress`, `results`, `warnings`, `tuition`) and replaced the plain name box with a sleek Deep Royal Navy `ChildContextBanner`.
+  - Redesigned `profile` (3-column snapshot strip, feature grid, icon-led academic details, teacher card), `progress` (signature `#0B1E4B` score Hero with `0–1.200` scale & target marker, 2-column KPIs with 7-day activity history, sanitized roadmap milestone card, 4-domain `%` competency bars with target pins), `warnings` (executive teacher card with kickoff note + severity-coded alert cards), and `tuition` (paid/unpaid Hero status card, structured payment history rows with status pills, and Web payment notice).
+- **Validation**: `npm run lint` 0 errors/0 warnings, `npm run check:js` 0 errors, `npm test` 28/28 passed, `npm run export:web` 17 web bundles exported cleanly. Zero backend or Web Client edits; existing System-Repo merge state untouched.
+
+## [03/12/2026] Progressive Load-More Pagination for Diagnostic & Mock Lists
+
+- Added independent progressive pagination (`PAGE_SIZE = 5`) to both `Khảo sát đầu vào` and `Thi thử gần đây` in `src/screens/student/StudentScoresScreen.jsx` (shared across Student Scores and Parent Child Results).
+- Each section initially renders up to 5 items; tapping `Xem thêm N bài (còn M)` reveals the next 5 items incrementally until the full list is displayed, accompanied by an `X/Y bài` counter and a `Thu gọn` control to collapse back to 5 items.
+- Validation: `npm run lint` 0 errors/0 warnings, `npm run check:js` 0 errors, `npm test` 28/28 passed, `npm run export:web` 17 web bundles exported cleanly. Zero backend or Web Client changes.
+
+## [03/12/2026] Explicit study-hour unit
+
+The parent child-card weekly duration now spells out the Vietnamese hour unit instead of abbreviating it as g. Readiness data and calculations are unchanged. Backend inspection confirms a composite index: 50% normalized ability, 35% skill mastery and 15% consistency; it is not an examination pass probability. Lint/check:js passed.
+
 ## [03/12/2026] Independent student feature commit
 
 Student score pagination, tab navigation and hero highlight cleanup form one commit. Parent-specific props, context imports, adapters and ownership handling are excluded from that commit and remain for the following parent commit. The staged student score module is checked for JSX syntax and absence of parent-context dependencies. Final working-tree lint/check:js, 28 tests and web export passed; device/live API acceptance is pending.
+
+## [03/12/2026] Parent commit boundary
+
+Parent features are committed after independent student commit fdaa702. Shared score-screen changes in this parent commit are limited to childId/onBack support and querying the selected child's data. Parent context, routes, result ownership validation, existing API adapters and parent-specific tests are included together to avoid incomplete dependencies. No backend or web code is changed. Final-tree lint/check:js, 28 tests and web export passed; live-device acceptance is pending.

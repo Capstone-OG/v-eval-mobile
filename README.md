@@ -28,7 +28,7 @@ Tạo native build iOS cần macOS/Xcode hoặc dịch vụ EAS và tài khoản
 | Vai trò | Tính năng |
 | --- | --- |
 | Học sinh | Đăng nhập, điểm ước lượng/mục tiêu, tiến độ chặng, streak, năng lực, kết quả thi gần đây, lịch học theo tuần, dự báo và khoảng điểm từ server, cảnh báo và đánh dấu đã đọc |
-| Phụ huynh | Nhập mã/PIN/link qua API sẵn có; danh sách con đã liên kết, giờ học/streak, mức sẵn sàng, giáo viên và cảnh báo |
+| Phụ huynh | Liên kết mã/PIN/link, gửi yêu cầu qua email/SĐT, chọn con xem tiến độ/năng lực, kết quả thi, cảnh báo/giáo viên, học phí và giao dịch chỉ đọc |
 | Phiên đăng nhập | Native SecureStore, khôi phục phiên, Bearer token, một lần refresh cho các request đồng thời, retry 401, đăng xuất và chặn kết quả request thuộc phiên cũ |
 
 Không có số liệu mẫu trong app. Lỗi mạng, dữ liệu rỗng và dữ liệu chưa đủ được hiển thị riêng. Browser preview chỉ giữ phiên trong bộ nhớ; reload sẽ yêu cầu đăng nhập lại. Trên Android/iOS, phiên được lưu qua SecureStore.

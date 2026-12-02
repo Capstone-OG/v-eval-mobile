@@ -379,8 +379,79 @@ Versioned student progress dashboard, weekly timetable, score forecast and paren
 - Gỡ hủy liên kết và lịch/dự báo của con phụ thuộc API mới; đã báo phần thiếu cho người dùng kiểm tra.
 - Kiểm tra: lint/check:js và 24 test mobile đạt; chưa nghiệm thu liên kết bằng tài khoản thật.
 
+## [03/12/2026] Đồng bộ chức năng phụ huynh từ web sang mobile
+
+- Thêm Theo dõi con: chọn con dùng chung theo phiên; tiến độ/năng lực từ dashboard, kết quả khảo sát/thi thử và chi tiết tóm tắt, cảnh báo/giáo viên, trạng thái học phí và lịch sử giao dịch.
+- Thêm gửi yêu cầu liên kết qua email/SĐT/mã tài khoản bằng API có sẵn; học sinh chấp nhận trên web. Sửa các mã readiness của backend trước đây chưa map trên mobile.
+- Modal kết quả kiểm tra bài làm thuộc đúng con đang chọn. Danh sách con và lựa chọn được xóa khi đổi phiên; không tự đổi header định danh người dùng.
+- Không đưa sang mobile các phần web thiếu API thật: hủy liên kết, chat giáo viên localStorage, dữ liệu radar/lộ trình mẫu, forecast/alerts dựa vào header con. Thanh toán giữ trên web theo docs; lịch học phụ huynh chờ xác nhận API quyền đọc.
+- Kiểm chứng: lint/check:js đạt, 28 tests đạt, web export 16 bundles. Chưa kiểm tra thiết bị/tài khoản thật. Không sửa BE/Web; không commit/push. Bảng đối chiếu tại source-guide.md.
+
+## [03/12/2026] Sửa cảnh báo SET_PARAMS và tách màn Theo dõi con
+
+- Nguyên nhân từ log iOS: listener tab Điểm số gọi navigation.setParams trước khi route scores sẵn sàng. Thay bằng router.navigate tới route scores kèm section; listener không gửi params khi phụ huynh bấm tab.
+- Theo dõi con chuyển thành 4 ô menu hai cột: Tiến độ học tập, Kết quả thi, Cảnh báo & giáo viên, Học phí & giao dịch. Mỗi mục mở route parent-detail riêng, có nút quay lại.
+- Bộ chọn con đổi thành chip ngang, có avatar và trạng thái chọn; giữ lựa chọn dùng chung. Route chi tiết chặn role khác và phiên chưa đăng nhập.
+- Kiểm chứng: lint/check:js, 28 test và export web đạt. Chrome 390x844 với API fixture kiểm tra mở/quay lại đủ 4 mục, đổi con, không tràn ngang; điều hướng tab học sinh/phụ huynh không có cảnh báo navigator hoặc pageerror. Chưa tái kiểm tra trực tiếp trên iPhone thật.
+
+- Kiểm chứng bổ sung [03/12/2026]: export iOS Hermes đạt sau khi cho phép compiler chạy ngoài sandbox; chưa nghiệm thu thao tác trên iPhone thật.
+
+## [03/12/2026] Gộp Các con và Theo dõi con
+
+- Màn phụ huynh duy nhất: 4 ô chức năng ở trên, danh sách con gọn ở dưới; bỏ tab Theo dõi con trùng với Các con.
+- Bấm thẻ con chọn đúng studentId và mở hồ sơ: trường/lớp, mục tiêu, mức sẵn sàng, giờ học/streak và giáo viên/điện thoại. Hồ sơ có 4 ô truy cập dữ liệu của con đang chọn.
+- Tách ParentFeatureGrid dùng chung giữa màn chính và hồ sơ. Chức năng liên kết giữ nguyên, form thu gọn vào nút Liên kết con bên cạnh tiêu đề danh sách.
+- Kiểm chứng: lint/check:js, 28 test và web export đạt; Chrome 390x844 fixture kiểm tra hồ sơ Child B, 4 mục và quay lại, không tràn ngang/lỗi runtime; tab học sinh vẫn hoạt động. Chưa nghiệm thu iPhone thật; BE/Web không đổi.
+
+## [03/12/2026] Bỏ menu lồng trong hồ sơ phụ huynh
+
+- Đưa bộ chọn con lên đầu trang, tiếp theo là 4 ô chức năng duy nhất; cuối trang đổi thành Quản lý các con và nút liên kết.
+- Hồ sơ con chỉ hiển thị thông tin; bỏ bốn ô chức năng lặp bên trong. Lựa chọn con vẫn dùng chung cho toàn bộ màn chi tiết.
+- Kiểm chứng: lint/check:js, 28 tests và export web đạt. Chrome fixture 390x844 kiểm tra đổi Child A/B ở đầu trang, hồ sơ không chứa nút chức năng, bốn mục/quay lại và tab học sinh không có lỗi; đã xem ảnh bố cục. Chưa thử iPhone thật; BE/Web không đổi.
+
+## [03/12/2026] Điều hướng theo từng con và modal liên kết
+
+- Màn đầu chỉ có danh sách con và nút Thêm liên kết. Nút mở modal có nhập mã/PIN/link, Kết nối, tùy chọn gửi yêu cầu, hỗ trợ cuộn/bàn phím và đóng nền ngoài.
+- Bấm con mở hồ sơ kèm 4 ô chức năng cho riêng con đó. Mọi route parent-detail mang childId; không dùng lựa chọn con toàn cục hoặc tự rơi về con đầu tiên.
+- Xóa ParentChildPicker và state chọn con toàn cục. ID không thuộc danh sách liên kết hiển thị lỗi không tìm thấy và nút về danh sách. Popup kết quả kiểm tra owner theo childId trên route.
+- Kiểm chứng: lint/check:js, 28 test và web export đạt. Chrome fixture 390x844 kiểm tra 3 con, đủ 4 mục của mỗi con, quay lại, modal kết nối và điều hướng học sinh; không lỗi runtime/navigator hay tràn ngang. Chưa thử iPhone/tài khoản thật. Không sửa BE/Web.
+
+## [03/12/2026] - Tái thiết kế toàn diện giao diện Role Phụ huynh trên Mobile
+
+- **Màn hình chính Các con (`src/screens/parent/ParentChildrenScreen.jsx`)**:
+  - Bổ sung **Banner Cổng Phụ Huynh Deep Royal Navy (`#0B1E4B`)** nổi bật có lời chào cá nhân hóa, tổng số học sinh liên kết, tổng số nhắc nhở và nút **`Thêm liên kết`** màu vàng gold nổi bật.
+  - Nâng cấp từng **thẻ học sinh**: dải viền đỉnh phân màu theo mức sẵn sàng thi (`readinessInfo`), avatar chữ cái đầu (`getInitials`) nền Navy, chip mục tiêu, **lưới 3 chỉ số nhanh** (**Sẵn sàng `/100`**, **Học tuần này `X/Yg`**, **Chuỗi học `X ngày`**), dòng giáo viên phụ trách + huy hiệu số cảnh báo và nút pill **`Theo dõi con →`**.
+  - Nâng cấp **Modal Thêm liên kết với con**: banner xanh Navy `#0B1E4B`, bọc `modalBackdrop` toàn màn hình tối (`rgba(15, 23, 42, 0.68)`, bật `statusBarTranslucent`, `collapsable={false}` trên backdrop), bỏ viền trắng mờ gây gãy góc ở hộp `dialog` và gỡ đường highlight trắng bị cụt 2 đầu (`heroHighlight`) trên các thẻ Hero Navy (`ParentChildrenScreen`, `ParentResultsScreen`, `StudentProgressScreen`, `StudentForecastScreen`), bộ chuyển chế độ 2 tab (`Mã / PIN / Link` và `Gửi yêu cầu`), hộp hướng dẫn mềm, ô nhập liệu highlight khi focus có icon và chân trang gồm nút **`Hủy`** tông đỏ hồng mềm + nút chính xanh dương.
+- **Lưới 4 danh mục theo dõi (`src/components/ParentFeatureGrid.jsx`)**:
+  - Nâng cấp 4 ô (`Tiến độ học tập`, `Kết quả thi`, `Cảnh báo & GV`, `Học phí & gói học`) thành thẻ Bento nổi khối có vạch nhấn đỉnh theo màu riêng, icon hộp đậm và nút mũi tên tròn.
+- **Tất cả màn hình chi tiết con (`src/screens/parent/ParentResultsScreen.jsx`, `src/screens/student/StudentScoresScreen.jsx`)**:
+  - Đưa nút **`‹ Quay lại`** lên chuẩn Top App Header (`onBack` của `Page`) ở cả 5 màn (`profile`, `progress`, `results`, `warnings`, `tuition`), kết hợp thanh ngữ cảnh học sinh **Navy (`ChildContextBanner`)** gọn đẹp.
+  - **`profile` (`Thông tin của con`)**: 3 thẻ snapshot trên cùng, `ParentFeatureGrid`, thẻ Thông tin học tập dạng dòng có icon và thẻ Giáo viên phụ trách.
+  - **`progress` (`Tiến độ học tập`)**: Hero Score Card `#0B1E4B` có thanh tiến độ `0–1.200` + vạch mốc mục tiêu + khoảng tin cậy, 2 thẻ KPI (Chặng hoàn thành & Chuỗi 7 ngày `weeklyActivityDays`), thẻ Lộ trình lọc chữ `DAG` và 4 miền năng lực ĐGNL chuẩn `%` có icon & mốc mục tiêu.
+  - **`warnings` (`Cảnh báo & GV`)**: thẻ Giáo viên phụ trách nổi bật (avatar, SĐT pill, ghi chú giáo viên) và các thẻ cảnh báo phân màu trực quan (`SUCCESS`, `WARNING`, `DANGER`, `INFO`).
+  - **`tuition` (`Học phí & gói học`)**: thẻ trạng thái học phí Hero (kích hoạt / chưa kích hoạt, khóa học, lớp, thời hạn), danh sách lịch sử giao dịch có badge trạng thái và hộp hướng dẫn thanh toán trên Web phụ huynh.
+- **Kiểm thử vận hành**: ESLint 0 lỗi/0 cảnh báo, `npm run check:js` 0 lỗi, 28/28 unit tests đạt, `npm run export:web` xuất bản 17 bundles thành công. Không sửa Backend hay Web Client; giữ nguyên conflict merge hiện có của System-Repo.
+
+## [03/12/2026] - Phân trang tăng dần (Xem thêm từng 5 bài) cho Khảo sát & Thi thử
+
+- Cập nhật danh sách bài **Khảo sát đầu vào** và **Thi thử gần đây** (`src/screens/student/StudentScoresScreen.jsx` — dùng chung cho cả Học sinh và Phụ huynh):
+  - Mặc định hiển thị tối đa **5 bài** mỗi mục (`PAGE_SIZE = 5`) để màn hình gọn, dễ quét mắt.
+  - Khi danh sách dài hơn 5 bài, hiển thị dòng trạng thái (`Đang hiển thị X/Y bài`) cùng nút **`Xem thêm N bài (còn M)`** mở nối tiếp **5 bài mỗi lần bấm** cho tới khi hết danh sách.
+  - Khi đã mở rộng vượt quá 5 bài, hiển thị thêm nút **`Thu gọn`** để cuộn nhanh về 5 bài đầu tiên.
+- **Kiểm thử vận hành**: ESLint 0 lỗi/0 cảnh báo, `npm run check:js` 0 lỗi, 28/28 unit tests đạt, `npm run export:web` xuất bản 17 bundles thành công. Không sửa Backend hay Web Client.
+
+## [03/12/2026] Viết rõ đơn vị giờ trên thẻ con
+
+- Đổi đơn vị thời lượng từ g thành giờ: ví dụ 5/12 giờ. Không đổi số liệu hoặc logic readiness.
+- Đối chiếu chỉ số readiness với BE: 50% năng lực chuẩn hóa, 35% thành thạo kỹ năng, 15% tính đều đặn; không phải xác suất đậu. Lint/check:js đạt.
+
 ## [03/12/2026] Student feature commit
 
 - Commit student score pagination (five items per load-more action), tab navigation fix and hero highlight cleanup independently of parent features.
 - Shared score component parent props and parent ownership wiring are reserved for the next parent commit.
 - Final working-tree lint/check:js and 28 tests passed; web export passed. Device/live API acceptance remains pending.
+
+## [03/12/2026] Parent feature commit
+
+- Student changes are committed independently as fdaa702. Parent commit contains the per-child workspace, modal linking/request flow, child-scoped results/progress/warnings/tuition, shared result owner checks, adapters and parent tests.
+- Includes the reviewed parent navy UI, modal backdrop, spelled-out hour unit and documentation. Final-tree lint/check:js, 28 tests and web export passed. No backend/web changes or push.

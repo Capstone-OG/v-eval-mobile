@@ -278,6 +278,82 @@ Mobile uses the existing connect endpoint and parent dashboard. All backend chan
 | Child forecast | Pending user backend review | Current endpoint resolves caller identity before supplied student ID |
 | Validation | Passed | Lint/check:js and 24 mobile tests; live-account validation pending |
 
+## [03/12/2026] Parent companion parity
+
+ParentChildrenProvider owns the current parent's roster and active-child selection, scoped by account/role. ParentResultsScreen exposes progress, result history, warnings/teacher information and read-only tuition. Existing score and summary components accept a child ID selected from that roster. Existing Identity request and Practice dashboard/history/tuition APIs are reused; no BE changes.
+
+| Component | Status | Detail |
+| --- | --- | --- |
+| Parent child selection and request linking | Implemented | Shared context, roster refresh, existing request endpoint |
+| Progress and results | Implemented | Real dashboard fields and scoped history; result owner checks |
+| Warnings and teacher details | Implemented | Parent Dashboard AI alerts, teacher phone and kickoff note |
+| Tuition and transactions | Implemented, read-only | Existing status-by-student API; payment stays on web |
+| Unlink/chat/parent forecast/schedule | Pending backend review | No invented endpoints, impersonated headers or mock data |
+| Verification | Passed locally | Lint/check:js, 28 tests, web export; device/live accounts pending |
+
+## [03/12/2026] Parent section navigation
+
+| Component | Status | Detail |
+| --- | --- | --- |
+| Tab action | Fixed | Explicit router.navigate targets scores instead of setting params on a possibly inactive tab navigator |
+| Tracking menu | Implemented | Four cards; each opens parent-detail with a section parameter |
+| Child picker | Updated | Horizontal chips, avatar, selected state; shared parent context |
+| Route access | Preserved | Ready/session/parent guards, roster-derived selected child |
+| Checks | Passed locally | Lint/check:js, 28 tests, web export, browser fixture navigation at 390x844; physical iOS pending |
+
+- Kiểm chứng bổ sung [03/12/2026]: export iOS Hermes đạt sau khi cho phép compiler chạy ngoài sandbox; chưa nghiệm thu thao tác trên iPhone thật.
+
+## [03/12/2026] Unified parent home
+
+| Component | Status | Detail |
+| --- | --- | --- |
+| Parent home | Implemented | Four feature cards above the linked-child roster; duplicate parent scores tab hidden |
+| Child profile | Implemented | Child card selects the roster ID and opens parent-detail section profile; details and feature links use that child |
+| Linking form | Preserved | Collapsible form opened from the roster header |
+| ParentFeatureGrid | Shared | Reused by home and child profile, no duplicate tracking hub |
+| Verification | Passed locally | Lint/check:js, 28 tests, web export and browser fixture navigation; physical device pending |
+
+## [03/12/2026] Parent navigation simplification
+
+| Item | Status | Detail |
+| --- | --- | --- |
+| Child selection | Updated | Horizontal selector before the four feature cards |
+| Child management | Updated | Roster and link controls at the bottom of home |
+| Profile | Simplified | Information only; no repeated feature grid |
+| Validation | Passed locally | Lint/check:js, 28 tests, web export and browser fixtures; real device pending |
+
+## [03/12/2026] Per-child parent workspace
+
+| Component | Status | Detail |
+| --- | --- | --- |
+| Parent home | Updated | Linked-child list and Add link button only |
+| Linking | Updated | Modal: input then Connect, optional existing request flow; keyboard/scroll support |
+| Child workspace | Updated | Profile with four cards; childId carried through every detail route |
+| Selection ownership | Updated | Exact roster lookup, no global selected child or fallback to another sibling |
+| Validation | Passed locally | Lint/check:js, 28 tests, web export; browser fixtures cover three children and all four routes each; real device pending |
+
+## Tái thiết kế giao diện Role Phụ huynh Mobile [03/12/2026]
+
+| Hạng mục | Trạng thái | Chi tiết |
+| --- | --- | --- |
+| Trang chính Các con & Modal liên kết (`ParentChildrenScreen.jsx`) | Hoàn thành | Banner Navy `#0B1E4B` có lời chào/số con/nút Thêm liên kết vàng gold; thẻ con có viền đỉnh theo readiness, avatar chữ cái đầu, 3 chỉ số nhanh (Sẵn sàng, Giờ học tuần, Chuỗi), GV & nút Theo dõi con; Modal liên kết nền phủ tối `0.68` (`statusBarTranslucent`) nổi khối rõ nét, có nút Hủy đỏ hồng mềm |
+| Lưới chức năng 4 ô (`ParentFeatureGrid.jsx`) | Hoàn thành | 4 thẻ Bento nổi khối có vạch nhấn đỉnh theo màu phân hệ, hộp icon đậm và mũi tên tròn |
+| 4 màn chi tiết con (`ParentResultsScreen.jsx` + `onBack` `StudentScoresScreen.jsx`) | Hoàn thành | Chuẩn hóa nút Quay lại trên Top Header + ChildContextBanner Navy; nâng cấp đầy đủ `profile`, `progress` (Hero Score + KPI 7 ngày + 4 miền `%`), `warnings` (thẻ GV + cảnh báo phân màu) và `tuition` (Hero trạng thái + lịch sử giao dịch) |
+| Kiểm tra | Đạt | ESLint 0 lỗi/0 cảnh báo, `check:js` 0 lỗi, 28/28 unit tests đạt, `export:web` 17 bundles thành công |
+
+## Phân trang Xem thêm từng 5 bài (Khảo sát & Thi thử) [03/12/2026]
+
+| Hạng mục | Trạng thái | Chi tiết |
+| --- | --- | --- |
+| Xem thêm từng 5 bài & Thu gọn (`StudentScoresScreen.jsx`) | Hoàn thành | Mặc định hiện 5 bài cho mỗi mục Khảo sát đầu vào & Thi thử gần đây (dùng chung cả Học sinh & Phụ huynh), mỗi lần bấm `Xem thêm` mở tiếp 5 bài cho tới hết, kèm nút `Thu gọn` và bộ đếm `X/Y bài` |
+| Kiểm tra | Đạt | ESLint 0 lỗi/0 cảnh báo, `check:js` 0 lỗi, 28/28 unit tests đạt, `export:web` 17 bundles thành công |
+
+## [03/12/2026] Parent study-hour label
+
+| Item | Status | Validation |
+| --- | --- | --- |
+| Parent child-card hour unit | Updated from g to giờ | Lint/check:js passed; backend unchanged |
+
 ## [03/12/2026] Student commit grouping
 
 | Item | Status | Detail |
@@ -285,3 +361,11 @@ Mobile uses the existing connect endpoint and parent dashboard. All backend chan
 | Student scores/navigation | Ready for commit | Five-item pagination, explicit score-tab navigation, hero highlight cleanup |
 | Parent workspace | Separate commit | Parent routes, roster, adapters and shared child-result ownership |
 | Validation | Passed locally | Lint/check:js, 28 tests and web export on final working tree |
+
+## [03/12/2026] Separate parent delivery
+
+| Group | Status | Scope |
+| --- | --- | --- |
+| Student | Committed fdaa702 | Score pagination/navigation and hero cleanup |
+| Parent | Ready for separate commit | Modal linking, per-child routes and overview/results/warnings/tuition; shared result ownership and parent tests |
+| Validation | Passed locally | Lint/check:js, 28 tests and web export; device/live API pending |

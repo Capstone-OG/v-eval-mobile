@@ -24,7 +24,7 @@ function getStatusBadge(status) {
   return { label: 'Chưa xong', bg: '#F1F5F9', border: '#CBD5E1', color: '#475569' };
 }
 
-export default function StudentScoresScreen({ sectionSwitch }) {
+export default function StudentScoresScreen({ sectionSwitch, childId, onBack }) {
   const { showToast } = useToast();
   const { user, api } = useSession();
   const [selected, setSelected] = useState(null);
@@ -33,6 +33,7 @@ export default function StudentScoresScreen({ sectionSwitch }) {
     diagnostic: PAGE_SIZE,
     mock: PAGE_SIZE
   });
+  const studentId = user.role === 'parent' ? childId : user.id;
 
   const handleLoadMore = (sectionKey) => {
     setVisibleCounts((prev) => ({
@@ -49,8 +50,9 @@ export default function StudentScoresScreen({ sectionSwitch }) {
   };
 
   const resource = useResource(async () => {
-    const results = await Promise.allSettled([api.scores(user.id), api.dashboard(user.id)]);
-    if (results[1].status === 'fulfilled' && results[1].value?.studentId !== user.id) {
+    if (!studentId) throw new Error('Vui lòng chọn học sinh đã liên kết.');
+    const results = await Promise.allSettled([api.scores(studentId), api.dashboard(studentId)]);
+    if (results[1].status === 'fulfilled' && results[1].value?.studentId !== studentId) {
       results[1] = { status: 'rejected', reason: new Error('Dữ liệu trả về không thuộc học sinh đã chọn.') };
     }
     if (results.every((result) => result.status === 'rejected')) throw results[0].reason;
@@ -62,7 +64,7 @@ export default function StudentScoresScreen({ sectionSwitch }) {
         ? { data: result.value, error: '' }
         : { data: null, error: result.reason?.message || 'Không tải được điểm.' }
     );
-  }, user.id);
+  }, `${user.id}:${studentId}`);
 
   const diagnosticSource = resource.data?.[0] || { data: null, error: '' };
   const mockSource = resource.data?.[1] || { data: null, error: '' };
@@ -113,6 +115,7 @@ export default function StudentScoresScreen({ sectionSwitch }) {
       eyebrow="KẾT QUẢ HỌC TẬP"
       title="Điểm số"
       subtitle="Tổng hợp kết quả thực tế từ các bài khảo sát và thi thử đã hoàn thành."
+      onBack={onBack}
       resource={resource}
       contentHeader={sectionSwitch}
     >
@@ -487,6 +490,7 @@ export default function StudentScoresScreen({ sectionSwitch }) {
 
       {selected ? (
         <ResultSummaryModal
+          childId={childId}
           key={selected.exam.submissionId}
           exam={selected.exam}
           diagnostic={selected.diagnostic}

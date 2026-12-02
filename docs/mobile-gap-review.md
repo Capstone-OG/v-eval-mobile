@@ -12,8 +12,8 @@
 
 | Phần | Hiện trạng |
 | --- | --- |
-| Học phí | Mobile chưa gọi API trạng thái học phí, chưa hiển thị đã thanh toán/quyền lợi; login không trả isPaid |
-| Liên kết phụ huynh với con | [02/12/2026] Nhập mã/PIN/link qua API connect sẵn có; chưa có API hủy liên kết; giữ nguyên backend |
+| Học phí | [03/12/2026] Phụ huynh xem trạng thái, khóa/lớp và giao dịch qua API thật; thanh toán trên web |
+| Liên kết phụ huynh với con | [03/12/2026] Nhập mã/PIN/link và gửi yêu cầu qua email/SĐT/mã tài khoản; chưa có API hủy liên kết |
 | Hồ sơ | [01/12/2026] Sửa tên/điện thoại và thông tin học tập; đổi/reset mật khẩu qua API sẵn có. Email chỉ xem, chưa đổi ảnh; không bổ sung API backend |
 | Lịch học | Có xem theo tuần; chưa có bộ lọc học kỳ/khóa học, chi tiết điểm danh như web; DTO hiện chưa có tên giáo viên |
 | Thi, luyện tập, chat AI | Chưa triển khai trên mobile theo phạm vi Companion hiện tại |

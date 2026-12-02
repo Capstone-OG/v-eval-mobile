@@ -768,13 +768,13 @@ export default function StudentScheduleScreen() {
                 {/* Close Button */}
                 <View style={localStyles.dialogBottomActionWrap}>
                   <TouchableOpacity
-                    activeOpacity={0.82}
+                    activeOpacity={0.84}
                     onPress={() => setActiveSession(null)}
                     style={localStyles.dialogBottomCloseBtn}
                     accessibilityRole="button"
                     accessibilityLabel="Đóng"
                   >
-                    <Ionicons name="close-circle-outline" size={18} color="#E11D48" />
+                    <Ionicons name="close-circle-outline" size={18} color="#FFFFFF" />
                     <Text style={localStyles.dialogBottomCloseText}>Đóng</Text>
                   </TouchableOpacity>
                 </View>
@@ -1411,30 +1411,28 @@ const localStyles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     gap: 8,
-    backgroundColor: '#FFF1F2',
-    borderWidth: 1.2,
-    borderColor: '#FECDD3',
+    backgroundColor: '#E11D48',
     borderRadius: 14,
-    paddingVertical: 12,
+    paddingVertical: 12.5,
     ...Platform.select({
       ios: {
         shadowColor: '#E11D48',
-        shadowOffset: { width: 0, height: 3 },
-        shadowOpacity: 0.1,
-        shadowRadius: 6
+        shadowOffset: { width: 0, height: 5 },
+        shadowOpacity: 0.26,
+        shadowRadius: 10
       },
       android: {
-        elevation: 1
+        elevation: 4
       },
       web: {
-        boxShadow: '0 3px 10px rgba(225, 29, 72, 0.1)'
+        boxShadow: '0 6px 16px rgba(225, 29, 72, 0.26)'
       }
     })
   },
   dialogBottomCloseText: {
     fontSize: 14,
     fontWeight: '800',
-    color: '#BE123C',
+    color: '#FFFFFF',
     letterSpacing: 0.2
   }
 });

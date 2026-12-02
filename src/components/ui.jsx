@@ -486,10 +486,9 @@ export function Page({
       >
         {!hideHeader && !!title && (
           <View style={s.pageHeader}>
-            <View style={{ flex: 1, gap: 3 }}>
+            <View style={{ flex: 1, gap: 4 }}>
               {eyebrow ? (
-                <View style={s.pageEyebrowRow}>
-                  <View style={s.pageEyebrowDot} />
+                <View style={s.pageEyebrowPill}>
                   <Text style={s.pageEyebrowText}>{String(eyebrow).toUpperCase()}</Text>
                 </View>
               ) : null}
@@ -825,41 +824,40 @@ export const s = StyleSheet.create({
     alignSelf: 'center'
   },
   pageHeader: {
-    paddingTop: 6,
-    paddingBottom: 4,
-    gap: 5
-  },
-  pageEyebrowRow: {
     flexDirection: 'row',
-    alignItems: 'center',
-    gap: 6,
-    marginBottom: 1
+    alignItems: 'flex-start',
+    justifyContent: 'space-between',
+    paddingTop: 8,
+    paddingBottom: 6,
+    gap: 10
   },
-  pageEyebrowDot: {
-    width: 6,
-    height: 6,
-    borderRadius: 3,
-    backgroundColor: colors.blue
+  pageEyebrowPill: {
+    alignSelf: 'flex-start',
+    backgroundColor: '#DBEAFE',
+    paddingHorizontal: 14,
+    paddingVertical: 6,
+    borderRadius: 999,
+    marginBottom: 6
   },
   pageEyebrowText: {
-    fontSize: 11,
+    fontSize: 12,
     fontWeight: '800',
-    color: colors.blue,
-    letterSpacing: 1.1
+    color: colors.blueDark,
+    letterSpacing: 1.0
   },
   pageTitle: {
-    fontSize: 28,
+    fontSize: 34,
     fontWeight: '900',
     color: '#0F172A',
-    letterSpacing: -0.7,
-    lineHeight: 35
+    letterSpacing: -0.9,
+    lineHeight: 41
   },
   pageSubtitle: {
-    fontSize: 13.5,
+    fontSize: 15,
     color: '#64748B',
     fontWeight: '500',
-    marginTop: 2,
-    lineHeight: 19
+    marginTop: 4,
+    lineHeight: 22
   },
   title: {
     fontSize: 16,

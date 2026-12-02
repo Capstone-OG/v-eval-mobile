@@ -28,6 +28,7 @@ Nguồn API: Identity auth; Practice Analytics, Schedules, Predictions và Early
 | Nâng cấp Lịch học & Khắc phục cấn Bottom Tab | Hoàn thành [30/11/2026] | Dùng useSafeAreaInsets nâng tab bar khỏi mép dưới; tái thiết kế StudentScheduleScreen với bộ chọn ngày T2-CN, thống kê ca học, bộ lọc trạng thái và modal chi tiết ca học chuẩn Web; lint/typecheck/12 test đạt 100% |
 | Chuông thông báo Header & Xem chi tiết | Hoàn thành [02/12/2026] | Nâng cấp hộp thông báo từ popup giữa màn hình sang dropdown popover sổ xuống ngay dưới nút Chuông (có mũi tên trỏ lên, đo tọa độ thực bằng measureInWindow, hiệu ứng trượt nhẹ, bấm ngoài để đóng); giữ nguyên chế độ xem chi tiết & lưu trạng thái đã xem qua API PATCH /read (Học sinh) / local storage (Phụ huynh) |
 | Tái thiết kế layout Hồ sơ cá nhân | Hoàn thành [01/12/2026] | Nâng cấp AccountScreen.jsx (Hero Card, Popup Modal chỉnh sửa tách backdrop hết giật iOS, Lịch chọn Ngày thi dự kiến T2-CN, lưới 2 cột mục tiêu, nút Chỉnh sửa soft-blue, thẻ Bảo mật gọn gàng), nâng cấp AccountSecurityScreen.jsx và cân đối Top Header (logo 108x48, chuông/avatar 42x42) trong ui.jsx |
+| Nâng cấp Header dùng chung & Dashboard Học sinh | Hoàn thành [02/12/2026] | Nâng cấp Page Header (`ui.jsx`) sang eyebrow pill `#DBEAFE` + H1 `34px` đậm nét + subtitle `15px`; tái thiết kế toàn diện `StudentProgressScreen.jsx` (Signature Hero Score Card `#0B1E4B` kèm `confidenceInterval` & vạch mốc mục tiêu, Bento lối tắt Lịch học/Dự báo, KPI có dải 7 ngày `weeklyActivityDays`, thẻ lộ trình lọc bỏ `DAG`, 4 miền năng lực chuẩn `%` có icon & pin mục tiêu, kết quả thi kèm số câu đúng) |
 | Thiết bị thật / backend thật / signed build | Chờ nghiệm thu | Cần môi trường Gateway truy cập được, tài khoản test và thiết bị |
 
 Không tạo commit hoặc thay đổi trạng thái merge đang có sẵn ở System-Repo.
@@ -180,3 +181,34 @@ Yêu cầu bổ sung của người dùng mở email đăng nhập từ chỉ xe
 | Tên hiển thị | Hoàn thành | V-Eval, không đổi slug hay application ID |
 | Icon/favicon | Dùng logo hiện có | Logo ngang V-Eval; Fosta thiếu key nên chưa tạo được icon vuông riêng |
 | Native splash | Đã cấu hình | expo-splash-screen SDK 58, logo contain rộng 240, nền trắng; cần rebuild để nghiệm thu |
+
+## Nâng cấp Header dùng chung & Dashboard Học sinh [02/12/2026]
+
+| Hạng mục | Trạng thái | Chi tiết |
+| --- | --- | --- |
+| Header trang dùng chung (`src/components/ui.jsx`) | Hoàn thành | Eyebrow dạng pill `#DBEAFE` chữ xanh đậm `12px`, H1 cỡ lớn `34px` (`fontWeight: 900`, `#0F172A`), phụ đề `15px` thoáng rõ áp dụng đồng bộ mọi màn hình |
+| Dashboard Học sinh (`src/screens/student/StudentProgressScreen.jsx`) | Hoàn thành | Signature Hero Score Card `#0B1E4B` có khoảng tin cậy `confidenceInterval` & vạch mục tiêu 0–1200, Bento lối tắt Lịch học/Dự báo, KPI chặng & chuỗi 7 ngày `weeklyActivityDays`, lộ trình lọc chuỗi `DAG`, 4 miền năng lực chuẩn `%` có icon & mốc mục tiêu, kết quả thi hiển thị số câu đúng |
+| Kiểm tra | Đạt | ESLint 0 lỗi, `check:js` 0 lỗi, 19/19 unit tests đạt, `export:web` 15 bundles thành công |
+
+## [02/12/2026] Xem điểm cá nhân trên mobile
+
+- Thêm tab Điểm dành riêng cho học sinh: danh sách khảo sát đầu vào từ diagnostic-submissions/student và thi thử gần đây từ Analytics dashboard; bấm bài để mở tóm tắt điểm, ngày làm, trạng thái và số câu đúng, không có biểu đồ.
+- Điểm khảo sát hiển thị điểm thô / tổng số câu; không quy đổi sang thang ĐGNL. Bài chưa hoàn thành không hiển thị như điểm đã chấm. Có trạng thái trống, lỗi từng nguồn và thử lại/kéo làm mới.
+- Dòng thi thử trên Tiến độ mở tab Điểm. Route chặn vai trò phụ huynh; dùng phiên và student ID đang đăng nhập.
+- Kiểm tra: lint, check:js và export:web đạt; 19/19 test hiện có đạt khi chạy trực tiếp node tests/client.test.js và node tests/alerts.test.js. npm test bị sandbox chặn spawn EPERM. Chưa nghiệm thu bằng tài khoản backend và thiết bị thật.
+
+## [02/12/2026] Kết quả sơ bộ gọi API trực tiếp
+
+- Bỏ route, màn hình, API và thẻ xem lộ trình theo yêu cầu mới.
+- Bấm kết quả ngay trên dashboard mở popup, gọi GET /api/practice/mock-exams/{submissionId}; danh sách Điểm dùng cùng popup và API diagnostic-submissions/{id} cho khảo sát.
+- Chỉ lưu/hiển thị điểm, số câu đúng/tổng câu, ngày làm, thời gian và trạng thái. Không hiển thị đáp án, lời giải, biểu đồ hoặc bằng chứng giám sát; hướng dẫn xem chi tiết trên web. Kiểm tra studentId trả về khớp phiên trước khi hiển thị.
+- Có loading, lỗi, thử lại và đóng; không dùng dữ liệu dòng dashboard thay cho kết quả API.
+- Lint/check:js đạt; 20/20 test chạy trực tiếp đạt; Android export Hermes đạt khi chạy ngoài sandbox. Chưa kiểm thử tài khoản backend/thiết bị thật.
+
+## Đồng bộ tên Tổng quan & làm rõ thẻ Chuỗi chuyên cần [02/12/2026]
+
+| Hạng mục | Trạng thái | Chi tiết |
+| --- | --- | --- |
+| Đổi tên `Tổng quan` | Hoàn thành | Cập nhật tiêu đề màn hình `StudentProgressScreen.jsx` và nhãn tab đầu tiên học sinh trong `src/app/(tabs)/_layout.jsx` từ `Tiến độ` / `Tiến độ học tập` sang `Tổng quan` |
+| Làm rõ thẻ `Chuỗi chuyên cần` | Hoàn thành | Chỉ hiện pill `Giữ chuỗi` khi `currentStreak > 0 && hasStreakFreeze` (ngược lại hiện `Kỷ lục X`), thêm dòng chú thích `7 ngày qua · X/7 ngày` cho dải 7 vạch `weeklyActivityDays` và cân đối footer với thẻ `Chặng hoàn thành` |
+| Kiểm tra | Đạt | ESLint 0 lỗi, `check:js` 0 lỗi, 20/20 unit tests đạt, `export:web` 16 bundles thành công |

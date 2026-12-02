@@ -187,3 +187,29 @@ Versioned student progress dashboard, weekly timetable, score forecast and paren
 ## [02/12/2026] Display name and launch branding
 
 Changed the Expo display name to V-Eval while preserving slug, scheme and native application IDs. Reused the existing horizontal V-Eval logo for icon/favicon and configured the SDK-compatible expo-splash-screen plugin with a contained 240-wide logo on white. No logo pixels were edited. Fosta generation of a dedicated square launcher icon failed because its local credential is missing; the current horizontal logo is a fallback, not a final square release asset. Expo Go does not fully reproduce native splash behavior; standalone icon/splash acceptance requires a rebuilt app. Validation: lint, JavaScript checks and resolved public Expo configuration. Existing unrelated notification changes were preserved. No backend changes, commit or push.
+
+## [02/12/2026] Shared Page Header Hierarchy & Student Dashboard Redesign
+
+- **Shared Page Header (`src/components/ui.jsx`)**: Upgraded `Page` header typography across all screens with a soft ice-blue pill eyebrow badge (`#DBEAFE`, uppercase `#1D4ED8` bold `12px`), a bolder display-scale H1 title (`fontSize: 34`, `fontWeight: 900`, `#0F172A`, `letterSpacing: -0.9`, `lineHeight: 41`), and a cleaner `15px` slate subtitle for clear visual hierarchy.
+- **Student Dashboard (`src/screens/student/StudentProgressScreen.jsx`)**: Redesigned the student home overview using a Deep Royal Navy (`#0B1E4B`) + Blue + Slate palette while preserving 100% of `api.dashboard(user.id)` bindings and surfacing all live DTO fields:
+  - Signature Hero Estimated Score Card (`#0B1E4B`) with layered ambient glows, live status pill, amber target pill, `52px` score readout, `%` completion tile, `0`–`1.200` progress track with gold target marker, and a 2-column glass metadata strip showing `confidenceInterval` and remaining gap.
+  - Accent-striped onboarding notice (`data.needsOnboarding`), 2-card quick navigation strip to Schedule (`/(tabs)/schedule`) and AI IRT Forecast (`/(tabs)/forecast`), 2-column KPI cards featuring milestone progress and the 7-day `weeklyActivityDays` streak indicator plus `longestStreak` / `hasStreakFreeze`, sanitized roadmap milestone card (stripping internal `DAG` copy), 4-domain VNU-HCM competency breakdown corrected to the backend's `0–100%` percentage scale with per-domain icons and target pins, and recent exam rows displaying `totalCorrect/totalQuestions`.
+- **Validation**: `npm run lint` 0 errors/warnings, `npm run check:js` 0 errors, `npm test` 19/19 passed, `npm run export:web` 15 web bundles exported cleanly. No backend or web client changes.
+
+## [02/12/2026] Student score summaries
+
+Added a student-only Scores tab and guarded Expo route. The screen reads authenticated diagnostic history and recent mock exams from existing Practice APIs. Each row opens a local summary with score, completion date, status and correct/total questions; no charts or answer review are included. Diagnostic raw scores retain their question-count scale. The two sources load independently with partial failure messages, retry and pull-to-refresh. Recent dashboard exam rows navigate to Scores. Parent access is redirected.
+
+Validation: ESLint, JavaScript type checking and web export passed. All 19 existing tests passed by running each test file directly; npm test was blocked by sandbox child-process spawn EPERM. Live backend ownership enforcement and physical-device interaction remain unverified. Existing workspace edits were preserved; no commit or push.
+
+## [02/12/2026] API-backed result summary; roadmap removed
+
+Removed the mobile roadmap screen, route, API binding and dashboard card at the user's request. Dashboard exam rows now open ResultSummaryModal and fetch the selected mock submission through GET /api/practice/mock-exams/{id}. The Scores list shares the same modal, using diagnostic-submissions/{id} for diagnostic rows. The modal verifies the returned student ID against the signed-in user and retains only summary fields: score, correct/total questions, completion date, duration and status. Answer review, explanations, charts and proctoring evidence are not rendered; a message directs users to the web for details. Loading, retry, close and request lifecycle handling are included.
+
+Validation: lint and check:js passed; all 20 tests passed when run directly, including read-only result API paths and ID encoding. Android Hermes export passed outside the sandbox (the sandbox blocks Hermes with spawn EPERM). Live API and physical-device acceptance remain pending.
+
+## [02/12/2026] Student Dashboard Naming ("Tổng quan") & Streak Card Clarity
+
+- Renamed the student home screen title in `src/screens/student/StudentProgressScreen.jsx` and the corresponding student bottom tab label in `src/app/(tabs)/_layout.jsx` from `"Tiến độ học tập"` / `"Tiến độ"` to `"Tổng quan"` (preserving `"Các con"` for parents).
+- Clarified the Streak KPI card in `src/screens/student/StudentProgressScreen.jsx` so the freeze pill (`"Giữ chuỗi"`) only appears when `currentStreak > 0 && hasStreakFreeze` (otherwise showing `"Kỷ lục {longestStreak}"`), added a `"7 ngày qua · {activeDays}/7 ngày"` caption above the 7-day `weeklyActivityDays` indicator, and matched the footer caption row on the adjacent milestone card (`"Tiến độ · {progressPercent}%"`).
+- Validation: `npm run lint` 0 errors/warnings, `npm run check:js` 0 errors, `npm test` 20/20 passed, `npm run export:web` 16 web bundles exported cleanly. No backend or web client changes.

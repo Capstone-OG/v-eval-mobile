@@ -16,6 +16,7 @@ export default function TabLayout() {
   const iconMap = {
     index: { active: 'grid', inactive: 'grid-outline' },
     schedule: { active: 'calendar', inactive: 'calendar-outline' },
+    scores: { active: 'document-text', inactive: 'document-text-outline' },
     forecast: { active: 'trending-up', inactive: 'trending-up-outline' },
     account: { active: 'person-circle', inactive: 'person-circle-outline' }
   };
@@ -78,7 +79,7 @@ export default function TabLayout() {
       <Tabs.Screen
         name="index"
         options={{
-          title: user.role === 'parent' ? 'Các con' : 'Tiến độ'
+          title: user.role === 'parent' ? 'Các con' : 'Tổng quan'
         }}
       />
       <Tabs.Screen
@@ -87,6 +88,10 @@ export default function TabLayout() {
           title: 'Lịch học',
           href: user.role === 'parent' ? null : undefined
         }}
+      />
+      <Tabs.Screen
+        name="scores"
+        options={{ title: 'Điểm', href: user.role === 'student' ? undefined : null }}
       />
       <Tabs.Screen
         name="forecast"

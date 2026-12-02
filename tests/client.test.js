@@ -203,3 +203,15 @@ test('mobile security only exposes existing password API and sends allowed field
   await api.changePassword({ currentPassword: ' Current123 ', newPassword: 'NewPass123', confirmPassword: 'NewPass123', email: 'ignored' });
   assert.deepEqual(calls, [{ path: '/api/v1/users/me/change-password', method: 'POST', body: { currentPassword: ' Current123 ', newPassword: 'NewPass123', confirmPassword: 'NewPass123' } }]);
 });
+
+test('result summaries use encoded submission IDs and only read existing result APIs', async () => {
+  const calls = [];
+  const api = createCompanion({ request: async (path, options) => { calls.push({ path, options }); return { totalScore: 0 }; } });
+  assert.equal((await api.result('mock/id')).totalScore, 0);
+  await api.result('diagnostic/id', true);
+  assert.deepEqual(calls, [
+    { path: '/api/practice/mock-exams/mock%2Fid', options: undefined },
+    { path: '/api/practice/diagnostic-submissions/diagnostic%2Fid', options: undefined },
+  ]);
+  assert.equal(api.roadmap, undefined);
+});

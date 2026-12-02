@@ -10,6 +10,8 @@ export function createCompanion(client) {
       method: 'PUT', body: JSON.stringify({ schoolName, targetScore, examDate, studyHoursDay }),
     }),
     dashboard: (studentId) => client.request(`/api/practice/analytics/student/${id(studentId)}/dashboard`),
+    scores: (studentId) => client.request(`/api/practice/diagnostic-submissions/student/${id(studentId)}`),
+    result: (submissionId, diagnostic = false) => client.request(`/api/practice/${diagnostic ? 'diagnostic-submissions' : 'mock-exams'}/${id(submissionId)}`),
     children: (parentId) => client.request(`/api/practice/analytics/parent/${id(parentId)}/children`),
     timetable: (studentId, from, to) => client.request(`/api/practice/schedules/students/${id(studentId)}/timetable?fromDate=${id(from)}&toDate=${id(to)}`),
     forecast: (studentId) => client.request(`/api/practice/predictions/my-forecast?studentId=${id(studentId)}`),

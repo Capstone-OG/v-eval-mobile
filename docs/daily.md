@@ -254,3 +254,48 @@ Versioned student progress dashboard, weekly timetable, score forecast and paren
 - Thử tạo icon vuông bằng Fosta không thành công vì thiếu key trong cấu hình máy; không tạo/giả lập ảnh bằng code. Icon hiện dùng logo ngang sẵn có, chưa phải asset vuông tối ưu cho phát hành.
 - Expo Go không mô phỏng đầy đủ native splash; restart Expo và mở lại project để nhận tên/icon mới. Splash và icon bản cài riêng cần rebuild và nghiệm thu trên thiết bị.
 - Kiểm chứng: lint, check:js và cấu hình Expo public. Không sửa backend/Web Client, không commit/push.
+
+## [02/12/2026] - Nâng cấp Header trang dùng chung & Tái thiết kế Dashboard Học sinh
+
+- **Nâng cấp Header trang dùng chung (`src/components/ui.jsx`)**:
+  - Chuyển nhãn phụ trên đầu (`eyebrow`) từ dòng chữ nhỏ kèm chấm tròn sang dạng **pill bo tròn nền xanh pastel (`#DBEAFE`)** với chữ in hoa đậm (`fontSize: 12`, `fontWeight: 800`, màu xanh dương đậm `#1D4ED8`, `letterSpacing: 1.0`), đồng bộ phong cách badge tiêu đề trang trên toàn ứng dụng.
+  - Tăng mạnh kích thước và độ sắc nét cho tiêu đề chính H1 (`pageTitle`: `fontSize: 34`, `fontWeight: 900`, `#0F172A`, `letterSpacing: -0.9`, `lineHeight: 41`) cùng phụ đề thoáng rõ hơn (`pageSubtitle`: `fontSize: 15`, `#64748B`, `lineHeight: 22`).
+- **Tái thiết kế giao diện Dashboard Học sinh (`src/screens/student/StudentProgressScreen.jsx`)**:
+  - Giữ nguyên 100% nguồn dữ liệu và hợp đồng API (`api.dashboard(user.id)`), làm mới toàn diện bố cục theo tông **Deep Royal Navy (`#0B1E4B`) + Blue + Slate** giàu chiều sâu:
+    1. **Signature Hero Score Card (`#0B1E4B`)**: Tầng ánh sáng ambient xanh dương/lam ngọc, viền highlight trên cùng, pill `ĐIỂM ĐGNL ƯỚC TÍNH` có live dot + pill `Mục tiêu` nổi bật, số điểm `52px`, ô `% đích đến`, thanh tiến độ `0` – `1.200` có vạch mốc mục tiêu vàng sáng và dải glassmorphism 2 cột hiển thị **Khoảng tin cậy (`confidenceInterval`)** & **Khoảng cách đích** từ API.
+    2. **Onboarding Notice**: Thẻ nền trắng có dải viền nhấn xanh bên trái giải thích rõ trạng thái chưa có bài đánh giá đầu vào khi `needsOnboarding = true`.
+    3. **Bento Quick Actions**: 2 thẻ lối tắt gọn gàng ngay dưới Hero mở nhanh **Lịch học tuần** (`/(tabs)/schedule`) và **Dự báo điểm AI IRT** (`/(tabs)/forecast`).
+    4. **Lưới KPI 2 cột giàu trực quan**: Thẻ **Chặng hoàn thành** có thanh tiến độ mini; thẻ **Chuỗi chuyên cần** hiển thị `currentStreak`, kỷ lục `longestStreak`, nhãn `Bảo vệ` (`hasStreakFreeze`) và **dải 7 ô hoạt động 7 ngày gần nhất (`weeklyActivityDays`)**.
+    5. **Thẻ Lộ trình học tập**: Làm sạch chuỗi kỹ thuật `DAG` như Web Client, hiển thị chặng hiện tại nổi bật với vạch nhấn xanh bên trái.
+    6. **Thẻ Năng lực theo lĩnh vực**: Cập nhật chuẩn xác **4 miền năng lực ĐGNL ĐHQG-HCM** theo đơn vị **`%` (thang 0–100%)** khớp DTO Backend, bổ sung icon đặc trưng cho từng miền và vạch ghim mốc mục tiêu trên thanh tiến độ.
+    7. **Thẻ Kết quả thi gần đây**: Hiển thị thêm tỷ lệ câu đúng (`totalCorrect/totalQuestions câu đúng`) từ API kèm empty state tinh tế.
+- **Kiểm thử vận hành**:
+  - ESLint (`npm run lint`): 0 lỗi, 0 cảnh báo.
+  - TypeScript check (`npm run check:js`): 0 lỗi.
+  - Unit tests (`npm test`): 19/19 tests đạt.
+  - Web export (`npm run export:web`): xuất bản 15 bundles thành công. Không sửa Backend hay Web Client.
+
+## [02/12/2026] Xem điểm cá nhân trên mobile
+
+- Thêm tab Điểm dành riêng cho học sinh: danh sách khảo sát đầu vào từ diagnostic-submissions/student và thi thử gần đây từ Analytics dashboard; bấm bài để mở tóm tắt điểm, ngày làm, trạng thái và số câu đúng, không có biểu đồ.
+- Điểm khảo sát hiển thị điểm thô / tổng số câu; không quy đổi sang thang ĐGNL. Bài chưa hoàn thành không hiển thị như điểm đã chấm. Có trạng thái trống, lỗi từng nguồn và thử lại/kéo làm mới.
+- Dòng thi thử trên Tiến độ mở tab Điểm. Route chặn vai trò phụ huynh; dùng phiên và student ID đang đăng nhập.
+- Kiểm tra: lint, check:js và export:web đạt; 19/19 test hiện có đạt khi chạy trực tiếp node tests/client.test.js và node tests/alerts.test.js. npm test bị sandbox chặn spawn EPERM. Chưa nghiệm thu bằng tài khoản backend và thiết bị thật.
+
+## [02/12/2026] Kết quả sơ bộ gọi API trực tiếp
+
+- Bỏ route, màn hình, API và thẻ xem lộ trình theo yêu cầu mới.
+- Bấm kết quả ngay trên dashboard mở popup, gọi GET /api/practice/mock-exams/{submissionId}; danh sách Điểm dùng cùng popup và API diagnostic-submissions/{id} cho khảo sát.
+- Chỉ lưu/hiển thị điểm, số câu đúng/tổng câu, ngày làm, thời gian và trạng thái. Không hiển thị đáp án, lời giải, biểu đồ hoặc bằng chứng giám sát; hướng dẫn xem chi tiết trên web. Kiểm tra studentId trả về khớp phiên trước khi hiển thị.
+- Có loading, lỗi, thử lại và đóng; không dùng dữ liệu dòng dashboard thay cho kết quả API.
+- Lint/check:js đạt; 20/20 test chạy trực tiếp đạt; Android export Hermes đạt khi chạy ngoài sandbox. Chưa kiểm thử tài khoản backend/thiết bị thật.
+
+## [02/12/2026] - Đổi tên màn hình Tổng quan & làm rõ thẻ Chuỗi chuyên cần
+
+- **Đồng bộ tên hiển thị `Tổng quan`**:
+  - Đổi tiêu đề màn hình Dashboard học sinh (`src/screens/student/StudentProgressScreen.jsx`) từ `"Tiến độ học tập"` sang **`"Tổng quan"`**.
+  - Đổi nhãn tab đầu tiên trên thanh điều hướng đáy (`src/app/(tabs)/_layout.jsx`) cho vai trò học sinh từ `"Tiến độ"` sang **`"Tổng quan"`** (giữ nguyên `"Các con"` cho phụ huynh).
+- **Làm rõ thẻ KPI `Chuỗi chuyên cần` (`src/screens/student/StudentProgressScreen.jsx`)**:
+  - Chỉ hiển thị pill **`Giữ chuỗi`** khi học sinh đang có chuỗi hoạt động (`currentStreak > 0 && hasStreakFreeze`); khi chuỗi là `0 ngày` hiển thị gọn **`Kỷ lục X`**.
+  - Bổ sung dòng chú thích **`7 ngày qua · X/7 ngày`** ngay trên dải 7 vạch hoạt động (`weeklyActivityDays`) và cân đối chiều cao với dòng **`Tiến độ · X%`** ở thẻ `Chặng hoàn thành` bên cạnh.
+- **Kiểm thử vận hành**: ESLint 0 lỗi/0 cảnh báo, `npm run check:js` 0 lỗi, 20/20 unit tests đạt, `npm run export:web` xuất bản 16 bundles thành công. Không sửa Backend hay Web Client.

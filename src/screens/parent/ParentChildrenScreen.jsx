@@ -1,15 +1,34 @@
-import React from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import React, { useCallback, useState } from 'react';
+import { StyleSheet, Text, TextInput, View } from 'react-native';
+import { useFocusEffect } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { useSession } from '../../context/SessionContext';
 import { useResource } from '../../hooks/useResource';
-import { Badge, Body, Card, Empty, Metric, Page, Title, colors } from '../../components/ui';
+import { Badge, Body, Button, Card, Empty, Metric, Page, Title, colors } from '../../components/ui';
+import { useToast } from '../../context/ToastContext';
 import { number } from '../../utils/format';
 
 export default function ParentChildrenScreen() {
   const { user, api } = useSession();
   const resource = useResource(() => api.children(user.id), user.id);
+  const { reload } = resource;
+  useFocusEffect(useCallback(() => { reload(); }, [reload]));
   const data = resource.data;
+  const { showToast } = useToast();
+  const [code, setCode] = useState('');
+  const [busy, setBusy] = useState(false);
+  const act = async () => {
+    if (busy) return;
+    setBusy(true);
+    try {
+      const result = await api.connectChild(code.trim());
+      showToast(result?.message || 'Đã liên kết học sinh.');
+      setCode('');
+      await resource.reload();
+    } catch (error) {
+      showToast(error.message || 'Không thể cập nhật liên kết. Vui lòng thử lại.', 'error');
+    } finally { setBusy(false); }
+  };
 
   const readinessMap = {
     READY: { label: 'Sẵn sàng', variant: 'green' },
@@ -23,6 +42,16 @@ export default function ParentChildrenScreen() {
       title="Danh sách các con"
       subtitle="Theo dõi tiến độ học tập và mức độ sẵn sàng thi ĐGNL của các con."
       resource={resource}
+      contentHeader={(
+        <Card>
+          <Title>Liên kết với con</Title>
+          <Body>Nhập mã tài khoản, mã PIN hoặc dán đường liên kết do con cung cấp từ V-Eval.</Body>
+          <TextInput accessibilityLabel="Mã liên kết học sinh" value={code} onChangeText={setCode}
+            placeholder="Mã tài khoản / PIN / đường liên kết" autoCapitalize="none" autoCorrect={false}
+            editable={!busy} style={{ borderWidth: 1, borderColor: colors.line, borderRadius: 12, padding: 14, color: colors.ink }} />
+          <Button title={busy ? 'Đang xử lý…' : 'Liên kết con'} disabled={busy || !code.trim()} onPress={() => act()} />
+        </Card>
+      )}
     >
       {data?.children?.length ? (
         data.children.map((child) => {

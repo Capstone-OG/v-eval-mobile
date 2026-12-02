@@ -47,3 +47,14 @@ Luồng khôi phục giữ OTP và mật khẩu trong state của một màn hì
 - Kiểm tra trực tiếp `http://192.168.2.14:5212/health`: không kết nối được tại thời điểm kiểm tra. Không có listener Gateway 5212 được phát hiện.
 - Chưa xác nhận luồng email OTP, ghi database, login/token thật, dữ liệu thật và quyền truy cập khi chạy xuyên Gateway. Cần khởi động backend cùng cấu hình database/mail và dùng tài khoản thử nghiệm.
 - Chưa thực hiện tạo tài khoản hoặc gửi email thật trong lần kiểm tra này.
+
+## [02/12/2026] Backend kept unchanged
+
+| Function | Existing API / limitation | Mobile decision |
+| --- | --- | --- |
+| Link child | POST /api/v1/users/parent-link/connect; body codeOrLink | Implemented using current authenticated session |
+| Unlink | No existing endpoint found | Removed UI and adapter; reported to user |
+| Child timetable | Existing student timetable route; parent read contract unclear | Parent tab remains disabled; reported to user |
+| Child forecast | my-forecast resolves caller ID before query studentId | Parent tab remains disabled; reported to user |
+
+All backend changes from the preceding attempt were reverted. No new backend deployment is required for the retained link form. Live-account verification remains pending.

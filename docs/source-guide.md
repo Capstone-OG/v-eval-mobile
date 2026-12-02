@@ -32,6 +32,6 @@ Giao diện nằm trong `src/screens/`. Tên file mô tả role và chức năng
 | `src/hooks/useResource.js` | Tải, làm mới và xử lý dữ liệu màn hình |
 | `src/utils/format.js` | Định dạng ngày, số, tuần và khoảng điểm |
 
-Mobile hiện hỗ trợ hai role: học sinh và phụ huynh. Tài khoản và đăng nhập dùng chung. Giáo viên/admin chưa có màn hình mobile. Lịch và dự báo hiện chỉ dành cho học sinh. Các URL và cơ chế chọn tab được giữ nguyên khi tách file.
+Mobile hiện hỗ trợ hai role: học sinh và phụ huynh. Tài khoản và đăng nhập dùng chung. Giáo viên/admin chưa có màn hình mobile. Lịch và dự báo hiện chỉ dành cho học sinh. Phụ huynh nhập mã/PIN/link tại ParentChildrenScreen qua API connect sẵn có; chưa có hủy liên kết hoặc lịch/dự báo của con. Các URL và cơ chế chọn tab được giữ nguyên khi tách file.
 
 RegisterScreen chứa tên trường, mục tiêu và chọn cơ sở riêng học sinh; hai role có điều khoản và kiểm tra email. SchoolName/TargetScore vẫn gửi khi đăng ký nhưng backend hiện tại không lưu do phần mở rộng đã revert; cập nhật hồ sơ sau đăng nhập dùng Students/me/profile. LoginScreen chứa ghi nhớ phiên và chuyển OTP khi tài khoản chưa kích hoạt. Xem [đối chiếu API](./api-audit.md) và [các phần còn thiếu](./mobile-gap-review.md).

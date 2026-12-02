@@ -28,12 +28,12 @@ Tạo native build iOS cần macOS/Xcode hoặc dịch vụ EAS và tài khoản
 | Vai trò | Tính năng |
 | --- | --- |
 | Học sinh | Đăng nhập, điểm ước lượng/mục tiêu, tiến độ chặng, streak, năng lực, kết quả thi gần đây, lịch học theo tuần, dự báo và khoảng điểm từ server, cảnh báo và đánh dấu đã đọc |
-| Phụ huynh | Danh sách con đã liên kết, giờ học/streak, mức sẵn sàng, thông tin giáo viên và cảnh báo từ Parent Dashboard API |
+| Phụ huynh | Nhập mã/PIN/link qua API sẵn có; danh sách con đã liên kết, giờ học/streak, mức sẵn sàng, giáo viên và cảnh báo |
 | Phiên đăng nhập | Native SecureStore, khôi phục phiên, Bearer token, một lần refresh cho các request đồng thời, retry 401, đăng xuất và chặn kết quả request thuộc phiên cũ |
 
 Không có số liệu mẫu trong app. Lỗi mạng, dữ liệu rỗng và dữ liệu chưa đủ được hiển thị riêng. Browser preview chỉ giữ phiên trong bộ nhớ; reload sẽ yêu cầu đăng nhập lại. Trên Android/iOS, phiên được lưu qua SecureStore.
 
-Phạm vi Companion hiện theo LI-07: thi, luyện tập, chat AI và quản trị vẫn ở Web. Phụ huynh chưa có tab lịch/dự báo vì backend hiện chưa cung cấp luồng đọc dữ liệu này theo quyền phụ huynh rõ ràng; app chỉ sử dụng Parent Dashboard cho vai trò này. Không giả mạo header `X-User-Id` để truy vấn dữ liệu của con.
+Phạm vi Companion hiện theo LI-07: thi, luyện tập, chat AI và quản trị vẫn ở Web. Phụ huynh chưa mở lịch/dự báo vì chưa có contract quyền đọc rõ ràng; chưa có API hủy liên kết. Mobile chỉ dùng API connect và Parent Dashboard sẵn có, không sửa backend. Không giả mạo header `X-User-Id` để truy vấn dữ liệu của con.
 
 Thông báo là **in-app**, tải lúc mở màn hình hoặc kéo làm mới. Push notification khi app đóng cần backend đăng ký device token, worker gửi và cấu hình Expo/FCM/APNs; chưa triển khai trong bản này.
 

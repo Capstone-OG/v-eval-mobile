@@ -358,8 +358,23 @@ Versioned student progress dashboard, weekly timetable, score forecast and paren
   - `src/screens/shared/AccountScreen.jsx`: nút `Hủy` trong popup chỉnh sửa Thông tin cá nhân & học tập.
   - `src/screens/shared/AccountSecurityScreen.jsx`: nút `Hủy` cạnh nút Lưu mật khẩu mới.
 - **Kiểm thử vận hành**: ESLint 0 lỗi/0 cảnh báo, `npm run check:js` 0 lỗi, 23/23 unit tests đạt, `npm run export:web` xuất bản 16 bundles thành công. Không sửa Backend hay Web Client.
-## [02/12/2026] Hai ô tổng quan chỉ hiển thị số bài
 
-- Sửa hai ô trên màn Kết quả: Khảo sát đầu vào và Thi thử gần đây hiển thị số bài từ danh sách API thay cho điểm của bài gần nhất. Bỏ nhãn thang điểm trong hai ô và hàm chọn điểm gần nhất.
-- Thi thử chỉ đếm danh sách gần đây, không mô tả là tổng lịch sử. Lỗi API hiển thị Chưa tải được thay vì số 0. Điểm riêng giữ trong danh sách bài và popup tóm tắt.
-- Kiểm tra: lint và check:js đạt; đây là thay đổi hiển thị, không đổi API/backend.
+## [02/12/2026] - Tái thiết kế giao diện & hiệu ứng Toast Mobile
+
+- Nâng cấp toàn diện giao diện thông báo nổi **Toast** trên Mobile (`src/context/ToastContext.jsx`), giữ nguyên 100% logic hàng đợi, chống trùng lặp, thời gian tự ẩn (`4s` thành công / `6.5s` lỗi) và accessibility:
+  - **Hiệu ứng trượt lò xo mượt (`Animated.spring`)**: Toast trượt êm từ trên xuống kết hợp fade-in và co giãn nhẹ khi xuất hiện.
+  - **Thanh đếm ngược tự ẩn ở cạnh đáy**: thanh tiến trình mượt (`Animated.timing`) màu xanh ngọc (`#10B981`) cho thành công hoặc đỏ hồng (`#F43F5E`) cho lỗi, giúp người dùng cảm nhận trực quan thời gian còn lại.
+  - **Thiết kế thẻ nổi khối tinh tế**: bo góc `20px`, dải nhấn màu `4px` bên trái, cụm icon 2 lớp có vòng sáng dịu (`iconHalo` + `iconCore`), nhãn trạng thái dạng pill (`Thành công` / `Chưa thực hiện được`), huy hiệu `+N` khi còn thông báo chờ trong hàng đợi, đổ bóng sâu chuẩn cả iOS/Android/Web và nút đóng `×` dạng vòng tròn mềm dễ chạm (`hitSlop: 8`).
+- **Kiểm thử vận hành**: ESLint 0 lỗi/0 cảnh báo, `npm run check:js` 0 lỗi, 23/23 unit tests đạt, `npm run export:web` xuất bản 16 bundles thành công. Không sửa Backend hay Web Client.
+
+## [02/12/2026] Tắt toast khi tự đánh dấu thông báo đã đọc
+
+- Mở chi tiết tự đánh dấu đã đọc ở chế độ silent cho học sinh/phụ huynh; giữ toast cho thao tác thủ công và giữ xử lý lỗi hiện có.
+- Kiểm chứng: npm run lint và npm run check:js đạt; chưa kiểm tra trên thiết bị thật.
+
+## [02/12/2026] Phụ huynh mobile dùng backend sẵn có
+
+- Giữ nhập mã/PIN/link qua API connect có sẵn và làm mới danh sách con sau thành công.
+- Hoàn tác toàn bộ thay đổi BE vừa thêm; các repo backend sạch so với HEAD. Không sửa Web FE.
+- Gỡ hủy liên kết và lịch/dự báo của con phụ thuộc API mới; đã báo phần thiếu cho người dùng kiểm tra.
+- Kiểm tra: lint/check:js và 24 test mobile đạt; chưa nghiệm thu liên kết bằng tài khoản thật.

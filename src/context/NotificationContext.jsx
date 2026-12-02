@@ -124,7 +124,7 @@ export function NotificationProvider({ children }) {
   const effectiveModalMode = userId ? modalMode : 'closed';
 
   const markAsRead = useCallback(
-    async (alert) => {
+    async (alert, { silent = false } = {}) => {
       if (!alert || alert.isRead || !userId) return;
       setActionError('');
 
@@ -143,7 +143,7 @@ export function NotificationProvider({ children }) {
         setMarkingId(alert.id);
         try {
           await api.markRead(alert.alertId, userId);
-          showToast('Đã đánh dấu thông báo là đã đọc.');
+          if (!silent) showToast('Đã đánh dấu thông báo là đã đọc.');
         } catch (e) {
           // Revert optimistic state if backend call fails
           setStore((prev) => {
@@ -165,7 +165,7 @@ export function NotificationProvider({ children }) {
         const nextMap = { ...parentReadMapRef.current, [alert.id]: true };
         parentReadMapRef.current = nextMap;
         await readAlertsStorage.write(userId, nextMap);
-        showToast('Đã đánh dấu thông báo là đã đọc trên thiết bị.');
+        if (!silent) showToast('Đã đánh dấu thông báo là đã đọc trên thiết bị.');
       }
     },
     [api, userId, setActionError, showToast]
@@ -239,7 +239,7 @@ export function NotificationProvider({ children }) {
       setReturnToList(fromList);
       setModalMode('detail');
       if (!alert.isRead) {
-        markAsRead(alert);
+        markAsRead(alert, { silent: true });
       }
     },
     [markAsRead, setActionError]

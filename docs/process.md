@@ -24,7 +24,7 @@ Nguồn API: Identity auth; Practice Analytics, Schedules, Predictions và Early
 | Đối chiếu API mobile | Hoàn thành [27/11/2026] | Sửa refresh về /api/auth/refresh-token; hỗ trợ text/plain và lỗi validation; Gateway 5212 hiện không kết nối được |
 | Học sinh | Hoàn thành bản đầu | Tiến độ, lịch tuần, dự báo, cảnh báo in-app và đánh dấu đã đọc |
 | Phụ huynh | Hoàn thành phạm vi API hiện có | Con đã liên kết, tiến độ, mức sẵn sàng và cảnh báo |
-| Lịch/dự báo của con cho phụ huynh | Chờ backend | Chưa có contract quyền đọc rõ ràng; không mở tab |
+| Lịch/dự báo của con cho phụ huynh | Chờ người dùng kiểm tra BE | Chưa có contract quyền đọc rõ ràng; không mở tab và không sửa backend |
 | Push khi app đóng | Chưa triển khai | Cần device registration API, sender worker, Expo/FCM/APNs |
 | Kiểm tra cục bộ | Đạt | Unit tests, lint, JS syntax check, bundle ba nền tảng và browser smoke với fixture |
 | Tái thiết kế UI/UX Mobile | Hoàn thành [27/11/2026] | Hiện đại hóa toàn diện giao diện Auth, Student, Parent, Shared và bottom tabs; bảo toàn 100% logic; pass 10/10 test, lint và type check |
@@ -252,8 +252,28 @@ Yêu cầu bổ sung của người dùng mở email đăng nhập từ chỉ xe
 | --- | --- | --- |
 | Nút `Đóng` & `Hủy` tông Đỏ Hồng mềm | Hoàn thành | Cập nhật đồng nhất sang `#FFF1F2` / viền `#FECDD3` / icon `#E11D48` / chữ `#BE123C` tại `ResultSummaryModal.jsx`, `StudentScheduleScreen.jsx`, `NotificationCenterModal.jsx`, `AccountScreen.jsx`, `AccountSecurityScreen.jsx` |
 | Kiểm tra | Đạt | ESLint 0 lỗi/0 cảnh báo, `check:js` 0 lỗi, 23/23 unit tests đạt, `export:web` 16 bundles thành công |
-## [02/12/2026] Hai ô tổng quan chỉ hiển thị số bài
 
-- Sửa hai ô trên màn Kết quả: Khảo sát đầu vào và Thi thử gần đây hiển thị số bài từ danh sách API thay cho điểm của bài gần nhất. Bỏ nhãn thang điểm trong hai ô và hàm chọn điểm gần nhất.
-- Thi thử chỉ đếm danh sách gần đây, không mô tả là tổng lịch sử. Lỗi API hiển thị Chưa tải được thay vì số 0. Điểm riêng giữ trong danh sách bài và popup tóm tắt.
-- Kiểm tra: lint và check:js đạt; đây là thay đổi hiển thị, không đổi API/backend.
+## Tái thiết kế giao diện & hiệu ứng Toast Mobile [02/12/2026]
+
+| Hạng mục | Trạng thái | Chi tiết |
+| --- | --- | --- |
+| Giao diện & hiệu ứng Toast (`src/context/ToastContext.jsx`) | Hoàn thành | Thẻ nổi khối bo 20px có vạch nhấn trái 4px, icon 2 lớp có halo, pill tiêu đề trạng thái + huy hiệu `+N` hàng đợi, hiệu ứng trượt lò xo `Animated.spring`, thanh đếm ngược tự ẩn mượt ở đáy thẻ và nút đóng tròn dễ chạm |
+| Kiểm tra | Đạt | ESLint 0 lỗi/0 cảnh báo, `check:js` 0 lỗi, 23/23 unit tests đạt, `export:web` 16 bundles thành công |
+
+## [02/12/2026] Tự đánh dấu đã đọc khi xem chi tiết
+
+| Hạng mục | Trạng thái | Chi tiết |
+| --- | --- | --- |
+| Toast khi mở chi tiết thông báo | Hoàn thành | markAsRead hỗ trợ silent; mở chi tiết không hiện toast thành công, thao tác thủ công giữ xác nhận. Lint/check:js đạt; chưa nghiệm thu thiết bị thật. |
+
+## [02/12/2026] Parent mobile - existing backend only
+
+Mobile uses the existing connect endpoint and parent dashboard. All backend changes from the preceding implementation were reverted to checked-out HEAD; backend repositories are clean. Student schedule/forecast navigation is restored; no parent read routes or unlink adapters remain.
+
+| Component | Status | Detail |
+| --- | --- | --- |
+| Link by account code/PIN/URL | Implemented on mobile | Existing POST /api/v1/users/parent-link/connect; no BE changes |
+| Unlink child | Pending user backend review | No existing endpoint found |
+| Child timetable | Pending user backend review | Student timetable exists; explicit parent access contract missing |
+| Child forecast | Pending user backend review | Current endpoint resolves caller identity before supplied student ID |
+| Validation | Passed | Lint/check:js and 24 mobile tests; live-account validation pending |

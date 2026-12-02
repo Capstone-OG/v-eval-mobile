@@ -256,6 +256,24 @@ Validation: lint and check:js passed; 23 tests passed by direct execution of the
 - Standardized all `Đóng` (Close) and `Hủy` (Cancel) buttons across modals and forms from plain grey to a refined soft rose-red accent (`#FFF1F2` fill, `#FECDD3` border, `#E11D48` iconography, `#BE123C` bold typography) for crisp visual affordance alongside primary blue actions:
   - `src/components/ResultSummaryModal.jsx`, `src/screens/student/StudentScheduleScreen.jsx`, `src/components/NotificationCenterModal.jsx`, `src/screens/shared/AccountScreen.jsx`, and `src/screens/shared/AccountSecurityScreen.jsx`.
 - Validation: `npm run lint` 0 errors/0 warnings, `npm run check:js` 0 errors, `npm test` 23/23 passed, `npm run export:web` 16 web bundles exported cleanly. No backend or web client changes.
-## [02/12/2026] Result overview uses assessment counts
 
-The two overview cards on Results display diagnostic and recent mock submission counts instead of the latest completed score. Labels no longer imply a common score scale. Mock counts refer only to the recent list returned by Analytics. Source errors display an unavailable message rather than zero. Per-submission scores and summary modals are unchanged. Validation: lint and check:js passed; no API/backend change.
+## [02/12/2026] Mobile Toast Visual & Motion Redesign
+
+- Redesigned `ToastViewport` in `src/context/ToastContext.jsx` strictly within `v-eval-mobile` (zero Web Client or backend edits) while preserving 100% of existing queue/dedup/stale-timer semantics, exports (`ToastProvider`, `ToastViewport`, `useToast`, `useToastState`), and accessibility attributes:
+  - Added spring-animated entrance (`Animated.spring` slide + fade + scale) and a smooth linear countdown progress bar at the bottom edge (`4s` success / `6.5s` error) using React Compiler-safe `useState(() => new Animated.Value(...))` inside a keyed `ToastCard`.
+  - Upgraded visual styling with a `20px` rounded elevated card (native iOS colored shadow + Android elevation + Web boxShadow), `4px` left accent stripe, layered halo + core icon badge, pill status header with optional `+N` pending queue badge, and tactile circular close button with `hitSlop`.
+- Validation: `npm run lint` 0 errors/0 warnings, `npm run check:js` 0 errors, `npm test` 23/23 passed, `npm run export:web` 16 web bundles exported cleanly.
+
+## [02/12/2026] Silent automatic notification read acknowledgement
+
+Opening notification details calls markAsRead with silent enabled for student and parent alerts. Successful automatic acknowledgement does not show a toast; explicit read actions retain confirmation. API/local persistence and existing error handling remain unchanged. Validation: npm run lint and npm run check:js passed. Device interaction has not been verified.
+
+## [02/12/2026] Existing-backend-only correction
+
+At the user's request, all Identity and Practice source, test, project and documentation changes introduced for parent companion features were reverted to checked-out HEAD. Git status confirms all backend repositories are clean. No service restart, database migration, pull, commit or push was performed.
+
+Mobile retains only linking by account code, PIN or URL through the existing POST /api/v1/users/parent-link/connect with codeOrLink. It supplies the authenticated Bearer session and does not override parent identity. The linked-child list reloads after success.
+
+Unlink UI/adapters and parent timetable/forecast tabs were removed because they depended on reverted endpoints. Existing student timetable access has no explicit parent authorization contract; forecast resolves caller identity before the query student ID. These gaps were reported for user backend review instead of modifying BE.
+
+Validation after correction: mobile lint, JavaScript checks and 24 tests passed. Live-account/device linking remains unverified. The previous broader backend test results do not describe the current retained implementation.

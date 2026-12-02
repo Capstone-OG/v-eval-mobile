@@ -1,4 +1,4 @@
-import React, { useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
   ActivityIndicator,
   Animated,
@@ -11,9 +11,10 @@ import {
   StyleSheet,
   Text,
   TouchableOpacity,
-  View
+  View,
+  useWindowDimensions
 } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import { useSession } from '../context/SessionContext';
@@ -206,15 +207,33 @@ export function Page({
 }) {
   const session = useSession();
   const notifications = useNotifications();
+  const insets = useSafeAreaInsets();
+  const { width: windowWidth } = useWindowDimensions();
   const user = session?.user;
   const logout = session?.logout;
   const unreadCount = notifications?.unreadCount || 0;
   const isBellOpen = notifications?.modalMode !== 'closed' && !!notifications?.modalMode;
   const [profileModalVisible, setProfileModalVisible] = useState(false);
+  const [avatarAnchor, setAvatarAnchor] = useState(null);
+  const [profileAnim] = useState(() => new Animated.Value(0));
   const bellAnchorRef = useRef(null);
+  const avatarAnchorRef = useRef(null);
+
+  useEffect(() => {
+    if (profileModalVisible) {
+      profileAnim.setValue(0);
+      Animated.spring(profileAnim, {
+        toValue: 1,
+        tension: 120,
+        friction: 15,
+        useNativeDriver: true
+      }).start();
+    }
+  }, [profileModalVisible, profileAnim]);
 
   function handleBellPress() {
     if (!notifications) return;
+    if (profileModalVisible) setProfileModalVisible(false);
     if (notifications.modalMode !== 'closed') {
       notifications.closeModal?.();
       return;
@@ -226,6 +245,44 @@ export function Page({
       }
     });
   }
+
+  function handleAvatarPress() {
+    if (profileModalVisible) {
+      setProfileModalVisible(false);
+      return;
+    }
+    if (notifications?.modalMode !== 'closed') {
+      notifications?.closeModal?.();
+    }
+    setProfileModalVisible(true);
+    avatarAnchorRef.current?.measureInWindow?.((x, y, width, height) => {
+      if (Number.isFinite(x) && Number.isFinite(y) && height > 0) {
+        setAvatarAnchor({ x, y, width, height });
+      }
+    });
+  }
+
+  const profileMargin = 14;
+  const profileWidth = Math.min(windowWidth - profileMargin * 2, 248);
+  const profileLeft = windowWidth - profileMargin - profileWidth;
+  const profileRawTop = avatarAnchor
+    ? Math.round(avatarAnchor.y + avatarAnchor.height + 10)
+    : Math.round(insets.top + 68);
+  const profileTopOffset = Math.max(Math.round(insets.top + 52), profileRawTop);
+  const avatarCenterX = avatarAnchor
+    ? avatarAnchor.x + avatarAnchor.width / 2
+    : windowWidth - 20 - 21;
+  const avatarCaretLeft = Math.max(20, Math.min(profileWidth - 28, avatarCenterX - profileLeft - 6));
+  const profileAnimatedStyle = {
+    transform: [
+      {
+        translateY: profileAnim.interpolate({
+          inputRange: [0, 1],
+          outputRange: [-10, 0]
+        })
+      }
+    ]
+  };
 
   const userInitials = (user?.fullName || 'U')
     .split(' ')
@@ -294,18 +351,25 @@ export function Page({
                 </TouchableOpacity>
               </View>
 
-              <TouchableOpacity
-                activeOpacity={0.8}
-                onPress={() => setProfileModalVisible(true)}
-                style={s.appHeaderAvatarBtn}
-                accessibilityRole="button"
-                accessibilityLabel="Mở menu tài khoản"
-              >
-                <View style={s.appHeaderAvatar}>
-                  <Text style={s.appHeaderAvatarText}>{userInitials}</Text>
-                </View>
-                <View style={s.appHeaderOnlineDot} />
-              </TouchableOpacity>
+              <View ref={avatarAnchorRef} collapsable={false}>
+                <TouchableOpacity
+                  activeOpacity={0.8}
+                  onPress={handleAvatarPress}
+                  style={s.appHeaderAvatarBtn}
+                  accessibilityRole="button"
+                  accessibilityLabel="Mở menu tài khoản"
+                >
+                  <View
+                    style={[
+                      s.appHeaderAvatar,
+                      profileModalVisible && s.appHeaderAvatarActive
+                    ]}
+                  >
+                    <Text style={s.appHeaderAvatarText}>{userInitials}</Text>
+                  </View>
+                  <View style={s.appHeaderOnlineDot} />
+                </TouchableOpacity>
+              </View>
             </View>
           ) : (
             <View style={s.appHeaderLogo}>
@@ -315,7 +379,7 @@ export function Page({
         </View>
       )}
 
-      {/* Profile & Logout Dialog */}
+      {/* Profile & Logout Dropdown Popover anchored beneath Avatar */}
       {!!user && (
         <Modal
           visible={profileModalVisible}
@@ -323,70 +387,85 @@ export function Page({
           animationType="fade"
           onRequestClose={() => setProfileModalVisible(false)}
         >
-          <Pressable style={s.profileModalOverlay} onPress={() => setProfileModalVisible(false)}>
-            <Pressable style={s.profileModalCard} onPress={(e) => e.stopPropagation()}>
-              <View style={s.profileModalTop}>
-                <View style={s.profileModalAvatar}>
-                  <Text style={s.profileModalAvatarText}>{userInitials}</Text>
-                </View>
-                <View style={{ flex: 1, minWidth: 0, gap: 2 }}>
-                  <Text style={s.profileModalName} numberOfLines={1}>
-                    {user.fullName || 'Người dùng V-Eval'}
-                  </Text>
-                  <Text style={s.profileModalEmail} numberOfLines={1}>
-                    {user.email || ''}
-                  </Text>
-                  <View style={{ flexDirection: 'row', marginTop: 4 }}>
-                    <Badge
-                      label={user.role === 'parent' ? 'Phụ huynh' : 'Học sinh'}
-                      variant={user.role === 'parent' ? 'purple' : 'blue'}
-                      icon={user.role === 'parent' ? 'people' : 'school'}
-                    />
-                  </View>
-                </View>
-              </View>
+          <Pressable
+            style={[
+              s.profileModalOverlay,
+              {
+                paddingTop: profileTopOffset,
+                paddingHorizontal: profileMargin
+              }
+            ]}
+            onPress={() => setProfileModalVisible(false)}
+          >
+            <Animated.View style={[{ width: profileWidth }, profileAnimatedStyle]}>
+              {/* Upward Pointer Caret aligned directly under Avatar */}
+              <View pointerEvents="none" style={[s.profileCaret, { left: avatarCaretLeft }]} />
 
-              <View style={s.profileModalDivider} />
-
-              <View style={s.profileModalActions}>
-                <TouchableOpacity
-                  style={s.profileActionBtn}
-                  activeOpacity={0.7}
-                  onPress={() => {
-                    setProfileModalVisible(false);
-                    router.push('/(tabs)/account');
-                  }}
-                >
-                  <View style={[s.profileActionIconBox, { backgroundColor: '#EFF6FF' }]}>
-                    <Ionicons name="person-outline" size={17} color={colors.blue} />
-                  </View>
-                  <Text style={s.profileActionText}>Tài khoản & Hồ sơ</Text>
-                  <Ionicons name="chevron-forward" size={16} color={colors.muted} />
-                </TouchableOpacity>
-
-                <TouchableOpacity
-                  style={[s.profileActionBtn, s.profileActionBtnDanger]}
-                  activeOpacity={0.7}
-                  onPress={async () => {
-                    setProfileModalVisible(false);
-                    if (logout) await logout();
-                  }}
-                >
-                  <View style={[s.profileActionIconBox, { backgroundColor: '#FEF2F2' }]}>
-                    <Ionicons name="log-out-outline" size={17} color={colors.roseText} />
-                  </View>
-                  <Text style={[s.profileActionText, { color: colors.roseText }]}>Đăng xuất</Text>
-                </TouchableOpacity>
-              </View>
-
-              <TouchableOpacity
-                style={s.profileModalCloseBtn}
-                onPress={() => setProfileModalVisible(false)}
-                activeOpacity={0.8}
+              <Pressable
+                style={s.profileModalCard}
+                onPress={(e) => e.stopPropagation()}
               >
-                <Text style={s.profileModalCloseText}>Đóng</Text>
-              </TouchableOpacity>
-            </Pressable>
+                {/* Compact Identity Header */}
+                <View style={s.profileModalTop}>
+                  <View style={s.profileHeaderTitleRow}>
+                    <Text style={s.profileModalName} numberOfLines={1}>
+                      {user.fullName || 'Người dùng V-Eval'}
+                    </Text>
+                    <View style={s.profileRolePill}>
+                      <Text style={s.profileRolePillText}>
+                        {user.role === 'parent' ? 'Phụ huynh' : 'Học sinh'}
+                      </Text>
+                    </View>
+                  </View>
+                  {!!user.email && (
+                    <Text style={s.profileModalEmail} numberOfLines={1}>
+                      {user.email}
+                    </Text>
+                  )}
+                </View>
+
+                {/* Sleek Select-Style Menu List */}
+                <View style={s.profileMenuList}>
+                  <TouchableOpacity
+                    style={s.profileMenuItem}
+                    activeOpacity={0.65}
+                    onPress={() => {
+                      setProfileModalVisible(false);
+                      router.push('/(tabs)/account');
+                    }}
+                  >
+                    <Ionicons name="person-outline" size={17} color="#334155" />
+                    <Text style={s.profileMenuText}>Tài khoản & Hồ sơ</Text>
+                  </TouchableOpacity>
+
+                  <TouchableOpacity
+                    style={s.profileMenuItem}
+                    activeOpacity={0.65}
+                    onPress={() => {
+                      setProfileModalVisible(false);
+                      router.push('/account-security');
+                    }}
+                  >
+                    <Ionicons name="key-outline" size={17} color="#334155" />
+                    <Text style={s.profileMenuText}>Đổi mật khẩu</Text>
+                  </TouchableOpacity>
+
+                  <View style={s.profileMenuDivider} />
+
+                  <TouchableOpacity
+                    style={s.profileMenuItem}
+                    activeOpacity={0.65}
+                    onPress={async () => {
+                      setProfileModalVisible(false);
+                      if (logout) await logout();
+                    }}
+                  >
+                    <Ionicons name="log-out-outline" size={17} color="#DC2626" />
+                    <Text style={s.profileMenuTextDanger}>Đăng xuất</Text>
+                  </TouchableOpacity>
+                </View>
+              </Pressable>
+            </Animated.View>
           </Pressable>
         </Modal>
       )}
@@ -611,6 +690,9 @@ export const s = StyleSheet.create({
       }
     })
   },
+  appHeaderAvatarActive: {
+    borderColor: '#BFDBFE'
+  },
   appHeaderAvatarText: {
     fontSize: 15,
     fontWeight: '800',
@@ -628,108 +710,110 @@ export const s = StyleSheet.create({
     borderWidth: 2,
     borderColor: '#FFFFFF'
   },
-  // Profile & Logout Modal
+  // Compact Select-Style Avatar Dropdown Menu
   profileModalOverlay: {
     flex: 1,
-    backgroundColor: 'rgba(15, 23, 42, 0.5)',
-    justifyContent: 'center',
-    alignItems: 'center',
-    padding: 24
+    backgroundColor: 'rgba(15, 23, 42, 0.42)',
+    alignItems: 'flex-end'
+  },
+  profileCaret: {
+    position: 'absolute',
+    top: -6,
+    width: 12,
+    height: 12,
+    backgroundColor: '#FFFFFF',
+    borderTopWidth: 1,
+    borderLeftWidth: 1,
+    borderColor: '#E2E8F0',
+    transform: [{ rotate: '45deg' }],
+    zIndex: 21
   },
   profileModalCard: {
     backgroundColor: '#FFFFFF',
-    borderRadius: 22,
-    padding: 20,
-    width: '100%',
-    maxWidth: 360,
-    gap: 14,
+    borderRadius: 16,
+    borderWidth: 1,
+    borderColor: '#E2E8F0',
+    overflow: 'hidden',
     ...Platform.select({
       ios: {
-        shadowColor: '#000',
-        shadowOffset: { width: 0, height: 8 },
-        shadowOpacity: 0.2,
-        shadowRadius: 20
+        shadowColor: '#0F172A',
+        shadowOffset: { width: 0, height: 12 },
+        shadowOpacity: 0.16,
+        shadowRadius: 24
       },
       android: {
-        elevation: 12
+        elevation: 10
       },
       web: {
-        boxShadow: '0 16px 36px rgba(15, 23, 42, 0.2)'
+        boxShadow: '0 14px 32px rgba(15, 23, 42, 0.16)'
       }
     })
   },
   profileModalTop: {
+    paddingHorizontal: 14,
+    paddingVertical: 11,
+    gap: 3,
+    backgroundColor: '#F8FAFC',
+    borderBottomWidth: 1,
+    borderBottomColor: '#E2E8F0'
+  },
+  profileHeaderTitleRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 14
-  },
-  profileModalAvatar: {
-    width: 50,
-    height: 50,
-    borderRadius: 25,
-    backgroundColor: '#1D4ED8',
-    alignItems: 'center',
-    justifyContent: 'center'
-  },
-  profileModalAvatarText: {
-    fontSize: 18,
-    fontWeight: '800',
-    color: '#FFFFFF'
-  },
-  profileModalName: {
-    fontSize: 16,
-    fontWeight: '800',
-    color: colors.ink
-  },
-  profileModalEmail: {
-    fontSize: 12,
-    color: colors.muted,
-    marginTop: 1
-  },
-  profileModalDivider: {
-    height: 1,
-    backgroundColor: '#F1F5F9'
-  },
-  profileModalActions: {
+    justifyContent: 'space-between',
     gap: 8
   },
-  profileActionBtn: {
+  profileModalName: {
+    fontSize: 13.5,
+    fontWeight: '800',
+    color: colors.ink,
+    flexShrink: 1
+  },
+  profileModalEmail: {
+    fontSize: 11.5,
+    color: colors.muted
+  },
+  profileRolePill: {
+    backgroundColor: '#EFF6FF',
+    borderWidth: 1,
+    borderColor: '#DBEAFE',
+    paddingHorizontal: 7,
+    paddingVertical: 2,
+    borderRadius: 999
+  },
+  profileRolePillText: {
+    fontSize: 10,
+    fontWeight: '700',
+    color: colors.blueDark
+  },
+  profileMenuList: {
+    padding: 6,
+    gap: 2,
+    backgroundColor: '#FFFFFF'
+  },
+  profileMenuItem: {
     flexDirection: 'row',
     alignItems: 'center',
+    gap: 10,
     paddingVertical: 10,
-    paddingHorizontal: 12,
-    borderRadius: 12,
-    backgroundColor: '#F8FAFC',
-    gap: 10
+    paddingHorizontal: 10,
+    borderRadius: 10
   },
-  profileActionBtnDanger: {
-    backgroundColor: '#FEF2F2'
+  profileMenuText: {
+    fontSize: 13.5,
+    fontWeight: '600',
+    color: colors.ink
   },
-  profileActionIconBox: {
-    width: 32,
-    height: 32,
-    borderRadius: 8,
-    alignItems: 'center',
-    justifyContent: 'center'
-  },
-  profileActionText: {
-    fontSize: 13,
-    fontWeight: '700',
-    color: colors.ink,
-    flex: 1
-  },
-  profileModalCloseBtn: {
-    alignItems: 'center',
-    justifyContent: 'center',
-    paddingVertical: 10,
-    borderRadius: 12,
+  profileMenuDivider: {
+    height: 1,
     backgroundColor: '#F1F5F9',
-    marginTop: 2
+    marginVertical: 4,
+    marginHorizontal: 8
   },
-  profileModalCloseText: {
-    fontSize: 13,
+  profileMenuTextDanger: {
+    fontSize: 13.5,
     fontWeight: '700',
-    color: colors.muted
+    color: '#DC2626'
   },
   content: {
     paddingHorizontal: 20,

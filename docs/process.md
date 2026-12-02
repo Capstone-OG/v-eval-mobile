@@ -169,6 +169,7 @@ Yêu cầu bổ sung của người dùng mở email đăng nhập từ chỉ xe
 | --- | --- | --- |
 | Neo tọa độ & toggle nút Chuông | Hoàn thành | Đo `measureInWindow` trong `ui.jsx`, lưu `anchor` trong `NotificationContext.jsx`, highlight trạng thái mở |
 | Dropdown Popover sổ xuống | Hoàn thành | Mũi tên chỉ lên tâm nút Chuông, hiệu ứng `Animated.spring` trượt từ trên xuống, nền mờ nhẹ bấm ngoài để đóng, danh sách + chi tiết cùng khung |
+| Dropdown Menu Avatar đồng bộ | Hoàn thành | Thu gọn menu Avatar trong `ui.jsx` thành dropdown menu mảnh kiểu select (`248px`) sổ xuống ngay dưới Avatar cùng nền tối `0.42`, mũi tên trỏ lên tâm Avatar, `Animated.spring`, bỏ nút `×`/thẻ con to, giữ 3 dòng chọn gọn Tài khoản & Hồ sơ / Đổi mật khẩu / Đăng xuất |
 | Kiểm tra | Đạt | ESLint 0 lỗi, `check:js` 0 lỗi, 19/19 unit tests đạt, `export:web` 15 bundles thành công |
 
 

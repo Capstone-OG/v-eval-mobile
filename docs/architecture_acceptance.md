@@ -178,6 +178,11 @@ Versioned student progress dashboard, weekly timetable, score forecast and paren
 - Polished the dropdown visual hierarchy using a single cohesive brand blue + slate palette: branded bell icon badge & unread pill in the header, iOS-style elevated Segmented Control filter bar, tactile elevated mini-cards on a soft `#F8FAFC` scroll canvas (with left accent bar & tinted icon box for unread items), and structured hero/content/note cards with refined footer buttons in detail view.
 - Validation: `npm run lint` 0 errors/warnings, `npm run check:js` 0 errors, `npm test` 19/19 passed, `npm run export:web` 15 bundles exported cleanly. No backend or web client changes.
 
+## [02/12/2026] Avatar Profile Dropdown Popover Parity
+
+- Converted the Top App Header Avatar menu in `src/components/ui.jsx` into a compact select-style anchored dropdown menu (`maxWidth: 248px`) matching `NotificationCenterModal.jsx`'s positioning and dismissal behavior: runtime `measureInWindow` anchor (with safe-area fallback), upward caret aligned under the Avatar center, `rgba(15, 23, 42, 0.42)` dimmed overlay, `Animated.spring` drop-down transition, always-mounted `<Modal>` with outer/inner `Pressable` outside-tap & 2nd-tap dismiss, compact name/role/email header without popup close chrome, and three slim single-line menu rows (Profile, Change Password, Logout).
+- Validation: ESLint 0 errors/warnings, `tsc --noEmit` 0 errors, 19/19 unit tests passing, 15 web bundles exported cleanly. No backend or web client changes.
+
 
 ## [02/12/2026] Display name and launch branding
 

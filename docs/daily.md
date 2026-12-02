@@ -243,6 +243,10 @@ Versioned student progress dashboard, weekly timetable, score forecast and paren
   - Unit tests (`npm test`): 19/19 tests đạt.
   - Web export (`npm run export:web`): xuất bản 15 bundles thành công. Không sửa Backend hay Web Client.
 
+- **Đồng bộ Dropdown Menu gọn kiểu select cho nút Avatar kế bên Chuông (`src/components/ui.jsx`)**:
+  - Thu gọn menu Avatar thành **dropdown menu mảnh kiểu select** (`maxWidth: 248px`) sổ xuống ngay bên dưới nút Avatar: đo tọa độ thực bằng `measureInWindow` (có fallback theo `useSafeAreaInsets`), mũi tên nhọn căn thẳng tâm Avatar, nền phủ tối `rgba(15, 23, 42, 0.42)`, hiệu ứng trượt `Animated.spring`, bấm ngoài hoặc bấm lại Avatar để đóng ngay.
+  - Bỏ nút đóng `×`, avatar lặp lại và các thẻ con to giống popup; giữ phần đầu định danh gọn (họ tên, vai trò, email) và 3 dòng chọn mảnh (**Tài khoản & Hồ sơ**, **Đổi mật khẩu**, phân cách mỏng, **Đăng xuất**).
+
 
 ## [02/12/2026] - Tên ứng dụng và logo khởi động
 

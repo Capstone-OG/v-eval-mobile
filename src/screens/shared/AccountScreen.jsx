@@ -386,7 +386,28 @@ export default function AccountScreen() {
     <Page
       eyebrow="HỒ SƠ CÁ NHÂN"
       title="Tài khoản cá nhân"
-      subtitle="Quản lý thông tin định danh và kế hoạch học tập của bạn."
+      subtitle="Quản lý thông tin định danh và kế hoạch học tập."
+      headerRight={
+        profile ? (
+          <TouchableOpacity
+            activeOpacity={0.78}
+            onPress={resource.reload}
+            disabled={resource.loading || !!editing}
+            style={[
+              styles.headerRefreshBtn,
+              (resource.loading || !!editing) && { opacity: 0.55 }
+            ]}
+            accessibilityRole="button"
+            accessibilityLabel="Làm mới thông tin"
+          >
+            {resource.loading ? (
+              <ActivityIndicator size="small" color={colors.blueDark} />
+            ) : (
+              <Ionicons name="refresh" size={19} color={colors.blueDark} />
+            )}
+          </TouchableOpacity>
+        ) : null
+      }
       resource={resource}
     >
       {/* Inline Feedback Banner */}
@@ -416,6 +437,7 @@ export default function AccountScreen() {
         <>
           {/* 1. Identity Hero Card */}
           <Card style={styles.heroCard}>
+            <View pointerEvents="none" style={styles.heroAmbientGlow} />
             <View style={styles.heroTop}>
               <View style={styles.avatarRing}>
                 {profile.avatarUrl ? (
@@ -429,74 +451,115 @@ export default function AccountScreen() {
                     <Text style={styles.initials}>{initials}</Text>
                   </View>
                 )}
+                <View
+                  style={[
+                    styles.avatarOnlineDot,
+                    profile.isActive === false && { backgroundColor: '#94A3B8' }
+                  ]}
+                />
               </View>
 
               <View style={styles.heroIdentity}>
                 <Text style={styles.heroName} numberOfLines={2}>
                   {profile.fullName || 'Chưa cập nhật họ tên'}
                 </Text>
-                <Text style={styles.heroEmail} numberOfLines={1}>
-                  {profile.email || 'Chưa cập nhật email'}
-                </Text>
+                <View style={styles.heroEmailRow}>
+                  <Ionicons name="mail-outline" size={13} color="#64748B" />
+                  <Text style={styles.heroEmail} numberOfLines={1}>
+                    {profile.email || 'Chưa cập nhật email'}
+                  </Text>
+                </View>
 
                 <View style={styles.heroMetaPills}>
                   <View style={styles.rolePill}>
                     <Ionicons
-                      name={isStudent ? 'school-outline' : 'people-outline'}
-                      size={12}
-                      color={colors.ink}
+                      name={isStudent ? 'school' : 'people'}
+                      size={11.5}
+                      color={colors.blueDark}
                     />
                     <Text style={styles.rolePillText}>
                       {isStudent ? 'Học sinh' : 'Phụ huynh'}
                     </Text>
                   </View>
 
-                  <View style={styles.statusPill}>
+                  <View
+                    style={[
+                      styles.statusPill,
+                      profile.isActive === false && styles.statusPillInactive
+                    ]}
+                  >
                     <View
                       style={[
                         styles.statusDot,
                         {
                           backgroundColor:
-                            profile.isActive === false ? colors.muted : colors.emerald
+                            profile.isActive === false ? '#94A3B8' : '#10B981'
                         }
                       ]}
                     />
-                    <Text style={styles.statusPillText}>{accountStatusLabel}</Text>
+                    <Text
+                      style={[
+                        styles.statusPillText,
+                        profile.isActive === false && styles.statusPillTextInactive
+                      ]}
+                    >
+                      {accountStatusLabel}
+                    </Text>
                   </View>
                 </View>
               </View>
             </View>
 
-            {/* Quick Summary Strip */}
+            <View style={styles.heroDivider} />
+
+            {/* Integrated 2-Column Metadata Row */}
             <View style={styles.heroStrip}>
               <View style={styles.heroStripItem}>
-                <Text style={styles.heroStripLabel}>NGÀY TẠO</Text>
-                <Text style={styles.heroStripValue} numberOfLines={1}>
-                  {displayDate(profile.createdAt) || 'Chưa cập nhật'}
-                </Text>
+                <View style={styles.heroStripIconBlue}>
+                  <Ionicons name="calendar-outline" size={15} color={colors.blueDark} />
+                </View>
+                <View style={styles.heroStripText}>
+                  <Text style={styles.heroStripLabel}>NGÀY TẠO</Text>
+                  <Text style={styles.heroStripValue} numberOfLines={1}>
+                    {displayDate(profile.createdAt) || 'Chưa cập nhật'}
+                  </Text>
+                </View>
               </View>
 
               <View style={styles.heroStripDivider} />
 
               <View style={styles.heroStripItem}>
-                <Text style={styles.heroStripLabel}>
-                  {profile.campusName ? 'CƠ SỞ' : 'VAI TRÒ'}
-                </Text>
-                <Text style={styles.heroStripValue} numberOfLines={2}>
-                  {profile.campusName || (isStudent ? 'Học sinh ĐGNL' : 'Phụ huynh')}
-                </Text>
+                <View style={styles.heroStripIconIndigo}>
+                  <Ionicons
+                    name={profile.campusName ? 'business-outline' : 'sparkles-outline'}
+                    size={15}
+                    color="#4338CA"
+                  />
+                </View>
+                <View style={styles.heroStripText}>
+                  <Text style={styles.heroStripLabel}>
+                    {profile.campusName ? 'CƠ SỞ' : 'VAI TRÒ'}
+                  </Text>
+                  <Text style={styles.heroStripValue} numberOfLines={2}>
+                    {profile.campusName || (isStudent ? 'Học sinh ĐGNL' : 'Phụ huynh')}
+                  </Text>
+                </View>
               </View>
             </View>
           </Card>
 
           {/* 2. Personal Information Card */}
           <Card style={styles.sectionCard}>
+            <View style={[styles.sectionTopBar, { backgroundColor: '#2563EB' }]} />
             <View style={styles.sectionHeader}>
               <View style={styles.sectionTitleRow}>
-                <View style={styles.sectionIconBox}>
-                  <Ionicons name="person-outline" size={16} color={colors.ink} />
+                <View style={[styles.sectionIconBox, { backgroundColor: '#2563EB' }]}>
+                  <Ionicons name="person" size={16} color="#FFFFFF" />
                 </View>
-                <Text style={styles.sectionTitle}>Thông tin cá nhân</Text>
+                <View>
+                  <Text style={styles.sectionTitle}>Thông tin cá nhân</Text>
+                  <Text style={styles.sectionSub}>Thông tin định danh & liên hệ</Text>
+                </View>
               </View>
 
               <TouchableOpacity
@@ -532,12 +595,16 @@ export default function AccountScreen() {
           {/* 3. Academic Information Card (Student Only) */}
           {isStudent && !!student && (
             <Card style={styles.sectionCard}>
+              <View style={[styles.sectionTopBar, { backgroundColor: '#4338CA' }]} />
               <View style={styles.sectionHeader}>
                 <View style={styles.sectionTitleRow}>
-                  <View style={styles.sectionIconBox}>
-                    <Ionicons name="ribbon-outline" size={16} color={colors.ink} />
+                  <View style={[styles.sectionIconBox, { backgroundColor: '#4338CA' }]}>
+                    <Ionicons name="ribbon" size={16} color="#FFFFFF" />
                   </View>
-                  <Text style={styles.sectionTitle}>Thông tin học tập</Text>
+                  <View>
+                    <Text style={styles.sectionTitle}>Thông tin học tập</Text>
+                    <Text style={styles.sectionSub}>Mục tiêu điểm & kế hoạch thi ĐGNL</Text>
+                  </View>
                 </View>
 
                 <TouchableOpacity
@@ -553,30 +620,36 @@ export default function AccountScreen() {
                 </TouchableOpacity>
               </View>
 
-              <View style={styles.listBody}>
-                {/* Clean 2-column Stat Tiles for Goals */}
-                <View style={styles.goalGrid}>
-                  <View style={styles.goalTile}>
-                    <Text style={styles.goalTileLabel}>MỤC TIÊU ĐGNL</Text>
-                    <Text style={styles.goalTileValue}>
-                      {student.targetScore != null ? `${student.targetScore}` : '—'}
-                      {student.targetScore != null && (
-                        <Text style={styles.goalTileUnit}> / 1200</Text>
-                      )}
-                    </Text>
+              {/* Tinted 2-column Goal Stat Tiles */}
+              <View style={styles.goalGrid}>
+                <View style={styles.goalTileBlue}>
+                  <View style={styles.goalTileHead}>
+                    <Ionicons name="flag" size={13} color={colors.blueDark} />
+                    <Text style={styles.goalTileLabelBlue}>MỤC TIÊU ĐGNL</Text>
                   </View>
-
-                  <View style={styles.goalTile}>
-                    <Text style={styles.goalTileLabel}>GIỜ HỌC / NGÀY</Text>
-                    <Text style={styles.goalTileValue}>
-                      {student.studyHoursDay != null ? `${student.studyHoursDay}` : '—'}
-                      {student.studyHoursDay != null && (
-                        <Text style={styles.goalTileUnit}> giờ</Text>
-                      )}
-                    </Text>
-                  </View>
+                  <Text style={styles.goalTileValueBlue}>
+                    {student.targetScore != null ? `${student.targetScore}` : '—'}
+                    {student.targetScore != null && (
+                      <Text style={styles.goalTileUnit}> / 1.200</Text>
+                    )}
+                  </Text>
                 </View>
 
+                <View style={styles.goalTileIndigo}>
+                  <View style={styles.goalTileHead}>
+                    <Ionicons name="time" size={13} color="#4338CA" />
+                    <Text style={styles.goalTileLabelIndigo}>GIỜ HỌC / NGÀY</Text>
+                  </View>
+                  <Text style={styles.goalTileValueIndigo}>
+                    {student.studyHoursDay != null ? `${student.studyHoursDay}` : '—'}
+                    {student.studyHoursDay != null && (
+                      <Text style={styles.goalTileUnit}> giờ</Text>
+                    )}
+                  </Text>
+                </View>
+              </View>
+
+              <View style={styles.listBody}>
                 <InfoRow
                   icon="school-outline"
                   label="Trường đang học"
@@ -596,12 +669,16 @@ export default function AccountScreen() {
 
       {/* 4. Account Security Card */}
       <Card style={styles.sectionCard}>
+        <View style={[styles.sectionTopBar, { backgroundColor: '#059669' }]} />
         <View style={styles.sectionHeader}>
           <View style={styles.sectionTitleRow}>
-            <View style={styles.sectionIconBox}>
-              <Ionicons name="shield-checkmark-outline" size={16} color={colors.ink} />
+            <View style={[styles.sectionIconBox, { backgroundColor: '#059669' }]}>
+              <Ionicons name="shield-checkmark" size={16} color="#FFFFFF" />
             </View>
-            <Text style={styles.sectionTitle}>Bảo mật tài khoản</Text>
+            <View>
+              <Text style={styles.sectionTitle}>Bảo mật tài khoản</Text>
+              <Text style={styles.sectionSub}>Quản lý mật khẩu & khôi phục đăng nhập</Text>
+            </View>
           </View>
         </View>
 
@@ -626,7 +703,7 @@ export default function AccountScreen() {
               <Text style={styles.securityRowSub}>Thay đổi mật khẩu đăng nhập hiện tại</Text>
             </View>
             <View style={styles.securityChevronBox}>
-              <Ionicons name="chevron-forward" size={15} color={colors.muted} />
+              <Ionicons name="chevron-forward" size={15} color={colors.blueDark} />
             </View>
           </TouchableOpacity>
 
@@ -638,8 +715,8 @@ export default function AccountScreen() {
             accessibilityRole="button"
             accessibilityLabel="Quên mật khẩu? Đặt lại qua OTP"
           >
-            <View style={styles.securityIconBox}>
-              <Ionicons name="lock-open-outline" size={17} color="#475569" />
+            <View style={[styles.securityIconBox, styles.securityIconWarm]}>
+              <Ionicons name="lock-open-outline" size={17} color="#D97706" />
             </View>
             <View style={styles.securityTextCol}>
               <Text style={styles.securityRowTitle}>Quên mật khẩu?</Text>
@@ -652,42 +729,25 @@ export default function AccountScreen() {
         </View>
       </Card>
 
-      {/* 5. Bottom Actions */}
+      {/* 5. Bottom Logout Action */}
       <View style={styles.footerActions}>
-        {!!profile && (
-          <TouchableOpacity
-            activeOpacity={0.78}
-            onPress={resource.reload}
-            disabled={resource.loading || !!editing}
-            style={[
-              styles.refreshRowBtn,
-              (resource.loading || !!editing) && { opacity: 0.5 }
-            ]}
-            accessibilityRole="button"
-            accessibilityLabel="Làm mới thông tin"
-          >
-            <View style={styles.refreshIconBox}>
-              <Ionicons name="refresh" size={15} color={colors.blueDark} />
-            </View>
-            <Text style={styles.refreshRowText}>Làm mới dữ liệu hồ sơ</Text>
-          </TouchableOpacity>
-        )}
-
         <TouchableOpacity
-          activeOpacity={0.8}
+          activeOpacity={0.84}
           disabled={signingOut || saving}
           onPress={signOut}
-          style={[styles.logoutBtn, (signingOut || saving) && { opacity: 0.55 }]}
+          style={[styles.logoutBtn, (signingOut || saving) && { opacity: 0.6 }]}
           accessibilityRole="button"
           accessibilityLabel="Đăng xuất"
         >
-          {signingOut ? (
-            <ActivityIndicator size="small" color={colors.roseText} />
-          ) : (
-            <Ionicons name="log-out-outline" size={18} color={colors.roseText} />
-          )}
+          <View style={styles.logoutIconCircle}>
+            {signingOut ? (
+              <ActivityIndicator size="small" color="#FFFFFF" />
+            ) : (
+              <Ionicons name="log-out-outline" size={17} color="#FFFFFF" />
+            )}
+          </View>
           <Text style={styles.logoutBtnText}>
-            {signingOut ? 'Đang đăng xuất…' : 'Đăng xuất'}
+            {signingOut ? 'Đang đăng xuất…' : 'Đăng xuất khỏi thiết bị'}
           </Text>
         </TouchableOpacity>
       </View>
@@ -980,14 +1040,14 @@ export default function AccountScreen() {
             {/* Modal Footer */}
             <View style={styles.modalFooter}>
               <TouchableOpacity
-                activeOpacity={0.75}
+                activeOpacity={0.82}
                 disabled={saving}
                 onPress={cancelEdit}
                 style={[styles.cancelBtn, saving && { opacity: 0.5 }]}
                 accessibilityRole="button"
                 accessibilityLabel="Hủy thay đổi"
               >
-                <Ionicons name="close-outline" size={17} color="#E11D48" />
+                <Ionicons name="close" size={16} color="#FFFFFF" />
                 <Text style={styles.cancelBtnText}>Hủy</Text>
               </TouchableOpacity>
 
@@ -1051,132 +1111,241 @@ const styles = StyleSheet.create({
     color: colors.roseText
   },
 
+  // Top Header Compact Refresh Button
+  headerRefreshBtn: {
+    width: 42,
+    height: 42,
+    borderRadius: 21,
+    backgroundColor: '#FFFFFF',
+    borderWidth: 1,
+    borderColor: '#DBEAFE',
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginTop: 6,
+    ...Platform.select({
+      ios: {
+        shadowColor: '#2563EB',
+        shadowOffset: { width: 0, height: 4 },
+        shadowOpacity: 0.12,
+        shadowRadius: 10
+      },
+      android: { elevation: 3 },
+      web: { boxShadow: '0 4px 12px rgba(37, 99, 235, 0.12)' }
+    })
+  },
+
   // Hero Identity Card
   heroCard: {
-    padding: 18,
-    gap: 16
+    padding: 20,
+    gap: 16,
+    borderRadius: 24,
+    borderColor: '#DBEAFE',
+    overflow: 'hidden',
+    position: 'relative',
+    ...Platform.select({
+      ios: {
+        shadowColor: '#1E3A8A',
+        shadowOffset: { width: 0, height: 6 },
+        shadowOpacity: 0.07,
+        shadowRadius: 18
+      },
+      android: { elevation: 3 },
+      web: { boxShadow: '0 8px 24px rgba(30, 58, 138, 0.07)' }
+    })
+  },
+  heroAmbientGlow: {
+    position: 'absolute',
+    top: -54,
+    right: -40,
+    width: 170,
+    height: 170,
+    borderRadius: 85,
+    backgroundColor: 'rgba(37, 99, 235, 0.06)'
   },
   heroTop: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 14
+    gap: 15
   },
   avatarRing: {
-    width: 68,
-    height: 68,
-    borderRadius: 22,
-    padding: 2,
-    backgroundColor: '#EFF6FF',
-    borderWidth: 1,
-    borderColor: '#DBEAFE'
+    width: 72,
+    height: 72,
+    borderRadius: 24,
+    padding: 3,
+    backgroundColor: '#FFFFFF',
+    borderWidth: 1.5,
+    borderColor: '#BFDBFE',
+    position: 'relative',
+    ...Platform.select({
+      ios: {
+        shadowColor: '#2563EB',
+        shadowOffset: { width: 0, height: 5 },
+        shadowOpacity: 0.16,
+        shadowRadius: 10
+      },
+      android: { elevation: 4 },
+      web: { boxShadow: '0 6px 16px rgba(37, 99, 235, 0.16)' }
+    })
   },
   avatarImg: {
     width: '100%',
     height: '100%',
-    borderRadius: 19
+    borderRadius: 20
   },
   avatarFallback: {
     width: '100%',
     height: '100%',
-    borderRadius: 19,
-    backgroundColor: colors.blueDark,
+    borderRadius: 20,
+    backgroundColor: '#2563EB',
     alignItems: 'center',
     justifyContent: 'center'
   },
+  avatarOnlineDot: {
+    position: 'absolute',
+    right: -2,
+    bottom: -2,
+    width: 16,
+    height: 16,
+    borderRadius: 8,
+    backgroundColor: '#10B981',
+    borderWidth: 2.5,
+    borderColor: '#FFFFFF'
+  },
   initials: {
     color: '#FFFFFF',
-    fontSize: 22,
-    fontWeight: '800',
+    fontSize: 24,
+    fontWeight: '900',
     letterSpacing: 0.5
   },
   heroIdentity: {
     flex: 1,
     minWidth: 0,
-    gap: 3
+    gap: 4
   },
   heroName: {
-    fontSize: 19,
+    fontSize: 20,
     fontWeight: '800',
     color: colors.ink,
     letterSpacing: -0.4,
-    lineHeight: 24
+    lineHeight: 25
+  },
+  heroEmailRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 5
   },
   heroEmail: {
     fontSize: 13,
-    color: colors.muted
+    fontWeight: '500',
+    color: colors.muted,
+    flex: 1
   },
   heroMetaPills: {
     flexDirection: 'row',
     flexWrap: 'wrap',
     alignItems: 'center',
     gap: 6,
-    marginTop: 5
+    marginTop: 4
   },
   rolePill: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 5,
-    backgroundColor: '#F1F5F9',
-    paddingHorizontal: 9,
+    backgroundColor: '#EFF6FF',
+    borderWidth: 1,
+    borderColor: '#BFDBFE',
+    paddingHorizontal: 10,
     paddingVertical: 4,
     borderRadius: 999
   },
   rolePillText: {
     fontSize: 11,
-    fontWeight: '700',
-    color: colors.ink
+    fontWeight: '800',
+    color: colors.blueDark
   },
   statusPill: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 5,
-    backgroundColor: '#F8FAFC',
+    backgroundColor: '#ECFDF5',
     borderWidth: 1,
-    borderColor: '#E2E8F0',
-    paddingHorizontal: 9,
+    borderColor: '#A7F3D0',
+    paddingHorizontal: 10,
     paddingVertical: 4,
     borderRadius: 999
   },
+  statusPillInactive: {
+    backgroundColor: '#F8FAFC',
+    borderColor: '#E2E8F0'
+  },
   statusDot: {
-    width: 6,
-    height: 6,
-    borderRadius: 3
+    width: 6.5,
+    height: 6.5,
+    borderRadius: 4
   },
   statusPillText: {
     fontSize: 11,
-    fontWeight: '600',
-    color: '#475569'
+    fontWeight: '700',
+    color: '#047857'
+  },
+  statusPillTextInactive: {
+    color: '#64748B'
+  },
+  heroDivider: {
+    height: 1,
+    backgroundColor: '#F1F5F9'
   },
   heroStrip: {
     flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: '#F8FAFC',
-    borderWidth: 1,
-    borderColor: '#E2E8F0',
-    borderRadius: 14,
-    paddingVertical: 11,
-    paddingHorizontal: 14
+    alignItems: 'center'
   },
   heroStripItem: {
+    flex: 1,
+    minWidth: 0,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10
+  },
+  heroStripIconBlue: {
+    width: 34,
+    height: 34,
+    borderRadius: 11,
+    backgroundColor: '#EFF6FF',
+    borderWidth: 1,
+    borderColor: '#DBEAFE',
+    alignItems: 'center',
+    justifyContent: 'center'
+  },
+  heroStripIconIndigo: {
+    width: 34,
+    height: 34,
+    borderRadius: 11,
+    backgroundColor: '#EEF2FF',
+    borderWidth: 1,
+    borderColor: '#C7D2FE',
+    alignItems: 'center',
+    justifyContent: 'center'
+  },
+  heroStripText: {
     flex: 1,
     minWidth: 0,
     gap: 2
   },
   heroStripDivider: {
     width: 1,
-    height: 28,
+    height: 30,
     backgroundColor: '#E2E8F0',
     marginHorizontal: 12
   },
   heroStripLabel: {
-    fontSize: 10,
-    fontWeight: '700',
+    fontSize: 9.5,
+    fontWeight: '800',
     color: colors.muted,
     letterSpacing: 0.6
   },
   heroStripValue: {
     fontSize: 13,
-    fontWeight: '700',
+    fontWeight: '800',
     color: colors.ink,
     lineHeight: 17
   },
@@ -1184,7 +1353,18 @@ const styles = StyleSheet.create({
   // Section Cards
   sectionCard: {
     padding: 18,
-    gap: 12
+    paddingTop: 20,
+    gap: 14,
+    borderRadius: 22,
+    overflow: 'hidden',
+    position: 'relative'
+  },
+  sectionTopBar: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    height: 3.5
   },
   sectionHeader: {
     flexDirection: 'row',
@@ -1195,21 +1375,27 @@ const styles = StyleSheet.create({
   sectionTitleRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 9
+    gap: 10,
+    flex: 1,
+    minWidth: 0
   },
   sectionIconBox: {
-    width: 30,
-    height: 30,
-    borderRadius: 9,
-    backgroundColor: '#F1F5F9',
+    width: 36,
+    height: 36,
+    borderRadius: 12,
     alignItems: 'center',
     justifyContent: 'center'
   },
   sectionTitle: {
-    fontSize: 15,
+    fontSize: 15.5,
     fontWeight: '800',
     color: colors.ink,
     letterSpacing: -0.2
+  },
+  sectionSub: {
+    fontSize: 11.5,
+    color: colors.muted,
+    marginTop: 1
   },
   editPillBtn: {
     flexDirection: 'row',
@@ -1217,55 +1403,43 @@ const styles = StyleSheet.create({
     gap: 5,
     paddingHorizontal: 13,
     paddingVertical: 7,
-    borderRadius: 12,
+    borderRadius: 999,
     backgroundColor: '#EFF6FF',
     borderWidth: 1,
-    borderColor: '#BFDBFE',
-    ...Platform.select({
-      ios: {
-        shadowColor: '#2563EB',
-        shadowOffset: { width: 0, height: 1 },
-        shadowOpacity: 0.08,
-        shadowRadius: 3
-      },
-      android: {
-        elevation: 1
-      },
-      web: {
-        boxShadow: '0 1px 3px rgba(37, 99, 235, 0.08)'
-      }
-    })
+    borderColor: '#BFDBFE'
   },
   editPillBtnDisabled: {
     opacity: 0.45
   },
   editPillText: {
     fontSize: 12,
-    fontWeight: '700',
+    fontWeight: '800',
     color: colors.blueDark
   },
 
   // Info Rows
   listBody: {
-    gap: 2
+    backgroundColor: '#F8FAFC',
+    borderRadius: 16,
+    borderWidth: 1,
+    borderColor: '#E2E8F0',
+    paddingHorizontal: 13
   },
   infoRow: {
     flexDirection: 'row',
     alignItems: 'flex-start',
-    gap: 12,
+    gap: 11,
     paddingVertical: 11
   },
   infoRowBorder: {
     borderBottomWidth: 1,
-    borderBottomColor: '#F1F5F9'
+    borderBottomColor: '#E2E8F0'
   },
   infoIconBox: {
-    width: 32,
-    height: 32,
-    borderRadius: 10,
-    backgroundColor: '#F8FAFC',
-    borderWidth: 1,
-    borderColor: '#F1F5F9',
+    width: 30,
+    height: 30,
+    borderRadius: 9,
+    backgroundColor: '#EFF6FF',
     alignItems: 'center',
     justifyContent: 'center',
     marginTop: 1
@@ -1291,10 +1465,10 @@ const styles = StyleSheet.create({
     color: colors.subtext
   },
   infoValue: {
-    fontSize: 14,
-    fontWeight: '700',
+    fontSize: 13.5,
+    fontWeight: '800',
     color: colors.ink,
-    lineHeight: 20
+    lineHeight: 19
   },
   infoValueMono: {
     fontSize: 12,
@@ -1307,32 +1481,57 @@ const styles = StyleSheet.create({
     color: colors.subtext
   },
 
-  // Goal Stat Tiles (Student Academic)
+  // Tinted Goal Stat Tiles (Student Academic)
   goalGrid: {
     flexDirection: 'row',
-    gap: 10,
-    marginBottom: 6
+    gap: 10
   },
-  goalTile: {
+  goalTileBlue: {
     flex: 1,
-    backgroundColor: '#F8FAFC',
+    backgroundColor: '#EFF6FF',
     borderWidth: 1,
-    borderColor: '#E2E8F0',
-    borderRadius: 14,
+    borderColor: '#BFDBFE',
+    borderRadius: 16,
     padding: 13,
-    gap: 4
+    gap: 5
   },
-  goalTileLabel: {
+  goalTileIndigo: {
+    flex: 1,
+    backgroundColor: '#EEF2FF',
+    borderWidth: 1,
+    borderColor: '#C7D2FE',
+    borderRadius: 16,
+    padding: 13,
+    gap: 5
+  },
+  goalTileHead: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 5
+  },
+  goalTileLabelBlue: {
     fontSize: 10,
-    fontWeight: '700',
-    color: colors.muted,
+    fontWeight: '800',
+    color: colors.blueDark,
     letterSpacing: 0.6
   },
-  goalTileValue: {
-    fontSize: 20,
+  goalTileLabelIndigo: {
+    fontSize: 10,
     fontWeight: '800',
-    color: colors.ink,
-    letterSpacing: -0.4
+    color: '#4338CA',
+    letterSpacing: 0.6
+  },
+  goalTileValueBlue: {
+    fontSize: 22,
+    fontWeight: '900',
+    color: colors.blueDark,
+    letterSpacing: -0.5
+  },
+  goalTileValueIndigo: {
+    fontSize: 22,
+    fontWeight: '900',
+    color: '#4338CA',
+    letterSpacing: -0.5
   },
   goalTileUnit: {
     fontSize: 12,
@@ -1355,15 +1554,22 @@ const styles = StyleSheet.create({
     borderBottomColor: '#F1F5F9'
   },
   securityIconBox: {
-    width: 36,
-    height: 36,
-    borderRadius: 11,
+    width: 38,
+    height: 38,
+    borderRadius: 12,
     backgroundColor: '#F1F5F9',
     alignItems: 'center',
     justifyContent: 'center'
   },
   securityIconBlue: {
-    backgroundColor: '#EFF6FF'
+    backgroundColor: '#EFF6FF',
+    borderWidth: 1,
+    borderColor: '#DBEAFE'
+  },
+  securityIconWarm: {
+    backgroundColor: '#FFFBEB',
+    borderWidth: 1,
+    borderColor: '#FDE68A'
   },
   securityTextCol: {
     flex: 1,
@@ -1372,7 +1578,7 @@ const styles = StyleSheet.create({
   },
   securityRowTitle: {
     fontSize: 14,
-    fontWeight: '700',
+    fontWeight: '800',
     color: colors.ink
   },
   securityRowSub: {
@@ -1380,82 +1586,60 @@ const styles = StyleSheet.create({
     color: colors.muted
   },
   securityChevronBox: {
-    width: 26,
-    height: 26,
-    borderRadius: 8,
+    width: 28,
+    height: 28,
+    borderRadius: 14,
     backgroundColor: '#F8FAFC',
+    borderWidth: 1,
+    borderColor: '#E2E8F0',
     alignItems: 'center',
     justifyContent: 'center'
   },
 
-  // Bottom Actions
+  // Bottom Logout Action (Bold Modern Crimson)
   footerActions: {
-    gap: 10,
     marginTop: 4
   },
-  refreshRowBtn: {
-    minHeight: 48,
+  logoutBtn: {
+    minHeight: 54,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    gap: 9,
-    paddingVertical: 11,
-    paddingHorizontal: 16,
-    borderRadius: 15,
-    backgroundColor: '#FFFFFF',
-    borderWidth: 1,
-    borderColor: '#E2E8F0',
+    gap: 10,
+    paddingVertical: 13,
+    paddingHorizontal: 18,
+    borderRadius: 16,
+    backgroundColor: '#E11D48',
     ...Platform.select({
       ios: {
-        shadowColor: '#0F172A',
-        shadowOffset: { width: 0, height: 2 },
-        shadowOpacity: 0.05,
-        shadowRadius: 6
+        shadowColor: '#E11D48',
+        shadowOffset: { width: 0, height: 6 },
+        shadowOpacity: 0.28,
+        shadowRadius: 12
       },
-      android: {
-        elevation: 1.5
-      },
-      web: {
-        boxShadow: '0 2px 8px rgba(15, 23, 42, 0.05)'
-      }
+      android: { elevation: 5 },
+      web: { boxShadow: '0 8px 20px rgba(225, 29, 72, 0.28)' }
     })
   },
-  refreshIconBox: {
-    width: 26,
-    height: 26,
-    borderRadius: 8,
-    backgroundColor: '#EFF6FF',
+  logoutIconCircle: {
+    width: 28,
+    height: 28,
+    borderRadius: 14,
+    backgroundColor: 'rgba(255, 255, 255, 0.2)',
     alignItems: 'center',
     justifyContent: 'center'
   },
-  refreshRowText: {
-    fontSize: 13.5,
-    fontWeight: '700',
-    color: colors.ink
-  },
-  logoutBtn: {
-    minHeight: 50,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: 8,
-    paddingVertical: 12,
-    paddingHorizontal: 16,
-    borderRadius: 15,
-    backgroundColor: '#FEF2F2',
-    borderWidth: 1.2,
-    borderColor: '#FECACA'
-  },
   logoutBtnText: {
-    fontSize: 14,
-    fontWeight: '700',
-    color: colors.roseText
+    fontSize: 14.5,
+    fontWeight: '800',
+    color: '#FFFFFF',
+    letterSpacing: 0.1
   },
 
   // Elevated Edit Modal
   modalOverlay: {
     flex: 1,
-    backgroundColor: 'rgba(15, 23, 42, 0.48)',
+    backgroundColor: 'rgba(15, 23, 42, 0.62)',
     justifyContent: 'center',
     alignItems: 'center',
     padding: 18
@@ -1796,20 +1980,28 @@ const styles = StyleSheet.create({
   cancelBtn: {
     minHeight: 46,
     flexDirection: 'row',
-    gap: 5,
+    gap: 6,
     paddingHorizontal: 18,
     paddingVertical: 11,
     borderRadius: 14,
-    backgroundColor: '#FFF1F2',
-    borderWidth: 1.2,
-    borderColor: '#FECDD3',
+    backgroundColor: '#E11D48',
     alignItems: 'center',
-    justifyContent: 'center'
+    justifyContent: 'center',
+    ...Platform.select({
+      ios: {
+        shadowColor: '#E11D48',
+        shadowOffset: { width: 0, height: 4 },
+        shadowOpacity: 0.24,
+        shadowRadius: 8
+      },
+      android: { elevation: 3 },
+      web: { boxShadow: '0 4px 12px rgba(225, 29, 72, 0.24)' }
+    })
   },
   cancelBtnText: {
     fontSize: 13.5,
     fontWeight: '800',
-    color: '#BE123C'
+    color: '#FFFFFF'
   },
   saveBtn: {
     flex: 1,

@@ -229,14 +229,14 @@ export default function AccountSecurityScreen() {
 
             <View style={styles.actionsRow}>
               <TouchableOpacity
-                activeOpacity={0.75}
+                activeOpacity={0.82}
                 disabled={busy}
                 onPress={handleBack}
                 style={[styles.secondaryBtn, busy && { opacity: 0.5 }]}
                 accessibilityRole="button"
                 accessibilityLabel="Hủy"
               >
-                <Ionicons name="close-outline" size={17} color="#E11D48" />
+                <Ionicons name="close" size={16} color="#FFFFFF" />
                 <Text style={styles.secondaryBtnText}>Hủy</Text>
               </TouchableOpacity>
 
@@ -366,19 +366,27 @@ const styles = StyleSheet.create({
   secondaryBtn: {
     minHeight: 48,
     flexDirection: 'row',
-    gap: 5,
+    gap: 6,
     paddingHorizontal: 18,
     borderRadius: 14,
-    backgroundColor: '#FFF1F2',
-    borderWidth: 1.2,
-    borderColor: '#FECDD3',
+    backgroundColor: '#E11D48',
     alignItems: 'center',
-    justifyContent: 'center'
+    justifyContent: 'center',
+    ...Platform.select({
+      ios: {
+        shadowColor: '#E11D48',
+        shadowOffset: { width: 0, height: 4 },
+        shadowOpacity: 0.24,
+        shadowRadius: 8
+      },
+      android: { elevation: 3 },
+      web: { boxShadow: '0 4px 12px rgba(225, 29, 72, 0.24)' }
+    })
   },
   secondaryBtnText: {
     fontSize: 13.5,
     fontWeight: '800',
-    color: '#BE123C'
+    color: '#FFFFFF'
   },
   primaryBtn: {
     minHeight: 48,

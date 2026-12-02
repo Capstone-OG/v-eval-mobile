@@ -1,3 +1,10 @@
+export function filterAlertsByReadState(value, filter = 'ALL') {
+  const alerts = Array.isArray(value) ? value.filter(item => item && typeof item === 'object') : [];
+  if (filter === 'UNREAD') return alerts.filter(item => !item.isRead);
+  if (filter === 'READ') return alerts.filter(item => item.isRead);
+  return alerts;
+}
+
 export const ALERT_TYPE_META = {
   RED: {
     label: 'Cần hỗ trợ sớm',

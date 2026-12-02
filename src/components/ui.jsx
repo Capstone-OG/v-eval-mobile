@@ -850,11 +850,11 @@ export const s = StyleSheet.create({
     letterSpacing: 1.0
   },
   pageTitle: {
-    fontSize: 34,
+    fontSize: 36,
     fontWeight: '900',
     color: '#0F172A',
-    letterSpacing: -0.9,
-    lineHeight: 41
+    letterSpacing: -1.0,
+    lineHeight: 43
   },
   pageSubtitle: {
     fontSize: 15,

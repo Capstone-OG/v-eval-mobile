@@ -1,6 +1,16 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { cleanAlertMessage, normalizeParentAlerts, normalizeStudentAlerts } from '../src/utils/alerts.js';
+import { cleanAlertMessage, filterAlertsByReadState, normalizeParentAlerts, normalizeStudentAlerts } from '../src/utils/alerts.js';
+
+test('read filters tolerate absent/malformed notification data and preserve valid read states', () => {
+  const read = { id: 'read', isRead: true };
+  const unread = { id: 'unread', isRead: false };
+  assert.deepEqual(filterAlertsByReadState(null, 'READ'), []);
+  assert.deepEqual(filterAlertsByReadState({}, 'UNREAD'), []);
+  assert.deepEqual(filterAlertsByReadState([null, undefined, 'bad', read, unread], 'READ'), [read]);
+  assert.deepEqual(filterAlertsByReadState([null, read, unread], 'UNREAD'), [unread]);
+  assert.deepEqual(filterAlertsByReadState([read, unread]), [read, unread]);
+});
 
 test('cleanAlertMessage strips internal technical markers for readable mobile copy', () => {
   const raw = 'Cần ôn tập SM-2 (BR-04 Mức Vàng) kỹ năng Đọc hiểu (P(Lt) = 0.42) theo Toa thuốc ROI #1.';

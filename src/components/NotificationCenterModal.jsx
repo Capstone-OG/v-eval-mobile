@@ -17,7 +17,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { useNotifications } from '../context/NotificationContext';
 import { colors } from './ui';
-import { formatAlertDateTime, getAlertTypeMeta } from '../utils/alerts';
+import { filterAlertsByReadState, formatAlertDateTime, getAlertTypeMeta } from '../utils/alerts';
 import { date } from '../utils/format';
 
 export default function NotificationCenterModal() {
@@ -57,14 +57,12 @@ export default function NotificationCenterModal() {
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [isVisible, modalMode, returnToListFlag, backToListFn, closeModalFn]);
 
-  const alerts = useMemo(() => notifications?.alerts || [], [notifications?.alerts]);
+  const alerts = useMemo(() => filterAlertsByReadState(notifications?.alerts), [notifications?.alerts]);
   const unreadCount = notifications?.unreadCount || 0;
   const readCount = Math.max(0, alerts.length - unreadCount);
 
   const filteredAlerts = useMemo(() => {
-    if (filter === 'UNREAD') return alerts.filter((a) => !a.isRead);
-    if (filter === 'READ') return alerts.filter((a) => a.isRead);
-    return alerts;
+    return filterAlertsByReadState(alerts, filter);
   }, [alerts, filter]);
 
   if (!notifications) return null;
@@ -308,9 +306,9 @@ export default function NotificationCenterModal() {
                   <TouchableOpacity
                     onPress={closeModal}
                     style={[styles.footerPrimaryBtn, { flex: 1 }]}
-                    activeOpacity={0.82}
+                    activeOpacity={0.84}
                   >
-                    <Ionicons name="close-circle-outline" size={16} color="#E11D48" />
+                    <Ionicons name="close-circle-outline" size={16} color="#FFFFFF" />
                     <Text style={styles.footerPrimaryText}>Đóng</Text>
                   </TouchableOpacity>
                 </View>
@@ -1112,16 +1110,24 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     gap: 6,
-    paddingVertical: 10,
+    paddingVertical: 10.5,
     paddingHorizontal: 16,
     borderRadius: 12,
-    backgroundColor: '#FFF1F2',
-    borderWidth: 1.2,
-    borderColor: '#FECDD3'
+    backgroundColor: '#E11D48',
+    ...Platform.select({
+      ios: {
+        shadowColor: '#E11D48',
+        shadowOffset: { width: 0, height: 4 },
+        shadowOpacity: 0.24,
+        shadowRadius: 8
+      },
+      android: { elevation: 3 },
+      web: { boxShadow: '0 4px 12px rgba(225, 29, 72, 0.24)' }
+    })
   },
   footerPrimaryText: {
     fontSize: 13,
     fontWeight: '800',
-    color: '#BE123C'
+    color: '#FFFFFF'
   }
 });

@@ -1,3 +1,4 @@
+import { ToastViewport } from '../context/ToastContext';
 import React, { useEffect, useRef, useState } from 'react';
 import {
   ActivityIndicator,
@@ -199,6 +200,7 @@ export function Page({
   children,
   resource,
   headerRight,
+  contentHeader,
   onBack,
   backLabel = 'Quay lại',
   hideHeader = false,
@@ -457,7 +459,7 @@ export function Page({
                     activeOpacity={0.65}
                     onPress={async () => {
                       setProfileModalVisible(false);
-                      if (logout) await logout();
+                      try { if (logout) await logout(); } catch { /* SessionProvider reports the failure through toast. */ }
                     }}
                   >
                     <Ionicons name="log-out-outline" size={17} color="#DC2626" />
@@ -467,7 +469,8 @@ export function Page({
               </Pressable>
             </Animated.View>
           </Pressable>
-        </Modal>
+          <ToastViewport />
+      </Modal>
       )}
 
       <ScrollView
@@ -499,6 +502,7 @@ export function Page({
           </View>
         )}
 
+        {contentHeader}
         {resource?.error ? (
           <Card style={s.errorCard}>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>

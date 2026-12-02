@@ -987,6 +987,7 @@ export default function AccountScreen() {
                 accessibilityRole="button"
                 accessibilityLabel="Hủy thay đổi"
               >
+                <Ionicons name="close-outline" size={17} color="#E11D48" />
                 <Text style={styles.cancelBtnText}>Hủy</Text>
               </TouchableOpacity>
 
@@ -1794,19 +1795,21 @@ const styles = StyleSheet.create({
   },
   cancelBtn: {
     minHeight: 46,
-    paddingHorizontal: 20,
+    flexDirection: 'row',
+    gap: 5,
+    paddingHorizontal: 18,
     paddingVertical: 11,
     borderRadius: 14,
-    backgroundColor: '#F8FAFC',
+    backgroundColor: '#FFF1F2',
     borderWidth: 1.2,
-    borderColor: '#CBD5E1',
+    borderColor: '#FECDD3',
     alignItems: 'center',
     justifyContent: 'center'
   },
   cancelBtnText: {
     fontSize: 13.5,
-    fontWeight: '700',
-    color: '#334155'
+    fontWeight: '800',
+    color: '#BE123C'
   },
   saveBtn: {
     flex: 1,

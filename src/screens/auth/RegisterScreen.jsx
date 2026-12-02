@@ -1,3 +1,4 @@
+import { useToast, useToastState } from '../../context/ToastContext';
 import React, { useRef, useState } from 'react';
 import { Animated, KeyboardAvoidingView, Platform, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { Redirect, router } from 'expo-router';
@@ -7,12 +8,13 @@ import { Body, BrandLogo, Button, Card, Label, Page, Title, colors } from '../..
 import { useResource } from '../../hooks/useResource';
 
 export default function RegisterScreen() {
+  const { showToast } = useToast();
   const { user, ready, register, getCampuses, validateEmail } = useSession();
   const [form, setForm] = useState({ fullName: '', email: '', phone: '', password: '', roleName: 'STUDENT', schoolName: '' });
   const [confirm, setConfirm] = useState('');
   const [visible, setVisible] = useState(false);
   const [busy, setBusy] = useState(false);
-  const [error, setError] = useState('');
+  const [error, setError] = useToastState();
   const [targetScore, setTargetScore] = useState('900');
   const [agreeTerms, setAgreeTerms] = useState(true);
   const [campusId, setCampusId] = useState('');
@@ -43,7 +45,10 @@ export default function RegisterScreen() {
       const result = await validateEmail(email);
       if (current === emailSequence.current) setEmailCheck(result);
     } catch (e) {
-      if (current === emailSequence.current) setEmailCheck({ message: e.message, failed: true });
+      if (current === emailSequence.current) {
+        setEmailCheck({ message: e.message, failed: true });
+        showToast(e.message || 'Không kiểm tra được email.', 'error');
+      }
     }
   }
 

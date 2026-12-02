@@ -1,3 +1,4 @@
+import { useToastState } from '../../context/ToastContext';
 import React, { useState } from 'react';
 import { KeyboardAvoidingView, Platform, StyleSheet, Text, TextInput, View } from 'react-native';
 import { Redirect, router, useLocalSearchParams } from 'expo-router';
@@ -11,7 +12,7 @@ export default function VerifyAccountScreen() {
   const [email, setEmail] = useState(typeof params.email === 'string' ? params.email : '');
   const [otp, setOtp] = useState('');
   const [busy, setBusy] = useState(false);
-  const [error, setError] = useState('');
+  const [error, setError] = useToastState();
   const [verified, setVerified] = useState(false);
 
   if (ready && user) return <Redirect href="/(tabs)" />;

@@ -225,7 +225,7 @@ export default function StudentProgressScreen() {
 
             <TouchableOpacity
               activeOpacity={0.8}
-              onPress={() => router.push('/(tabs)/forecast')}
+              onPress={() => router.push({ pathname: '/(tabs)/scores', params: { section: 'forecast' } })}
               style={localStyles.quickActionCard}
             >
               <View style={localStyles.quickIconIndigo}>

@@ -1,3 +1,4 @@
+import { useToastState } from '../../context/ToastContext';
 import React, { useRef, useState } from 'react';
 import {
   ActivityIndicator,
@@ -24,8 +25,8 @@ export default function AccountSecurityScreen() {
   const [focusedField, setFocusedField] = useState(null);
   const [busy, setBusy] = useState(false);
   const lock = useRef(false);
-  const [error, setError] = useState('');
-  const [notice, setNotice] = useState('');
+  const [error, setError] = useToastState();
+  const [notice, setNotice] = useToastState('success');
   const [done, setDone] = useState(false);
 
   if (ready && !user && !done) return <Redirect href="/login" />;
@@ -235,6 +236,7 @@ export default function AccountSecurityScreen() {
                 accessibilityRole="button"
                 accessibilityLabel="Hủy"
               >
+                <Ionicons name="close-outline" size={17} color="#E11D48" />
                 <Text style={styles.secondaryBtnText}>Hủy</Text>
               </TouchableOpacity>
 
@@ -363,18 +365,20 @@ const styles = StyleSheet.create({
   },
   secondaryBtn: {
     minHeight: 48,
-    paddingHorizontal: 20,
+    flexDirection: 'row',
+    gap: 5,
+    paddingHorizontal: 18,
     borderRadius: 14,
-    backgroundColor: '#F8FAFC',
+    backgroundColor: '#FFF1F2',
     borderWidth: 1.2,
-    borderColor: '#CBD5E1',
+    borderColor: '#FECDD3',
     alignItems: 'center',
     justifyContent: 'center'
   },
   secondaryBtnText: {
     fontSize: 13.5,
-    fontWeight: '700',
-    color: '#334155'
+    fontWeight: '800',
+    color: '#BE123C'
   },
   primaryBtn: {
     minHeight: 48,

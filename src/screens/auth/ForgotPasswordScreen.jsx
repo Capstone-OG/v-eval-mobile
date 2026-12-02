@@ -1,3 +1,4 @@
+import { useToastState } from '../../context/ToastContext';
 import React, { useState } from 'react';
 import { KeyboardAvoidingView, Platform, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { router } from 'expo-router';
@@ -14,8 +15,8 @@ export default function ForgotPasswordScreen() {
   const [confirm, setConfirm] = useState('');
   const [visible, setVisible] = useState(false);
   const [busy, setBusy] = useState(false);
-  const [error, setError] = useState('');
-  const [notice, setNotice] = useState('');
+  const [error, setError] = useToastState();
+  const [notice, setNotice] = useToastState('success');
 
 
   function clearSecrets() {

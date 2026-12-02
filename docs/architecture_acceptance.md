@@ -213,3 +213,49 @@ Validation: lint and check:js passed; all 20 tests passed when run directly, inc
 - Renamed the student home screen title in `src/screens/student/StudentProgressScreen.jsx` and the corresponding student bottom tab label in `src/app/(tabs)/_layout.jsx` from `"Tiến độ học tập"` / `"Tiến độ"` to `"Tổng quan"` (preserving `"Các con"` for parents).
 - Clarified the Streak KPI card in `src/screens/student/StudentProgressScreen.jsx` so the freeze pill (`"Giữ chuỗi"`) only appears when `currentStreak > 0 && hasStreakFreeze` (otherwise showing `"Kỷ lục {longestStreak}"`), added a `"7 ngày qua · {activeDays}/7 ngày"` caption above the 7-day `weeklyActivityDays` indicator, and matched the footer caption row on the adjacent milestone card (`"Tiến độ · {progressPercent}%"`).
 - Validation: `npm run lint` 0 errors/warnings, `npm run check:js` 0 errors, `npm test` 20/20 passed, `npm run export:web` 16 web bundles exported cleanly. No backend or web client changes.
+## [02/12/2026] Unified student Scores tab
+
+The student bottom navigation now exposes Overview, Schedule, Scores and Account. Scores contains accessible Results/Forecast selection buttons driven by the scores route section parameter. Bottom-tab presses select Results; the dashboard Forecast shortcut selects Forecast. The previous forecast route redirects to the combined tab and stays hidden in the bottom bar. Dashboard submission presses retain the API-backed summary modal.
+
+Page gained an optional contentHeader slot before resource loading/error handling so the selection buttons remain available during failures. Only the active section screen mounts and loads its existing APIs. Results copy identifies completed assessment scores; Forecast copy labels estimates as indicative. Student role guards and parent navigation remain unchanged.
+
+Validation: lint, check:js, all 20 existing tests (direct file execution) and Android Hermes export passed. No new dependencies or backend modifications. Device interaction and live API acceptance remain pending.
+
+## [02/12/2026] Student Scores Screen, Section Switch & Result Summary Modal Redesign
+
+- **Student Scores Screen (`src/screens/student/StudentScoresScreen.jsx`)**: Upgraded the results view with unmistakable visual differentiation between Diagnostic and Mock Exam sections while preserving all existing API behavior (`Promise.allSettled` across `api.scores` and `api.dashboard`, independent per-source error/retry, raw diagnostic score scale without 1200-point conversion, and hiding scores for non-`COMPLETED` submissions):
+  - **Khảo sát đầu vào**: Ice-blue banner header (`#EFF6FF`), `#2563EB` top accent bar, solid blue clipboard icon badge, `ĐÁNH GIÁ ĐẦU VÀO` eyebrow, bold `18.5px` title, and soft-blue score pills (`X/Y câu`).
+  - **Thi thử gần đây**: Deep Royal Navy banner header (`#0B1E4B`), gold `#FACC15` top accent bar, gold trophy icon badge, `THI THỬ CHUẨN HÓA` eyebrow, bold white `18.5px` title, and high-contrast Navy score pills (`X điểm`), visually paired with the 2 top summary cards and sleek filter chips.
+- **Section Switch (`src/components/ScoreSectionSwitch.jsx`)**: Upgraded into an elevated white pill track with a spring-animated (`Animated.spring`, React Compiler safe `useState` `Animated.Value`) Deep Royal Navy (`#0B1E4B`) sliding capsule, circular icon badges, and two-line labels (`Kết quả · Bài đã làm` / `Dự báo · Mô hình IRT`).
+- **Result Summary Modal (`src/components/ResultSummaryModal.jsx`)**: Redesigned with a Deep Royal Navy (`#0B1E4B`) banner, outside-tap backdrop dismissal, centered score highlight, structured 4-row metadata card (converting raw seconds into readable `X phút Y giây`), web-details notice, and clean close button while keeping strict `result.studentId === user.id` verification and summary-only field whitelisting.
+- **Validation**: `npm run lint` 0 errors/warnings, `npm run check:js` 0 errors, `npm test` 20/20 passed, `npm run export:web` 16 web bundles exported cleanly. No backend or web client changes.
+
+
+## [02/12/2026] Result summary counts
+
+The two Results summary cards now show API list counts instead of the latest assessment score. Mock count is explicitly limited to recent submissions. Failed sources display an unavailable state rather than zero. Per-exam results and API-backed summaries remain available. Removed the unused latest-score selector. Validation: lint and check:js passed.
+
+## [02/12/2026] Student Forecast Header Parity & Visual Redesign
+
+- **Header Parity (`src/screens/student/StudentForecastScreen.jsx`)**: Added the missing `eyebrow="KẾT QUẢ HỌC TẬP"` prop on `Page` so switching between `Kết quả` and `Dự báo` preserves identical header geometry with zero layout jump.
+- **Forecast UI Redesign (`src/screens/student/StudentForecastScreen.jsx`)**: Upgraded the Forecast view to match the unified Deep Royal Navy (`#0B1E4B`) + Blue + Slate design system while strictly adhering to server-provided forecast intervals (never fabricating client-side bounds):
+  - Signature Forecast Hero Card (`#0B1E4B`) with ambient glow, `ĐIỂM ƯỚC TÍNH VNU-HCM` pill, IRT model/confidence badge, `52px` predicted score, target `%` tile, `0–1.200` progress bar overlaying the server-provided `[min, max]` confidence band and gold target marker, and a 2-column glass strip for `scoreRange` and `lastUpdated`.
+  - Balance Sheet section card with `#EFF6FF` banner header, `balanceSheet.status` badge, two elevated metric tiles (Target Score & Improvement Deficit / Achieved), and server-provided SEM readout, followed by an accent-striped guidance card emphasizing indicative nature.
+- **Validation**: `eslint` 0 errors (0 warnings in `StudentForecastScreen.jsx`), `npm run check:js` 0 errors, `npm test` 20/20 passed, `npm run export:web` 16 web bundles exported cleanly. No backend or web client changes.
+
+## [02/12/2026] Shared toast feedback
+
+ToastProvider wraps SessionProvider beneath SafeAreaProvider, preserving queued feedback across route and session changes. ToastViewport mounts at the root and inside each existing native Modal so feedback remains visible above edit dialogs, result summaries, notification details, schedule dialogs and profile menus. Toasts use safe-area spacing, accessible alert text, manual close and automatic dismissal (4 seconds for success, 6.5 seconds for error). A bounded queue deduplicates simultaneous identical messages and prevents a stale dismiss timer from removing the next message.
+
+Auth completion, sign-out, registration, account/OTP verification, password recovery/change, profile updates and notification read actions now report outcomes. useToastState preserves inline form feedback and reports repeated submissions; useResource reports only failures belonging to its current request. Partial score-source failures and email validation request failures also notify. Header sign-out catches the already-reported failure to avoid an unhandled rejection. Existing local sign-out semantics and parent read-state storage fallback remain unchanged. No new business deletion endpoint or action was introduced.
+
+Validation: lint and check:js passed; 23 tests passed by direct execution of the three test files, including 3 queue regression tests. Android Hermes export and web export passed. Native visual layering, screen-reader behavior, keyboard overlap and live API flows still require physical-device acceptance. No backend/dependency changes, commit or push.
+
+## [02/12/2026] Unified Soft Rose-Red Styling for Close & Cancel Actions
+
+- Standardized all `Đóng` (Close) and `Hủy` (Cancel) buttons across modals and forms from plain grey to a refined soft rose-red accent (`#FFF1F2` fill, `#FECDD3` border, `#E11D48` iconography, `#BE123C` bold typography) for crisp visual affordance alongside primary blue actions:
+  - `src/components/ResultSummaryModal.jsx`, `src/screens/student/StudentScheduleScreen.jsx`, `src/components/NotificationCenterModal.jsx`, `src/screens/shared/AccountScreen.jsx`, and `src/screens/shared/AccountSecurityScreen.jsx`.
+- Validation: `npm run lint` 0 errors/0 warnings, `npm run check:js` 0 errors, `npm test` 23/23 passed, `npm run export:web` 16 web bundles exported cleanly. No backend or web client changes.
+## [02/12/2026] Result overview uses assessment counts
+
+The two overview cards on Results display diagnostic and recent mock submission counts instead of the latest completed score. Labels no longer imply a common score scale. Mock counts refer only to the recent list returned by Analytics. Source errors display an unavailable message rather than zero. Per-submission scores and summary modals are unchanged. Validation: lint and check:js passed; no API/backend change.

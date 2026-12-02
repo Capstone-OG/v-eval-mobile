@@ -2,6 +2,8 @@
 
 ## Kiến trúc
 
+`ToastProvider` nằm trong `SafeAreaProvider`, bao ngoài phiên đăng nhập và các route. Toast duy trì qua chuyển trang; `ToastViewport` tại root và trong các native Modal để phản hồi không bị che. `useToastState` giữ lỗi tại form đồng thời bật toast; `useResource` chỉ báo lỗi của request còn hiệu lực. Hàng đợi giới hạn 5 thông báo, gộp nội dung trùng, tự ẩn và cho phép đóng thủ công.
+
 Project độc lập `All Services/v-eval-mobile`; dùng React Native/Expo, toàn bộ UI là JSX. `src/app` dùng Expo Router cho auth và bottom tabs; `SessionContext` quản lý phiên; HTTP client gửi Bearer token tới cùng API Gateway với web. Không thay đổi backend hoặc các web checkout.
 
 Native lưu phiên bằng SecureStore, browser preview chỉ dùng bộ nhớ. Client có timeout, một refresh request khi nhiều API cùng trả 401, và chặn response của phiên đã đăng xuất. Không giả lập dữ liệu thật khi lỗi backend.
@@ -14,6 +16,7 @@ Nguồn API: Identity auth; Practice Analytics, Schedules, Predictions và Early
 
 | Hạng mục | Trạng thái | Chi tiết |
 | --- | --- | --- |
+| Toast toàn ứng dụng | Hoàn thành code [02/12/2026] | Auth, OTP, cập nhật hồ sơ/mật khẩu, trạng thái đã đọc và lỗi dữ liệu; root + Modal hosts; lint/check:js, 23 test và export Android/web đạt; thiết bị thật chờ nghiệm thu |
 | Expo JavaScript/JSX và Router | Hoàn thành | Project, cấu hình native/web, navigation và hướng dẫn môi trường |
 | Auth và lưu phiên | Hoàn thành | SecureStore, refresh, retry và logout; có test phiên/API |
 | Quên mật khẩu | Hoàn thành code [27/11/2026] | Email → OTP → mật khẩu mới; gửi lại mã/đổi email; 10 test và export ba nền tảng đạt, email/database thật chưa nghiệm thu |
@@ -212,3 +215,45 @@ Yêu cầu bổ sung của người dùng mở email đăng nhập từ chỉ xe
 | Đổi tên `Tổng quan` | Hoàn thành | Cập nhật tiêu đề màn hình `StudentProgressScreen.jsx` và nhãn tab đầu tiên học sinh trong `src/app/(tabs)/_layout.jsx` từ `Tiến độ` / `Tiến độ học tập` sang `Tổng quan` |
 | Làm rõ thẻ `Chuỗi chuyên cần` | Hoàn thành | Chỉ hiện pill `Giữ chuỗi` khi `currentStreak > 0 && hasStreakFreeze` (ngược lại hiện `Kỷ lục X`), thêm dòng chú thích `7 ngày qua · X/7 ngày` cho dải 7 vạch `weeklyActivityDays` và cân đối footer với thẻ `Chặng hoàn thành` |
 | Kiểm tra | Đạt | ESLint 0 lỗi, `check:js` 0 lỗi, 20/20 unit tests đạt, `export:web` 16 bundles thành công |
+## [02/12/2026] Gộp Kết quả và Dự báo vào tab Điểm số
+
+- Bottom tab học sinh còn Tổng quan, Lịch học, Điểm số và Tài khoản. Trong Điểm số có hai nút Kết quả / Dự báo, mặc định Kết quả khi bấm bottom tab.
+- Route scores quản lý section qua query parameter; route forecast cũ chuyển sang scores?section=forecast. Lối tắt Dự báo trên dashboard mở đúng phần Dự báo; bấm bài thi trên dashboard giữ popup tóm tắt gọi API.
+- Bộ chuyển section nằm trước loading/error/empty của Page, luôn dùng được khi API lỗi. Chỉ mount màn hình đang chọn để không tải API phần còn lại.
+- Phần Kết quả ghi rõ điểm bài đã làm; phần Dự báo ghi Điểm ước tính mang tính tham khảo. Giữ nguyên API, guard học sinh và popup kết quả.
+- Kiểm tra: lint, check:js, 20 test chạy trực tiếp và Android export Hermes đạt. Chưa nghiệm thu thao tác trên thiết bị/backend thật.
+
+## Tái thiết kế giao diện tab Điểm số & Popup Kết quả [02/12/2026]
+
+| Hạng mục | Trạng thái | Chi tiết |
+| --- | --- | --- |
+| Màn hình Điểm số (`src/screens/student/StudentScoresScreen.jsx`) | Hoàn thành | Bổ sung eyebrow `KẾT QUẢ HỌC TẬP`, 2 thẻ tóm tắt phân màu (xanh dương vs Navy/vàng), filter chip `Tất cả / Khảo sát / Thi thử`, 2 banner mục nổi bật khác biệt rõ rệt (`Khảo sát đầu vào` xanh dương vs `Thi thử gần đây` Navy/vàng gold), giữ nguyên điểm thô khảo sát và xử lý lỗi độc lập từng nguồn |
+| Thanh chuyển `ScoreSectionSwitch.jsx` | Hoàn thành | Thanh chuyển đổi nổi khối có con trỏ trượt lò xo `Animated.spring` màu Deep Royal Navy `#0B1E4B`, hộp icon và 2 dòng nhãn (`Kết quả · Bài đã làm` / `Dự báo · Mô hình IRT`) |
+| Popup Tóm tắt (`src/components/ResultSummaryModal.jsx`) | Hoàn thành | Banner Navy `#0B1E4B`, chạm ngoài để đóng, khối điểm trung tâm, thẻ thông số 4 dòng (quy đổi thời gian sang phút/giây dễ đọc), giữ nguyên kiểm tra `studentId` và phạm vi chỉ xem tóm tắt |
+| Kiểm tra | Đạt | ESLint 0 lỗi, `check:js` 0 lỗi, 20/20 unit tests đạt, `export:web` 16 bundles thành công |
+
+## [02/12/2026] Hai ô tổng quan kết quả hiển thị số bài
+
+- Hai ô Khảo sát đầu vào / Thi thử gần đây đổi từ điểm bài gần nhất sang số bài có trong danh sách API. Không cộng/gộp điểm của các bài khác thang; số thi thử chỉ phản ánh danh sách gần đây, không khẳng định tổng lịch sử.
+- Nguồn API lỗi hiển thị Chưa tải được thay vì số 0. Bỏ hàm chọn điểm gần nhất không còn dùng; giữ danh sách bài và popup xem kết quả.
+- Kiểm tra: lint và check:js đạt.
+
+## Đồng bộ Header & Tái thiết kế màn hình Dự báo [02/12/2026]
+
+| Hạng mục | Trạng thái | Chi tiết |
+| --- | --- | --- |
+| Đồng bộ pill Header `KẾT QUẢ HỌC TẬP` | Hoàn thành | Bổ sung `eyebrow="KẾT QUẢ HỌC TẬP"` vào `StudentForecastScreen.jsx` giúp chuyển đổi `Kết quả | Dự báo` mượt mà không nhảy bố cục |
+| Tái thiết kế `StudentForecastScreen.jsx` | Hoàn thành | Hero Card `#0B1E4B` có dải khoảng tin cậy từ Server & vạch mốc mục tiêu, thẻ Bảng cân đối điểm số có badge trạng thái & SEM từ API, thẻ Định hướng cải thiện tinh gọn |
+| Kiểm tra | Đạt | ESLint 0 lỗi (`StudentForecastScreen.jsx` 0 cảnh báo), `check:js` 0 lỗi, 20/20 unit tests đạt, `export:web` 16 bundles thành công |
+
+## Nâng cấp đồng bộ nút Đóng & Hủy toàn ứng dụng [02/12/2026]
+
+| Hạng mục | Trạng thái | Chi tiết |
+| --- | --- | --- |
+| Nút `Đóng` & `Hủy` tông Đỏ Hồng mềm | Hoàn thành | Cập nhật đồng nhất sang `#FFF1F2` / viền `#FECDD3` / icon `#E11D48` / chữ `#BE123C` tại `ResultSummaryModal.jsx`, `StudentScheduleScreen.jsx`, `NotificationCenterModal.jsx`, `AccountScreen.jsx`, `AccountSecurityScreen.jsx` |
+| Kiểm tra | Đạt | ESLint 0 lỗi/0 cảnh báo, `check:js` 0 lỗi, 23/23 unit tests đạt, `export:web` 16 bundles thành công |
+## [02/12/2026] Hai ô tổng quan chỉ hiển thị số bài
+
+- Sửa hai ô trên màn Kết quả: Khảo sát đầu vào và Thi thử gần đây hiển thị số bài từ danh sách API thay cho điểm của bài gần nhất. Bỏ nhãn thang điểm trong hai ô và hàm chọn điểm gần nhất.
+- Thi thử chỉ đếm danh sách gần đây, không mô tả là tổng lịch sử. Lỗi API hiển thị Chưa tải được thay vì số 0. Điểm riêng giữ trong danh sách bài và popup tóm tắt.
+- Kiểm tra: lint và check:js đạt; đây là thay đổi hiển thị, không đổi API/backend.

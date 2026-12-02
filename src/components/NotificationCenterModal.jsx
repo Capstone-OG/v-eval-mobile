@@ -1,3 +1,4 @@
+import { ToastViewport } from '../context/ToastContext';
 import React, { useEffect, useMemo, useState } from 'react';
 import {
   ActivityIndicator,
@@ -309,6 +310,7 @@ export default function NotificationCenterModal() {
                     style={[styles.footerPrimaryBtn, { flex: 1 }]}
                     activeOpacity={0.82}
                   >
+                    <Ionicons name="close-circle-outline" size={16} color="#E11D48" />
                     <Text style={styles.footerPrimaryText}>Đóng</Text>
                   </TouchableOpacity>
                 </View>
@@ -527,7 +529,8 @@ export default function NotificationCenterModal() {
           </Pressable>
         </Animated.View>
       </Pressable>
-    </Modal>
+      <ToastViewport />
+      </Modal>
   );
 }
 
@@ -1105,16 +1108,20 @@ const styles = StyleSheet.create({
     color: colors.ink
   },
   footerPrimaryBtn: {
+    flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
+    gap: 6,
     paddingVertical: 10,
     paddingHorizontal: 16,
     borderRadius: 12,
-    backgroundColor: colors.ink
+    backgroundColor: '#FFF1F2',
+    borderWidth: 1.2,
+    borderColor: '#FECDD3'
   },
   footerPrimaryText: {
     fontSize: 13,
-    fontWeight: '700',
-    color: '#FFFFFF'
+    fontWeight: '800',
+    color: '#BE123C'
   }
 });

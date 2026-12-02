@@ -1,3 +1,4 @@
+import { useToastState } from '../../context/ToastContext';
 import React, { useState } from 'react';
 import { KeyboardAvoidingView, Platform, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { Redirect, router } from 'expo-router';
@@ -11,7 +12,7 @@ export default function LoginScreen() {
   const [password, setPassword] = useState('');
   const [visible, setVisible] = useState(false);
   const [busy, setBusy] = useState(false);
-  const [error, setError] = useState('');
+  const [error, setError] = useToastState();
   const [rememberMe, setRememberMe] = useState(true);
 
   if (ready && user) return <Redirect href="/(tabs)" />;

@@ -91,13 +91,16 @@ export default function TabLayout() {
       />
       <Tabs.Screen
         name="scores"
-        options={{ title: 'Điểm', href: user.role === 'student' ? undefined : null }}
+        options={{ title: 'Điểm số', href: user.role === 'student' ? undefined : null }}
+        listeners={({ navigation }) => ({
+          tabPress: () => navigation.setParams({ section: 'results' })
+        })}
       />
       <Tabs.Screen
         name="forecast"
         options={{
           title: 'Dự báo',
-          href: user.role === 'parent' ? null : undefined
+          href: null
         }}
       />
       <Tabs.Screen

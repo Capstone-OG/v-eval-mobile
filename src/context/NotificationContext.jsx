@@ -2,10 +2,12 @@ import React, { createContext, useCallback, useContext, useEffect, useMemo, useR
 import { useSession } from './SessionContext';
 import { readAlertsStorage } from '../services/storage';
 import { normalizeParentAlerts, normalizeStudentAlerts, sortAlerts } from '../utils/alerts';
+import { useToast, useToastState } from './ToastContext';
 
 const NotificationContext = createContext(null);
 
 export function NotificationProvider({ children }) {
+  const { showToast } = useToast();
   const session = useSession();
   const userId = session?.user?.id || null;
   const userRole = session?.user?.role || null;
@@ -18,7 +20,7 @@ export function NotificationProvider({ children }) {
     error: ''
   });
   const [loading, setLoading] = useState(false);
-  const [actionError, setActionError] = useState('');
+  const [actionError, setActionError] = useToastState();
   const [markingId, setMarkingId] = useState(null);
   const [markingAll, setMarkingAll] = useState(false);
 
@@ -55,6 +57,7 @@ export function NotificationProvider({ children }) {
         }
       } catch (e) {
         if (seq !== requestSeq.current) return;
+        if (!silent) showToast(e?.message || 'Không thể tải danh sách thông báo.', 'error');
         setStore((prev) => ({
           ownerId: userId,
           alerts: prev.ownerId === userId ? prev.alerts : [],
@@ -65,7 +68,7 @@ export function NotificationProvider({ children }) {
         if (seq === requestSeq.current) setLoading(false);
       }
     },
-    [api, userId, userRole]
+    [api, userId, userRole, showToast]
   );
 
   useEffect(() => {
@@ -97,6 +100,7 @@ export function NotificationProvider({ children }) {
         }
       } catch (e) {
         if (cancelled || seq !== requestSeq.current) return;
+        showToast(e?.message || 'Không thể tải danh sách thông báo.', 'error');
         setStore({
           ownerId: userId,
           alerts: [],
@@ -111,7 +115,7 @@ export function NotificationProvider({ children }) {
     return () => {
       cancelled = true;
     };
-  }, [api, userId, userRole]);
+  }, [api, userId, userRole, showToast]);
 
   const isCurrentOwner = Boolean(userId) && store.ownerId === userId;
   const alerts = useMemo(() => (isCurrentOwner ? store.alerts : []), [isCurrentOwner, store.alerts]);
@@ -139,6 +143,7 @@ export function NotificationProvider({ children }) {
         setMarkingId(alert.id);
         try {
           await api.markRead(alert.alertId, userId);
+          showToast('Đã đánh dấu thông báo là đã đọc.');
         } catch (e) {
           // Revert optimistic state if backend call fails
           setStore((prev) => {
@@ -160,9 +165,10 @@ export function NotificationProvider({ children }) {
         const nextMap = { ...parentReadMapRef.current, [alert.id]: true };
         parentReadMapRef.current = nextMap;
         await readAlertsStorage.write(userId, nextMap);
+        showToast('Đã đánh dấu thông báo là đã đọc trên thiết bị.');
       }
     },
-    [api, userId]
+    [api, userId, setActionError, showToast]
   );
 
   const markAllAsRead = useCallback(async () => {
@@ -185,6 +191,7 @@ export function NotificationProvider({ children }) {
           : prev
       );
       await readAlertsStorage.write(userId, nextMap);
+      showToast('Đã đánh dấu tất cả thông báo là đã đọc trên thiết bị.');
       setMarkingAll(false);
       return;
     }
@@ -201,13 +208,14 @@ export function NotificationProvider({ children }) {
           .filter((a) => a.alertId)
           .map((a) => api.markRead(a.alertId, userId))
       );
+      showToast('Đã đánh dấu tất cả thông báo là đã đọc.');
     } catch (e) {
       setActionError(e?.message || 'Một số thông báo chưa lưu được trạng thái đã đọc.');
       await fetchAlerts({ silent: true });
     } finally {
       setMarkingAll(false);
     }
-  }, [alerts, api, fetchAlerts, markingAll, userId, userRole]);
+  }, [alerts, api, fetchAlerts, markingAll, userId, userRole, setActionError, showToast]);
 
   const openBell = useCallback(
     (nextAnchor = null) => {
@@ -220,7 +228,7 @@ export function NotificationProvider({ children }) {
       setModalMode('list');
       fetchAlerts({ silent: hasLoaded });
     },
-    [fetchAlerts, hasLoaded]
+    [fetchAlerts, hasLoaded, setActionError]
   );
 
   const openAlertDetail = useCallback(
@@ -234,21 +242,21 @@ export function NotificationProvider({ children }) {
         markAsRead(alert);
       }
     },
-    [markAsRead]
+    [markAsRead, setActionError]
   );
 
   const backToList = useCallback(() => {
     setActionError('');
     setSelectedAlertId(null);
     setModalMode('list');
-  }, []);
+  }, [setActionError]);
 
   const closeModal = useCallback(() => {
     setActionError('');
     setModalMode('closed');
     setSelectedAlertId(null);
     setReturnToList(false);
-  }, []);
+  }, [setActionError]);
 
   const unreadCount = useMemo(() => alerts.filter((a) => !a.isRead).length, [alerts]);
   const selectedAlert = useMemo(

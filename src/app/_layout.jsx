@@ -5,17 +5,20 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { SessionProvider } from '../context/SessionContext';
 import { NotificationProvider } from '../context/NotificationContext';
 import NotificationCenterModal from '../components/NotificationCenterModal';
+import { ToastProvider } from '../context/ToastContext';
 
 export default function RootLayout() {
   return (
     <SafeAreaProvider>
-      <SessionProvider>
-        <NotificationProvider>
-          <StatusBar style="dark" />
-          <Stack screenOptions={{ headerShown: false }} />
-          <NotificationCenterModal />
-        </NotificationProvider>
-      </SessionProvider>
+      <ToastProvider>
+        <SessionProvider>
+          <NotificationProvider>
+            <StatusBar style="dark" />
+            <Stack screenOptions={{ headerShown: false }} />
+            <NotificationCenterModal />
+          </NotificationProvider>
+        </SessionProvider>
+      </ToastProvider>
     </SafeAreaProvider>
   );
 }

@@ -299,3 +299,67 @@ Versioned student progress dashboard, weekly timetable, score forecast and paren
   - Chỉ hiển thị pill **`Giữ chuỗi`** khi học sinh đang có chuỗi hoạt động (`currentStreak > 0 && hasStreakFreeze`); khi chuỗi là `0 ngày` hiển thị gọn **`Kỷ lục X`**.
   - Bổ sung dòng chú thích **`7 ngày qua · X/7 ngày`** ngay trên dải 7 vạch hoạt động (`weeklyActivityDays`) và cân đối chiều cao với dòng **`Tiến độ · X%`** ở thẻ `Chặng hoàn thành` bên cạnh.
 - **Kiểm thử vận hành**: ESLint 0 lỗi/0 cảnh báo, `npm run check:js` 0 lỗi, 20/20 unit tests đạt, `npm run export:web` xuất bản 16 bundles thành công. Không sửa Backend hay Web Client.
+## [02/12/2026] Gộp Kết quả và Dự báo vào tab Điểm số
+
+- Bottom tab học sinh còn Tổng quan, Lịch học, Điểm số và Tài khoản. Trong Điểm số có hai nút Kết quả / Dự báo, mặc định Kết quả khi bấm bottom tab.
+- Route scores quản lý section qua query parameter; route forecast cũ chuyển sang scores?section=forecast. Lối tắt Dự báo trên dashboard mở đúng phần Dự báo; bấm bài thi trên dashboard giữ popup tóm tắt gọi API.
+- Bộ chuyển section nằm trước loading/error/empty của Page, luôn dùng được khi API lỗi. Chỉ mount màn hình đang chọn để không tải API phần còn lại.
+- Phần Kết quả ghi rõ điểm bài đã làm; phần Dự báo ghi Điểm ước tính mang tính tham khảo. Giữ nguyên API, guard học sinh và popup kết quả.
+- Kiểm tra: lint, check:js, 20 test chạy trực tiếp và Android export Hermes đạt. Chưa nghiệm thu thao tác trên thiết bị/backend thật.
+
+## [02/12/2026] - Tái thiết kế giao diện tab Điểm số & Popup Tóm tắt Kết quả
+
+- **Tái thiết kế màn hình Điểm số (`src/screens/student/StudentScoresScreen.jsx`)**:
+  - Đồng bộ Header chuẩn mới (`eyebrow="KẾT QUẢ HỌC TẬP"`, `title="Điểm số"`, phụ đề rõ ràng) và giữ nguyên 100% logic tải song song 2 nguồn API (`api.scores` & `api.dashboard`), xử lý lỗi độc lập từng nguồn, quy tắc giữ nguyên điểm thô khảo sát (`/ tổng số câu`) và không hiển thị điểm với bài chưa hoàn thành.
+  - Bổ sung **2 thẻ tóm tắt nhanh** phía trên (**Khảo sát gần nhất** & **Thi thử gần nhất** kèm tổng số bài) và bộ **filter chip gọn** (`Tất cả` / `Khảo sát` / `Thi thử`) không trùng lặp với thanh chuyển đổi `Kết quả | Dự báo` phía trên.
+  - Nâng cấp danh sách bài thi: từng dòng có hộp icon phân loại, tiêu đề rõ nét, ngày làm + số câu đúng + badge trạng thái (`Hoàn thành` / `Hết giờ` / `Chưa xong`), pill điểm nổi bật bên phải và mũi tên dẫn vào tóm tắt; làm mới hộp báo lỗi cục bộ (có nút Thử lại) và trạng thái trống tinh tế.
+- **Nâng cấp thanh chuyển đổi `ScoreSectionSwitch` (`src/components/ScoreSectionSwitch.jsx`)**:
+  - Thiết kế lại thành thanh trượt nổi khối nền trắng viền xanh nhạt có con trỏ trượt lò xo `Animated.spring` màu Deep Royal Navy (`#0B1E4B`), kèm hộp icon bo tròn và 2 dòng nhãn rõ nghĩa (`Kết quả · Bài đã làm` / `Dự báo · Mô hình IRT`).
+- **Phân tách nhận diện nổi bật 2 mục `Khảo sát đầu vào` & `Thi thử gần đây` (`src/screens/student/StudentScoresScreen.jsx`)**:
+  - **Khảo sát đầu vào**: Banner tiêu đề nền xanh pastel (`#EFF6FF`) có vạch nhấn trên cùng `#2563EB`, icon hộp xanh dương đậm, nhãn `ĐÁNH GIÁ ĐẦU VÀO`, tựa lớn `18.5px` đậm nét và pill điểm xanh dương (`X/Y câu`).
+  - **Thi thử gần đây**: Banner tiêu đề nền Deep Royal Navy (`#0B1E4B`) có vạch nhấn vàng gold (`#FACC15`), icon cúp vàng nổi bật, nhãn `THI THỬ CHUẨN HÓA`, tựa trắng `18.5px` đậm nét và pill điểm Navy nổi bật (`X điểm`).
+  - Đồng bộ dải màu phân biệt lên 2 thẻ tóm tắt trên cùng (viền đỉnh xanh dương cho Khảo sát, viền đỉnh Navy + cúp vàng cho Thi thử) giúp nhận biết ngay lập tức 2 nhóm điểm khác nhau.
+- **Tái thiết kế Popup Tóm tắt Kết quả (`src/components/ResultSummaryModal.jsx`)**:
+  - Banner xanh Deep Royal Navy (`#0B1E4B`) có badge loại bài thi, nút đóng `×`, tiêu đề và pill trạng thái; hỗ trợ chạm ra ngoài (outside-tap) để đóng mượt mà trên iOS/Android/Web.
+  - Khối điểm lớn rõ nét ở trung tâm, thẻ thông số 4 dòng gọn gàng (Số câu đúng, Thời gian làm bài quy đổi `X phút Y giây` dễ đọc, Ngày làm, Trạng thái), hộp lưu ý xem đáp án chi tiết trên Web V-Eval và nút `"Đóng"` tinh tế.
+  - Bảo toàn 100% kiểm tra bảo mật `result.studentId === user.id`, chỉ giữ các trường tóm tắt và không lộ đáp án/bằng chứng giám sát.
+- **Kiểm thử vận hành**: ESLint 0 lỗi/0 cảnh báo, `npm run check:js` 0 lỗi, 20/20 unit tests đạt, `npm run export:web` xuất bản 16 bundles thành công. Không sửa Backend hay Web Client.
+
+## [02/12/2026] Hai ô tổng quan kết quả hiển thị số bài
+
+- Hai ô Khảo sát đầu vào / Thi thử gần đây đổi từ điểm bài gần nhất sang số bài có trong danh sách API. Không cộng/gộp điểm của các bài khác thang; số thi thử chỉ phản ánh danh sách gần đây, không khẳng định tổng lịch sử.
+- Nguồn API lỗi hiển thị Chưa tải được thay vì số 0. Bỏ hàm chọn điểm gần nhất không còn dùng; giữ danh sách bài và popup xem kết quả.
+- Kiểm tra: lint và check:js đạt.
+
+## [02/12/2026] - Đồng bộ Header & Tái thiết kế màn hình Dự báo điểm
+
+- **Đồng bộ Header (`src/screens/student/StudentForecastScreen.jsx`)**:
+  - Bổ sung `eyebrow="KẾT QUẢ HỌC TẬP"` giống hệt màn **Kết quả** (`StudentScoresScreen.jsx`), khắc phục hoàn toàn lỗi mất pill `KẾT QUẢ HỌC TẬP` và giật bố cục khi chuyển qua lại giữa `Kết quả` và `Dự báo`.
+- **Tái thiết kế giao diện Dự báo điểm (`src/screens/student/StudentForecastScreen.jsx`)**:
+  - **Signature Forecast Hero Card (`#0B1E4B`)**: đồng bộ hoàn toàn với thẻ Hero của màn **Tổng quan**, gồm ánh sáng ambient dịu, pill `ĐIỂM ƯỚC TÍNH VNU-HCM`, pill độ tin cậy mô hình IRT, điểm dự báo lớn `52px`, ô `% mục tiêu`, thanh đo thang `0 – 1.200` hiển thị **dải khoảng tin cậy do Server cung cấp (`scoreRange.min` – `scoreRange.max`)** cùng vạch mốc mục tiêu vàng sáng, và dải glassmorphism 2 cột hiển thị **Khoảng tin cậy** & **Cập nhật gần nhất**.
+  - **Thẻ Bảng cân đối điểm số**: banner đầu thẻ xanh pastel `#EFF6FF` với vạch nhấn `#2563EB`, badge trạng thái theo `balanceSheet.status` (`Đúng tiến độ` / `Cần bám sát` / `Cần tăng tốc`), 2 ô số liệu nổi bật (**Điểm mục tiêu** & **Điểm cần cải thiện**) và dòng hiển thị **Sai số đo lường chuẩn (SEM)** từ API.
+  - **Thẻ Định hướng cải thiện**: nền trắng có vạch nhấn xanh bên trái, nêu rõ điểm ước tính chỉ mang tính tham khảo và tự cập nhật sau bài làm trên Web V-Eval.
+- **Kiểm thử vận hành**: ESLint 0 lỗi (`StudentForecastScreen.jsx` 0 lỗi/0 cảnh báo), `npm run check:js` 0 lỗi, 20/20 unit tests đạt, `npm run export:web` xuất bản 16 bundles thành công. Không sửa Backend hay Web Client.
+
+## [02/12/2026] Toast dùng chung toàn mobile
+
+- Thêm ToastProvider/ToastViewport/useToastState, hàng đợi tối đa 5 thông báo, gộp lỗi trùng; thành công tự ẩn sau 4 giây, lỗi sau 6,5 giây; có nút đóng, safe area và hỗ trợ accessibility.
+- Nối đăng nhập/đăng xuất, phiên hết hạn, đăng ký/xác thực OTP, gửi lại OTP, đổi/đặt lại mật khẩu, cập nhật hồ sơ và đánh dấu một/tất cả thông báo đã đọc. Thành công chỉ báo sau thao tác tương ứng hoàn tất; lỗi form/API báo toast đồng thời giữ nội dung inline.
+- Lỗi useResource báo khi request còn hiệu lực; lỗi từng nguồn Kết quả và kiểm tra email cũng báo. Toast sống qua chuyển route và được gắn host trong popup hồ sơ, lịch, thông báo, kết quả và menu tài khoản.
+- Không thêm chức năng xóa dữ liệu mới: app hiện chưa có thao tác xóa nghiệp vụ. Thao tác xóa phiên khi đăng xuất đã có phản hồi. Không sửa backend/dependency.
+- Kiểm tra: lint/check:js đạt; 23/23 tests chạy trực tiếp từng file đạt (3 test mới về queue/dedup/stale-dismiss/burst); Android export Hermes và web export đạt. Chưa nghiệm thu hiển thị/tương tác trên thiết bị thật và backend thật.
+
+## [02/12/2026] - Nâng cấp đồng bộ nút Đóng & Hủy sang tông Đỏ Hồng tinh tế
+
+- Chuẩn hóa toàn bộ các nút **`Đóng`** và **`Hủy`** vốn là màu xám cơ bản sang tông **Đỏ Hồng mềm hiện đại (`#FFF1F2`, viền `#FECDD3`, icon `#E11D48`, chữ đậm `#BE123C`)** có độ nổi nhẹ, tách biệt rõ ràng với nút chính màu xanh dương trên toàn ứng dụng:
+  - `src/components/ResultSummaryModal.jsx`: nút `Đóng` ở chân popup tóm tắt kết quả.
+  - `src/screens/student/StudentScheduleScreen.jsx`: nút `Đóng` ở chân popup chi tiết ca học.
+  - `src/components/NotificationCenterModal.jsx`: nút `Đóng` ở chân màn xem chi tiết thông báo.
+  - `src/screens/shared/AccountScreen.jsx`: nút `Hủy` trong popup chỉnh sửa Thông tin cá nhân & học tập.
+  - `src/screens/shared/AccountSecurityScreen.jsx`: nút `Hủy` cạnh nút Lưu mật khẩu mới.
+- **Kiểm thử vận hành**: ESLint 0 lỗi/0 cảnh báo, `npm run check:js` 0 lỗi, 23/23 unit tests đạt, `npm run export:web` xuất bản 16 bundles thành công. Không sửa Backend hay Web Client.
+## [02/12/2026] Hai ô tổng quan chỉ hiển thị số bài
+
+- Sửa hai ô trên màn Kết quả: Khảo sát đầu vào và Thi thử gần đây hiển thị số bài từ danh sách API thay cho điểm của bài gần nhất. Bỏ nhãn thang điểm trong hai ô và hàm chọn điểm gần nhất.
+- Thi thử chỉ đếm danh sách gần đây, không mô tả là tổng lịch sử. Lỗi API hiển thị Chưa tải được thay vì số 0. Điểm riêng giữ trong danh sách bài và popup tóm tắt.
+- Kiểm tra: lint và check:js đạt; đây là thay đổi hiển thị, không đổi API/backend.

@@ -1,3 +1,4 @@
+import { ToastViewport } from '../../context/ToastContext';
 import React, { useState, useMemo } from 'react';
 import {
   Modal,
@@ -591,6 +592,7 @@ export default function StudentScheduleScreen() {
             </View>
           </Pressable>
         </Pressable>
+        <ToastViewport />
       </Modal>
 
       {/* 5. Clean, Web-Aligned Centered Detail Modal (Khớp giao diện Web ScheduleSessionDialog) */}
@@ -772,7 +774,7 @@ export default function StudentScheduleScreen() {
                     accessibilityRole="button"
                     accessibilityLabel="Đóng"
                   >
-                    <Ionicons name="close-circle-outline" size={18} color="#475569" />
+                    <Ionicons name="close-circle-outline" size={18} color="#E11D48" />
                     <Text style={localStyles.dialogBottomCloseText}>Đóng</Text>
                   </TouchableOpacity>
                 </View>
@@ -780,6 +782,7 @@ export default function StudentScheduleScreen() {
             )}
           </Pressable>
         </Pressable>
+        <ToastViewport />
       </Modal>
     </Page>
   );
@@ -1408,27 +1411,30 @@ const localStyles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     gap: 8,
-    backgroundColor: '#F1F5F9',
-    borderWidth: 1,
-    borderColor: '#CBD5E1',
+    backgroundColor: '#FFF1F2',
+    borderWidth: 1.2,
+    borderColor: '#FECDD3',
     borderRadius: 14,
     paddingVertical: 12,
     ...Platform.select({
       ios: {
-        shadowColor: '#0F172A',
-        shadowOffset: { width: 0, height: 1 },
-        shadowOpacity: 0.05,
-        shadowRadius: 2
+        shadowColor: '#E11D48',
+        shadowOffset: { width: 0, height: 3 },
+        shadowOpacity: 0.1,
+        shadowRadius: 6
       },
       android: {
         elevation: 1
+      },
+      web: {
+        boxShadow: '0 3px 10px rgba(225, 29, 72, 0.1)'
       }
     })
   },
   dialogBottomCloseText: {
     fontSize: 14,
     fontWeight: '800',
-    color: '#334155',
+    color: '#BE123C',
     letterSpacing: 0.2
   }
 });

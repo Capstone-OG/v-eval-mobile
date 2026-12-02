@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import {
   ActivityIndicator,
   Animated,
@@ -209,7 +209,23 @@ export function Page({
   const user = session?.user;
   const logout = session?.logout;
   const unreadCount = notifications?.unreadCount || 0;
+  const isBellOpen = notifications?.modalMode !== 'closed' && !!notifications?.modalMode;
   const [profileModalVisible, setProfileModalVisible] = useState(false);
+  const bellAnchorRef = useRef(null);
+
+  function handleBellPress() {
+    if (!notifications) return;
+    if (notifications.modalMode !== 'closed') {
+      notifications.closeModal?.();
+      return;
+    }
+    notifications.openBell?.();
+    bellAnchorRef.current?.measureInWindow?.((x, y, width, height) => {
+      if (Number.isFinite(x) && Number.isFinite(y) && height > 0) {
+        notifications.setAnchor?.({ x, y, width, height });
+      }
+    });
+  }
 
   const userInitials = (user?.fullName || 'U')
     .split(' ')
@@ -251,30 +267,32 @@ export function Page({
 
           {user ? (
             <View style={s.appHeaderActions}>
-              <TouchableOpacity
-                activeOpacity={0.8}
-                onPress={() => notifications?.openBell?.()}
-                style={s.appHeaderBellBtn}
-                accessibilityRole="button"
-                accessibilityLabel={
-                  unreadCount > 0
-                    ? `Mở thông báo, có ${unreadCount} thông báo chưa xem`
-                    : 'Mở thông báo'
-                }
-              >
-                <Ionicons
-                  name="notifications-outline"
-                  size={21}
-                  color={colors.ink}
-                />
-                {unreadCount > 0 && (
-                  <View style={s.appHeaderBellBadge}>
-                    <Text style={s.appHeaderBellBadgeText}>
-                      {unreadCount > 9 ? '9+' : unreadCount}
-                    </Text>
-                  </View>
-                )}
-              </TouchableOpacity>
+              <View ref={bellAnchorRef} collapsable={false}>
+                <TouchableOpacity
+                  activeOpacity={0.8}
+                  onPress={handleBellPress}
+                  style={[s.appHeaderBellBtn, isBellOpen && s.appHeaderBellBtnActive]}
+                  accessibilityRole="button"
+                  accessibilityLabel={
+                    unreadCount > 0
+                      ? `Mở thông báo, có ${unreadCount} thông báo chưa xem`
+                      : 'Mở thông báo'
+                  }
+                >
+                  <Ionicons
+                    name={isBellOpen ? 'notifications' : 'notifications-outline'}
+                    size={21}
+                    color={isBellOpen ? colors.blueDark : colors.ink}
+                  />
+                  {unreadCount > 0 && (
+                    <View style={s.appHeaderBellBadge}>
+                      <Text style={s.appHeaderBellBadgeText}>
+                        {unreadCount > 9 ? '9+' : unreadCount}
+                      </Text>
+                    </View>
+                  )}
+                </TouchableOpacity>
+              </View>
 
               <TouchableOpacity
                 activeOpacity={0.8}
@@ -541,6 +559,10 @@ export const s = StyleSheet.create({
         boxShadow: '0 3px 8px rgba(15, 23, 42, 0.07)'
       }
     })
+  },
+  appHeaderBellBtnActive: {
+    backgroundColor: '#EFF6FF',
+    borderColor: '#BFDBFE'
   },
   appHeaderBellBadge: {
     position: 'absolute',

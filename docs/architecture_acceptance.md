@@ -168,3 +168,17 @@ Versioned login, role-specific registration, email verification, forgot-password
 ## [01/12/2026] Companion screen checkpoint
 
 Versioned student progress dashboard, weekly timetable, score forecast and parent linked-child summaries, with tab route entrypoints and shared account route. Added onboarding, source navigation and current feature-gap guides. Existing profile/security and notification commits remain intact. Validation of the final code tree passed: lint, JavaScript checks, 19 tests and web export. Real-device/live API acceptance remains separate; no backend/Web Client changes or push.
+
+## [02/12/2026] Notification Bell Dropdown Popover Refactor
+
+- Replaced the centered modal notification popup in `src/components/NotificationCenterModal.jsx` with a select-style dropdown popover anchored directly beneath the Top App Header bell button.
+- Added runtime anchor measurement (`measureInWindow` with safe-area fallback) in `src/components/ui.jsx` and persisted anchor coordinates in `src/context/NotificationContext.jsx`, plus toggle and active highlight styling on the bell button.
+- Kept `<Modal visible={isVisible} transparent animationType="fade">` always mounted in `src/components/NotificationCenterModal.jsx` using the proven outer `<Pressable style={styles.overlay} onPress={closeModal}>` (positioned with `paddingTop: topOffset` right below the Bell) wrapping an inner `<Pressable onPress={(e) => e.stopPropagation()}>` dropdown card, matching the working Profile and Month Picker modals so tapping anywhere outside or tapping the Bell a 2nd time reliably dismisses the dropdown on iOS, Android, and Web.
+- Added an upward caret aligned with the bell center, `Animated.spring` drop-down transition (`useState(() => new Animated.Value(0))` compliant with React Compiler `react-hooks/refs`), and viewport-clamped height supporting both the list and detail views inside the dropdown.
+- Polished the dropdown visual hierarchy using a single cohesive brand blue + slate palette: branded bell icon badge & unread pill in the header, iOS-style elevated Segmented Control filter bar, tactile elevated mini-cards on a soft `#F8FAFC` scroll canvas (with left accent bar & tinted icon box for unread items), and structured hero/content/note cards with refined footer buttons in detail view.
+- Validation: `npm run lint` 0 errors/warnings, `npm run check:js` 0 errors, `npm test` 19/19 passed, `npm run export:web` 15 bundles exported cleanly. No backend or web client changes.
+
+
+## [02/12/2026] Display name and launch branding
+
+Changed the Expo display name to V-Eval while preserving slug, scheme and native application IDs. Reused the existing horizontal V-Eval logo for icon/favicon and configured the SDK-compatible expo-splash-screen plugin with a contained 240-wide logo on white. No logo pixels were edited. Fosta generation of a dedicated square launcher icon failed because its local credential is missing; the current horizontal logo is a fallback, not a final square release asset. Expo Go does not fully reproduce native splash behavior; standalone icon/splash acceptance requires a rebuilt app. Validation: lint, JavaScript checks and resolved public Expo configuration. Existing unrelated notification changes were preserved. No backend changes, commit or push.

@@ -26,7 +26,7 @@ Nguồn API: Identity auth; Practice Analytics, Schedules, Predictions và Early
 | Kiểm tra cục bộ | Đạt | Unit tests, lint, JS syntax check, bundle ba nền tảng và browser smoke với fixture |
 | Tái thiết kế UI/UX Mobile | Hoàn thành [27/11/2026] | Hiện đại hóa toàn diện giao diện Auth, Student, Parent, Shared và bottom tabs; bảo toàn 100% logic; pass 10/10 test, lint và type check |
 | Nâng cấp Lịch học & Khắc phục cấn Bottom Tab | Hoàn thành [30/11/2026] | Dùng useSafeAreaInsets nâng tab bar khỏi mép dưới; tái thiết kế StudentScheduleScreen với bộ chọn ngày T2-CN, thống kê ca học, bộ lọc trạng thái và modal chi tiết ca học chuẩn Web; lint/typecheck/12 test đạt 100% |
-| Chuông thông báo Header & Xem chi tiết | Hoàn thành [01/12/2026] | Thêm chuông thông báo + badge số chưa xem cạnh Avatar; tối giản UI danh sách & chi tiết thông báo tông trắng/Slate; xóa tab Cảnh báo trùng lặp ở bottom tab; tự đánh dấu đã xem qua Backend API PATCH /read (Học sinh) và lưu cục bộ thiết bị (Phụ huynh); 18/18 test, lint, check:js, web export đạt |
+| Chuông thông báo Header & Xem chi tiết | Hoàn thành [02/12/2026] | Nâng cấp hộp thông báo từ popup giữa màn hình sang dropdown popover sổ xuống ngay dưới nút Chuông (có mũi tên trỏ lên, đo tọa độ thực bằng measureInWindow, hiệu ứng trượt nhẹ, bấm ngoài để đóng); giữ nguyên chế độ xem chi tiết & lưu trạng thái đã xem qua API PATCH /read (Học sinh) / local storage (Phụ huynh) |
 | Tái thiết kế layout Hồ sơ cá nhân | Hoàn thành [01/12/2026] | Nâng cấp AccountScreen.jsx (Hero Card, Popup Modal chỉnh sửa tách backdrop hết giật iOS, Lịch chọn Ngày thi dự kiến T2-CN, lưới 2 cột mục tiêu, nút Chỉnh sửa soft-blue, thẻ Bảo mật gọn gàng), nâng cấp AccountSecurityScreen.jsx và cân đối Top Header (logo 108x48, chuông/avatar 42x42) trong ui.jsx |
 | Thiết bị thật / backend thật / signed build | Chờ nghiệm thu | Cần môi trường Gateway truy cập được, tài khoản test và thiết bị |
 
@@ -162,3 +162,20 @@ Yêu cầu bổ sung của người dùng mở email đăng nhập từ chỉ xe
 | Student/parent companion screens | Versioned | Progress, weekly timetable, score forecast, linked-child summaries and tab routes |
 | User/developer guides | Versioned | README, source guide, API audit and current gap review |
 | Final code verification | Passed | Lint, JS checks, 19 tests and web export; live-device acceptance separate |
+
+## Dropdown Thông báo dưới Chuông [02/12/2026]
+
+| Hạng mục | Trạng thái | Chi tiết |
+| --- | --- | --- |
+| Neo tọa độ & toggle nút Chuông | Hoàn thành | Đo `measureInWindow` trong `ui.jsx`, lưu `anchor` trong `NotificationContext.jsx`, highlight trạng thái mở |
+| Dropdown Popover sổ xuống | Hoàn thành | Mũi tên chỉ lên tâm nút Chuông, hiệu ứng `Animated.spring` trượt từ trên xuống, nền mờ nhẹ bấm ngoài để đóng, danh sách + chi tiết cùng khung |
+| Kiểm tra | Đạt | ESLint 0 lỗi, `check:js` 0 lỗi, 19/19 unit tests đạt, `export:web` 15 bundles thành công |
+
+
+## Branding [02/12/2026]
+
+| Hạng mục | Trạng thái | Chi tiết |
+| --- | --- | --- |
+| Tên hiển thị | Hoàn thành | V-Eval, không đổi slug hay application ID |
+| Icon/favicon | Dùng logo hiện có | Logo ngang V-Eval; Fosta thiếu key nên chưa tạo được icon vuông riêng |
+| Native splash | Đã cấu hình | expo-splash-screen SDK 58, logo contain rộng 240, nền trắng; cần rebuild để nghiệm thu |

@@ -26,6 +26,7 @@ export function NotificationProvider({ children }) {
   const [modalMode, setModalMode] = useState('closed');
   const [selectedAlertId, setSelectedAlertId] = useState(null);
   const [returnToList, setReturnToList] = useState(false);
+  const [anchor, setAnchor] = useState(null);
 
   const requestSeq = useRef(0);
   const parentReadMapRef = useRef({});
@@ -208,13 +209,19 @@ export function NotificationProvider({ children }) {
     }
   }, [alerts, api, fetchAlerts, markingAll, userId, userRole]);
 
-  const openBell = useCallback(() => {
-    setActionError('');
-    setSelectedAlertId(null);
-    setReturnToList(false);
-    setModalMode('list');
-    fetchAlerts({ silent: hasLoaded });
-  }, [fetchAlerts, hasLoaded]);
+  const openBell = useCallback(
+    (nextAnchor = null) => {
+      setActionError('');
+      setSelectedAlertId(null);
+      setReturnToList(false);
+      if (nextAnchor && typeof nextAnchor === 'object') {
+        setAnchor(nextAnchor);
+      }
+      setModalMode('list');
+      fetchAlerts({ silent: hasLoaded });
+    },
+    [fetchAlerts, hasLoaded]
+  );
 
   const openAlertDetail = useCallback(
     (alert, { fromList = false } = {}) => {
@@ -262,6 +269,8 @@ export function NotificationProvider({ children }) {
       modalMode: effectiveModalMode,
       selectedAlert,
       returnToList,
+      anchor,
+      setAnchor,
       reload: fetchAlerts,
       markAsRead,
       markAllAsRead,
@@ -282,6 +291,7 @@ export function NotificationProvider({ children }) {
       effectiveModalMode,
       selectedAlert,
       returnToList,
+      anchor,
       fetchAlerts,
       markAsRead,
       markAllAsRead,

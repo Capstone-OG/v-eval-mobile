@@ -227,3 +227,26 @@ Versioned login, role-specific registration, email verification, forgot-password
 ## [01/12/2026] Companion screen checkpoint
 
 Versioned student progress dashboard, weekly timetable, score forecast and parent linked-child summaries, with tab route entrypoints and shared account route. Added onboarding, source navigation and current feature-gap guides. Existing profile/security and notification commits remain intact. Validation of the final code tree passed: lint, JavaScript checks, 19 tests and web export. Real-device/live API acceptance remains separate; no backend/Web Client changes or push.
+
+## [02/12/2026] - Chuyển hộp thông báo thành Dropdown sổ xuống ngay dưới Chuông
+
+- **Neo vị trí Chuông thông báo (`src/components/ui.jsx`, `src/context/NotificationContext.jsx`)**:
+  - Đo tọa độ thực của nút Chuông thông báo bằng `measureInWindow` (có fallback theo `useSafeAreaInsets` trên mọi thiết bị iOS/Android/Web) và truyền vào `openBell(anchor)`.
+  - Hỗ trợ bấm lại vào Chuông để đóng/mở linh hoạt (toggle) và làm nổi nhẹ trạng thái đang mở của nút Chuông (`#EFF6FF`, icon filled).
+- **Chuyển từ Popup giữa màn hình sang Dropdown Popover sổ xuống (`src/components/NotificationCenterModal.jsx`, `src/components/ui.jsx`, `src/context/NotificationContext.jsx`)**:
+  - Giữ `<Modal visible={isVisible} transparent animationType="fade">` luôn mount và dùng đúng mẫu `<Pressable style={styles.overlay} onPress={closeModal}>` làm khung gốc toàn màn hình (đẩy khung dropdown xuống vị trí `paddingTop: topOffset` ngay dưới nút Chuông) bọc `<Pressable style={styles.dropdownCard} onPress={(e) => e.stopPropagation()}>` giống hệt Profile Modal & Month Picker Modal đang chạy ổn định trên iOS/Android/Web; đảm bảo chạm bất kỳ vùng ngoài nào hoặc bấm lần 2 vào nút Chuông đều đóng khung tức thì.
+  - Hiển thị khung thông báo sổ xuống ngay bên dưới nút Chuông giống menu select/popover với lớp nền phủ tối hơn (`rgba(15, 23, 42, 0.42)`), mũi tên nhọn nhỏ căn thẳng tâm nút Chuông và hiệu ứng trượt `Animated.spring`.
+  - Nâng cấp độ hoàn thiện thẩm mỹ theo 1 tông xanh thương hiệu chủ đạo kết hợp Slate: header có icon badge + pill đếm số thông báo mới, bộ lọc dạng **Segmented Control** nổi khối kiểu iOS (`Tất cả` / `Chưa xem` / `Đã xem`), từng thông báo là thẻ bo tròn nổi nhẹ trên nền `#F8FAFC` có vạch nhấn trái & icon xanh cho mục chưa xem, màn chi tiết có thẻ Hero rõ ràng, thẻ nội dung/lời nhắn giáo viên tinh tế và nút footer sắc nét.
+- **Kiểm thử vận hành**:
+  - ESLint (`npm run lint`): 0 lỗi, 0 cảnh báo.
+  - TypeScript check (`npm run check:js`): 0 lỗi.
+  - Unit tests (`npm test`): 19/19 tests đạt.
+  - Web export (`npm run export:web`): xuất bản 15 bundles thành công. Không sửa Backend hay Web Client.
+
+
+## [02/12/2026] - Tên ứng dụng và logo khởi động
+
+- Đổi tên hiển thị từ V-Eval Companion thành V-Eval. Gắn assets/v-eval-logo-v2.png hiện có vào icon và favicon; thêm expo-splash-screen đúng SDK 58, cấu hình logo rộng 240 trên nền trắng, contain.
+- Thử tạo icon vuông bằng Fosta không thành công vì thiếu key trong cấu hình máy; không tạo/giả lập ảnh bằng code. Icon hiện dùng logo ngang sẵn có, chưa phải asset vuông tối ưu cho phát hành.
+- Expo Go không mô phỏng đầy đủ native splash; restart Expo và mở lại project để nhận tên/icon mới. Splash và icon bản cài riêng cần rebuild và nghiệm thu trên thiết bị.
+- Kiểm chứng: lint, check:js và cấu hình Expo public. Không sửa backend/Web Client, không commit/push.

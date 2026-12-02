@@ -343,6 +343,98 @@ Student score pagination, tab navigation and hero highlight cleanup form one com
 
 Parent features are committed after independent student commit fdaa702. Shared score-screen changes in this parent commit are limited to childId/onBack support and querying the selected child's data. Parent context, routes, result ownership validation, existing API adapters and parent-specific tests are included together to avoid incomplete dependencies. No backend or web code is changed. Final-tree lint/check:js, 28 tests and web export passed; live-device acceptance is pending.
 
+## [03/12/2026] Account Screen Executive Redesign & Bold Crimson Action Buttons
+
+- **Account Screen (`src/screens/shared/AccountScreen.jsx`)**:
+  - Redesigned the Hero Identity Card into a bright, airy modern profile card: crisp white elevated card with a pastel sky cover banner (`#E0F2FE`), frosted-white role and active status pills, an overlapping `78×78` elevated avatar with thick white border and live emerald dot, a quick `Cập nhật hồ sơ` pill action, and 2 light summary tiles (`NGÀY THAM GIA` · `CƠ SỞ / VAI TRÒ`).
+  - Placed a compact elevated circular **Refresh icon button** (`42×42`) cleanly in `Page`'s `headerRight` slot beside the page title (removing the bulky bottom refresh button).
+  - Differentiated the three section cards with color-coded `3.5px` top accent bars and solid icon badges: Personal Information (`#2563EB`), Student Academic Goals (`#4338CA` with tinted 2-column goal tiles), and Account Security (`#059669`).
+- **Unified Bold Crimson Logout, Cancel & Close Buttons**: Upgraded all Logout, Cancel (`Hủy`), and Close (`Đóng`) buttons from pale pastel pink to rich solid crimson-rose (`#E11D48`) with bold white text, crisp white iconography, and soft crimson drop shadow across `AccountScreen.jsx`, `AccountSecurityScreen.jsx`, `ParentChildrenScreen.jsx`, `ResultSummaryModal.jsx`, `StudentScheduleScreen.jsx`, and `NotificationCenterModal.jsx`.
+- **Validation**: `npm run lint` 0 errors/0 warnings, `npm run check:js` 0 errors, `npm test` 28/28 passed, `npm run export:web` 17 web bundles exported cleanly. Zero backend or Web Client changes.
+
+## [03/12/2026] Parent linking JSX syntax repair
+
+Removed duplicated explanation/input/footer markup that introduced an unmatched closing ScrollView and restored the dialog View closure. Existing modal actions and API contracts are preserved. The hour label remains spelled out. Lint/check:js and web export passed. Metro rebuilt its cache after a cache-version warning. No backend/web changes; native-device reload remains pending.
+
+## [03/12/2026] Shared Page Header Cleanup & Refined Account Identity Card
+
+- **Shared `Page` Header (`src/components/ui.jsx`)**: Per user feedback, removed the boxed banner card, ambient orbs, and accent bar from `Page`, restoring the original clean open header layout (light pastel-blue `#DBEAFE` eyebrow pill, clean subtitle, and right-aligned `headerRight`) while keeping only the larger, bolder display title (`fontSize: 36`, `fontWeight: '900'`, `#0F172A`, `letterSpacing: -1.0`, `lineHeight: 43`) across all screens.
+- **Account Screen Identity Card (`src/screens/shared/AccountScreen.jsx`)**: Refined the compact horizontal Identity Hero Card into a clean, modern elevated white card (`borderRadius: 24`, subtle top-right ambient tint, no split cover or overlapping avatar): vibrant `#2563EB` `72×72` avatar with live emerald dot, soft-blue role pill and mint-emerald active pill, hairline divider, and an integrated 2-column icon metadata row (`NGÀY TẠO` · `CƠ SỞ/VAI TRÒ`), preserving the top-right circular Refresh button (`headerRight`), color-coded section cards, and bold crimson (`#E11D48`) Logout/Cancel controls.
+- **Validation**: `npm run lint` 0 errors/0 warnings, `npm run check:js` 0 errors, `npm test` 28/28 passed, `npm run export:web` 17 web bundles exported cleanly. Zero backend or Web Client changes.
+
+## [03/12/2026] Consistent submission classification and score units
+
+Backend Dashboard intentionally maps both diagnostics and mocks into recentMockExams and applies ScaleSubmissionScore. Consequently a diagnostic with ten correct answers out of thirty appears as 400 on the dashboard while its detail totalScore is 10. Mobile previously treated every dashboard row as a mock, duplicating diagnostics across sections and mixing converted scores with raw detail values.
+
+Mobile now groups authoritative typed history by examType and submissionId. Diagnostic values use correct/total questions; mock values use stored totalScore matching the detail contract. Dashboard rows supply titles but cannot override type or stored score. Unknown untyped dashboard rows are not guessed to be mocks. Overview enriches mixed dashboard rows with typed metadata, and modal category/units follow the response type. Backend and web code remain unchanged.
+
+Validation: lint/check:js, 32 tests and web export passed. Chrome API fixtures confirmed diagnostic 10/30 is not duplicated as a 400-point mock and a stored 580-point mock displays 580 in both list and popup despite a dashboard value of 600. No runtime page errors occurred. Physical iOS/live-account verification remains pending. Parent header was also simplified into a light welcome card in response to the prior layout request.
+
+## [03/12/2026] Points outside, answer counts inside
+
+Per user preference, diagnostic list scores are explicitly converted as round(correct / total * 1200), with missing/invalid counts yielding no score rather than zero. Mock list scores retain stored totalScore. The popup shows correct/total answers for both exam types, and duplicate count metadata was removed. Typed grouping and submission deduplication remain intact. No backend changes.
+
+Lint/check:js, 33 tests and web export passed. Chrome fixtures confirmed list values 400 and 580 points with popup values 10/30 and 58/116 respectively. Physical-device verification is pending.
+
+## [03/12/2026] Remove diagnostic score conversion
+
+The latest user instruction supersedes the previous points-outside preference for diagnostics. Diagnostic list and overview entries now show correct/total answers only. The conversion helper was removed, and converted dashboard score fields are cleared for diagnostic and untyped records. Mocks continue to display stored totalScore, while the popup presents answer counts and attempt details. Type-based grouping and deduplication remain unchanged. Lint/check:js and 33 tests passed. Backend/web untouched; physical-device acceptance pending.
+
 ## [03/12/2026] Score-only commit boundary
 
 The commit contains typed exam grouping, diagnostic correct/total answer counts, mock stored scores, overview enrichment and popup category/count handling. It excludes unrelated footer button styling and account/parent/header redesigns. Diagnostic and untyped dashboard scores are cleared rather than converted. Lint/check:js and 33 tests passed; backend/web remain unchanged and physical-device acceptance is pending.
+
+## [03/12/2026] Login & Register UI Redesign with Select Dropdown Pickers
+
+- **Login Screen (`src/screens/auth/LoginScreen.jsx`)**: Streamlined into a clean modern authentication flow with a balanced centered brand header (`32px` display title), focus-highlighted `#F8FAFC → #FFFFFF` inputs (`#2563EB` focus ring), a unified single-row utility bar (`Ghi nhớ đăng nhập` checkbox + `Quên mật khẩu?` action), and a clean bottom registration link while preserving 100% of `SessionContext.login`, activation redirect, and toast error behavior.
+- **Register Screen (`src/screens/auth/RegisterScreen.jsx`)**:
+  - Replaced the long vertical radio lists for `Mục tiêu ĐGNL` and `Cơ sở đào tạo` with compact, tactile **Select Dropdown triggers** backed by a safe-area-aware bottom-sheet `PickerSheet` modal (`statusBarTranslucent`, `rgba(15, 23, 42, 0.56)` outer overlay + `collapsable={false}` backdrop for RN Fabric, checkmark active state, crimson close footer, embedded `ToastViewport`), preserving loading, error/retry, and empty campus states.
+  - Upgraded the role switcher (`Học sinh` / `Phụ huynh`) to measure actual container width via `onLayout` with native-driver `Animated.spring` `translateX` animation, relocated inline `validateEmail` feedback + suggested-email pill directly below the Email field, and added compact live password requirement pills (`≥ 8 ký tự`, `Hoa & thường`, `Có chữ số`). Preserved all validation rules, API payloads, and OTP navigation.
+- **Validation**: `npm run lint` 0 errors/0 warnings, `npm run check:js` 0 errors, `npm test` 33/33 passed, `npm run export:web` 17 web bundles exported cleanly. Zero backend or Web Client changes.
+
+## [03/12/2026] Missing auth state/handler repair
+
+LoginScreen referenced rememberMe/setRememberMe after their state declaration had been removed during UI edits. Restored the state, forwarded the flag to login and restored inactive-account OTP routing. RegisterScreen likewise referenced a missing checkEmail handler; restored the existing API flow with request sequence protection.
+
+Notification filtering now accepts only arrays of valid object entries before READ/UNREAD access. The supplied notification stack lacked its own complete error message, so malformed data is not claimed as a confirmed original cause. Added source no-undef enforcement to catch missing declarations before runtime.
+
+Lint/check:js, 34 tests and web export passed. Chrome API fixtures validated remember-me toggling/login, read/unread notification filtering and registration email blur without page errors. Backend/web unchanged; physical iOS/live-account verification remains pending.
+
+## [03/12/2026] Floating Anchored Select Dropdowns for Registration
+
+- **Register Screen (`src/screens/auth/RegisterScreen.jsx`)**: Per user feedback, implemented a true **floating anchored Select Popover (`FloatingSelectMenu`)** for `Mục tiêu ĐGNL` and `Cơ sở đào tạo` measured via `measureInWindow` (`collapsable={false}` wrapper refs). The menu floats directly beneath the trigger at matching width with zero layout shift to fields below (flipping automatically above when near the bottom viewport edge), dismisses keyboard on open, closes on any outside tap, and uses a lightweight `Animated.spring` transition.
+- Preserved all existing registration validation, `checkEmail` / `emailSequence` logic, loading/retry/empty campus states, and OTP verification routing.
+- **Validation**: `npm run lint` (including `no-undef`) 0 errors/0 warnings, `npm run check:js` 0 errors, `npm test` 34/34 passed, `npm run export:web` 17 web bundles exported cleanly. Zero backend or Web Client changes.
+
+## [03/12/2026] Registration email tap handling
+
+The email input remains controlled by form.email and editable whenever registration is not submitting. Browser reproduction confirmed direct typing worked but tapping its label did not focus the input. Added a stable TextInput ref, focus forwarding from the label and frame, a non-collapsible native frame and a minimum input hit area. iOS uses textContentType emailAddress without a simultaneous autoComplete hint; other platforms retain autoComplete email. Existing validation and registration APIs are unchanged.
+
+Lint/check:js and web export passed. Chrome fixtures exercised direct clicks, sequential typing, label/icon-area focus and both registration roles without page errors. This verifies browser behavior only; the original iPhone symptom still needs confirmation on the actual device. Backend/web unchanged.
+
+
+## [03/12/2026] Registration focus handling
+
+Registration uses per-field input refs to forward label and frame taps to the intended input. Password visibility taps stop propagation. Browser fixtures verified label/frame focus and sequential typing for all available fields in both roles. Lint, JavaScript checking and web export passed. Physical iPhone behavior remains unverified. Backend and web client were not changed.
+
+
+## [03/12/2026] Registration OTP resend
+
+The verification screen resubmits the existing registration contract for inactive accounts; no dedicated resend endpoint exists in the inspected backend. The original payload stays in SessionProvider memory only and is cleared after successful verification. It is never put into route parameters or persistent storage. A 60-second UI cooldown, in-flight disabling and error/retry feedback are provided. Without the payload, users return to registration with only their email prefilled.
+
+Lint, JavaScript checks, web export and all 34 unit tests passed. Browser API fixtures verified registration, resend payload equality, cooldown, errors and retry, hidden server-returned OTP, and inactive-login fallback. Real email delivery remains unverified: port 5212 was not listening and Docker was unavailable. The inspected SMTP service silently accepts missing configuration and logs delivery failures without propagating them. No backend or web client changes were made.
+
+
+## [03/12/2026] Authentication input placeholders
+
+Removed placeholder text and placeholder color props from all eight login and registration inputs. Field labels and input behavior remain intact. ESLint and JavaScript type checking passed.
+
+
+## [03/12/2026] Live SMTP diagnostic
+
+The configured mobile backend is reachable and email validation succeeds, which does not establish whether registration was persisted. A direct diagnostic email using local Identity SMTP configuration failed during authentication with SMTP 525 (5.7.1 Unauthorized IP address); no diagnostic message was submitted. This verifies the local SMTP failure, not the effective configuration of every running backend. Registration was not replayed without its original payload to avoid overwriting account fields. Both inspected web clients use a 60-second cooldown, but activation resend only emits success feedback without an API call. No runtime code was changed. Brevo IP authorization requires the account owner.
+
+
+## [03/12/2026] Remaining mobile changes acceptance
+
+The remaining workspace changes are grouped by authentication, parent roster/link modal presentation, student schedule close action, account/security presentation, shared UI/notifications, and documentation. Existing UI edits are preserved. Final ESLint, JavaScript checks, all 34 unit tests and web export passed. No backend or web client code changes are included. SMTP delivery remains unresolved with the independently observed 525 IP authorization rejection; successful real OTP delivery is not claimed.

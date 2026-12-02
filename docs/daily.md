@@ -456,8 +456,115 @@ Versioned student progress dashboard, weekly timetable, score forecast and paren
 - Student changes are committed independently as fdaa702. Parent commit contains the per-child workspace, modal linking/request flow, child-scoped results/progress/warnings/tuition, shared result owner checks, adapters and parent tests.
 - Includes the reviewed parent navy UI, modal backdrop, spelled-out hour unit and documentation. Final-tree lint/check:js, 28 tests and web export passed. No backend/web changes or push.
 
+## [03/12/2026] - Tái thiết kế trang Tài khoản cá nhân & Nâng cấp nút Đăng xuất / Hủy / Đóng
+
+- **Tái thiết kế trang Tài khoản cá nhân (`src/screens/shared/AccountScreen.jsx`)**:
+  - **Bright Airy Profile Hero Card (Sáng sủa, hiện đại)**: chuyển sang nền trắng nổi khối kết hợp **ảnh bìa xanh pastel (`#E0F2FE`)** có họa tiết vòng sáng dịu, pill vai trò & trạng thái dạng kính mờ trắng, **Avatar nổi chồng viền trắng `78×78`** kèm chấm online xanh ngọc và nút **`Cập nhật hồ sơ`** gọn gàng ngay bên cạnh, cùng 2 ô tóm tắt sáng (`NGÀY THAM GIA` · `CƠ SỞ / VAI TRÒ`).
+  - **Thu gọn nút Làm mới dữ liệu thành icon tròn hợp lý**: gỡ bỏ nút `Làm mới dữ liệu hồ sơ` cồng kềnh ở đáy trang, đặt nút icon **`refresh`** trắng nổi bo tròn (`42×42`, tự xoay loading khi tải lại) ngay góc phải cụm tiêu đề trang (`headerRight`).
+  - **Phân màu sắc nét 3 thẻ chức năng**: `Thông tin cá nhân` (vạch đỉnh & icon xanh dương `#2563EB`), `Thông tin học tập` (vạch đỉnh & icon chàm `#4338CA` kèm 2 ô mục tiêu nhuộm xanh/chàm nổi bật), `Bảo mật tài khoản` (vạch đỉnh & icon ngọc `#059669`).
+- **Nâng cấp toàn bộ nút `Đăng xuất`, `Hủy`, `Đóng` sang Đỏ Hồng đậm hiện đại (`#E11D48`)**:
+  - Thay nền hồng nhạt cũ bằng nút **Đỏ Hồng đậm (`#E11D48`)** chữ trắng đậm, icon trắng (nút `Đăng xuất khỏi thiết bị` có thêm vòng tròn icon kính mờ) và đổ bóng đỏ hồng sâu, đồng bộ trên 6 file: `AccountScreen.jsx`, `AccountSecurityScreen.jsx`, `ParentChildrenScreen.jsx`, `ResultSummaryModal.jsx`, `StudentScheduleScreen.jsx` và `NotificationCenterModal.jsx`.
+- **Kiểm thử vận hành**: ESLint 0 lỗi/0 cảnh báo, `npm run check:js` 0 lỗi, 28/28 unit tests đạt, `npm run export:web` xuất bản 17 bundles thành công. Không sửa Backend hay Web Client.
+
+## [03/12/2026] Sửa lỗi JSX popup liên kết con
+
+- Log báo Expected corresponding JSX closing tag for View: popup bị lặp phần giải thích/input/footer, có ScrollView đóng dư và thiếu View đóng dialog.
+- Xóa đoạn lặp, khôi phục đúng cấu trúc dialog/ScrollView/footer; giữ giao diện nút đang có và API. Giữ đơn vị giờ theo yêu cầu trước.
+- Lint/check:js và export web 17 bundles đạt; Metro tự dựng lại cache sau cảnh báo cache khác phiên bản. Không sửa BE/Web, chưa commit bản sửa này.
+
+## [03/12/2026] - Tinh gọn Header trang dùng chung & Nâng cấp tinh tế Thẻ hồ sơ Tài khoản cá nhân
+
+- **Hoàn tác khung hộp trên `Page` Header (`src/components/ui.jsx`)** theo góp ý trực tiếp của người dùng: gỡ bỏ khung banner/viền/vòng sáng/vạch trang trí, trả về bố cục mở gọn thoáng như trước (eyebrow pill xanh nhạt `#DBEAFE`, phụ đề Slate, nút `headerRight` bên phải) và **chỉ tăng cỡ chữ tiêu đề trang (`pageTitle`) lên `36px`** (`fontWeight: '900'`, `#0F172A`, `letterSpacing: -1.0`, `lineHeight: 43`) áp dụng đồng bộ cho các màn hình (`Tổng quan`, `Thời khóa biểu`, `Điểm số`, `Tài khoản cá nhân`, `Các con của bạn`).
+- **Nâng cấp tinh tế Thẻ định danh đầu trang `AccountScreen.jsx`**: thiết kế dạng thẻ trắng sáng bo tròn `24px` có ánh sáng ambient góc trên rất dịu (không ảnh bìa cắt ngang, không avatar chồng), **Avatar `72×72` nổi nhẹ màu xanh thương hiệu `#2563EB`** kèm chấm trạng thái xanh ngọc, pill vai trò xanh dương mềm (`#EFF6FF`) & pill trạng thái ngọc mềm (`#ECFDF5`), phân cách mảnh và dải thông tin tích hợp 2 cột có hộp icon (`NGÀY TẠO` · `CƠ SỞ/VAI TRÒ`); giữ nguyên nút icon **`refresh`** tròn trên `headerRight`, 3 thẻ thông tin phân màu bên dưới và cụm nút **`Đăng xuất` / `Hủy` / `Đóng`** đỏ hồng đậm `#E11D48`.
+- **Kiểm thử vận hành**: ESLint 0 lỗi/0 cảnh báo, `npm run check:js` 0 lỗi, 28/28 unit tests đạt, `npm run export:web` xuất bản 17 bundles thành công. Không sửa Backend hay Web Client.
+
+## [03/12/2026] Đồng nhất điểm danh sách và popup
+
+- Xác định Dashboard recentMockExams chứa cả khảo sát và quy đổi điểm theo 1200; ví dụ 10/30 thành 400, trong khi detail trả totalScore gốc 10.
+- Mobile phân loại theo examType của API lịch sử, không đoán từ số câu/tên bài. Khảo sát chỉ nằm ở mục khảo sát, hiển thị totalCorrect/totalQuestions; thi thử dùng totalScore gốc để danh sách/popup thống nhất. Gộp theo submissionId, không đếm trùng.
+- Tổng quan bổ sung metadata lịch sử để hiển thị đúng loại bài; nếu chưa có metadata thì ghi rõ điểm quy đổi. Popup dùng examType trả về để nhận diện đúng khảo sát.
+- Tinh gọn header trang phụ huynh theo yêu cầu trước: bỏ tiêu đề Page lặp, banner sáng, lời chào cá nhân, số con/nhắc nhở và nút liên kết xanh.
+- Kiểm chứng: lint/check:js, 32 tests và export web đạt. Chrome fixture xác nhận 10/30 không xuất hiện thêm thành 400 ở thi thử; điểm mock 580 ngoài danh sách khớp 580 trong popup. BE/Web không đổi, chưa kiểm tra thiết bị/tài khoản thật.
+
+## [03/12/2026] Điểm ở danh sách, số câu ở chi tiết
+
+- Theo yêu cầu mới: danh sách hiện điểm; khảo sát quy đổi từ số câu đúng sang thang 1200, ví dụ 10/30 thành 400 điểm, có nhãn điểm quy đổi. Thi thử giữ điểm gốc.
+- Popup của cả khảo sát và thi thử tập trung số câu đúng/tổng số câu, thời gian, ngày và trạng thái; bỏ dòng số câu lặp. Bỏ số câu phụ ở danh sách. Giữ phân loại đúng examType, không đếm trùng bài.
+- Kiểm chứng: lint/check:js, 33 tests, web export đạt. Chrome fixture xác nhận ngoài 400/580 điểm, bên trong 10/30 và 58/116 câu đúng. BE không đổi; chưa nghiệm thu iPhone thật.
+
+## [03/12/2026] Chốt khảo sát hiển thị số câu, không quy đổi điểm
+
+- Theo xác nhận mới nhất: khảo sát chỉ hiển thị số câu đúng/tổng số câu ở Điểm số và Tổng quan. Xóa hàm quy đổi 1200, bỏ score quy đổi từ dashboard cho bài khảo sát hoặc bài chưa rõ loại.
+- Thi thử vẫn hiển thị totalScore gốc từ API. Giữ phân loại theo examType và không đếm trùng bài. Popup hiển thị số câu đúng và chi tiết.
+- Lint/check:js và 33 tests đạt; BE/Web không đổi. Chưa nghiệm thu thiết bị thật.
+
 ## [03/12/2026] Commit diagnostic answer counts and mock scores
 
 - Diagnostics display totalCorrect/totalQuestions only; dashboard-converted scores are cleared. Mocks retain stored totalScore.
 - Group and deduplicate submissions by authoritative examType and submissionId; overview and popup recognize actual submission type.
 - Validation: lint/check:js and 33 tests passed. Backend and web are unchanged. Unrelated UI edits remain outside this commit.
+
+## [03/12/2026] - Tái thiết kế màn hình Đăng nhập & Đăng ký (Dropdown Select cho Mục tiêu ĐGNL & Cơ sở đào tạo)
+
+- **Nâng cấp `LoginScreen.jsx`**:
+  - Chuẩn hóa cụm Brand Header thoáng sáng (logo V-Eval cân đối, eyebrow pill mềm, tiêu đề đậm `32px`).
+  - Thẻ form bo `26px` gọn hiện đại (bỏ tiêu đề thừa lặp bên trong), ô nhập liệu có hiệu ứng focus xanh `#2563EB` + nền mềm `#F8FAFC → #FFFFFF`, gom **`Ghi nhớ đăng nhập`** và **`Quên mật khẩu?`** gọn trên cùng 1 hàng ngang, liên kết chuyển sang Đăng ký tinh gọn dưới thẻ.
+- **Nâng cấp `RegisterScreen.jsx`**:
+  - Phân nhóm mạch lạc (`THÔNG TIN CÁ NHÂN`, `THÔNG TIN HỌC TẬP`, `BẢO MẬT MẬT KHẨU`) với bộ chuyển vai trò **Học sinh / Phụ huynh** trượt lò xo đo đúng chiều rộng thực (`onLayout`, `useNativeDriver: true`).
+  - **Chuyển `Mục tiêu ĐGNL` và `Cơ sở đào tạo` thành Dropdown Select dạng Bottom Sheet (`PickerSheet`)**: thay toàn bộ danh sách radio trải dọc bằng 2 ô select gọn có hộp icon + mũi tên sổ xuống, chạm mở bottom sheet nền tối `0.56` (`statusBarTranslucent`, `collapsable={false}`, tương thích safe-area, tích hợp `ToastViewport`), hỗ trợ trạng thái đang tải / báo lỗi kèm nút `Tải lại cơ sở` / danh sách trống và nút `Đóng` đỏ hồng đậm `#E11D48`.
+  - Đưa phản hồi kiểm tra email (`validateEmail` + chip `Dùng gợi ý`) lên ngay dưới ô Email và thêm 3 pill kiểm tra độ mạnh mật khẩu trực tiếp (`≥ 8 ký tự`, `Hoa & thường`, `Có chữ số`). Bảo toàn 100% logic validate, API đăng ký và điều hướng OTP.
+- **Kiểm thử vận hành**: ESLint 0 lỗi/0 cảnh báo, `npm run check:js` 0 lỗi, 33/33 unit tests đạt, `npm run export:web` xuất bản 17 bundles thành công. Không sửa Backend hay Web Client.
+
+## [03/12/2026] Khôi phục biến và handler màn xác thực
+
+- LoginScreen khôi phục state rememberMe và truyền vào login; giữ checkbox hoạt động. Khôi phục chuyển OTP khi tài khoản chưa kích hoạt đã bị bỏ trong chỉnh UI.
+- Rà biến chưa khai báo phát hiện RegisterScreen thiếu checkEmail; khôi phục handler kiểm tra email với sequence chống kết quả cũ.
+- NotificationCenterModal lọc an toàn khi danh sách sai dạng hoặc chứa phần tử null; thêm test READ/UNREAD. Log người dùng chưa có thông điệp lỗi đầy đủ riêng cho thông báo, nên không kết luận dữ liệu sai dạng là nguyên nhân đã được chứng minh.
+- Bật no-undef cho source JS/JSX. Lint/check:js, 34 tests và export web đạt. Chrome fixture kiểm tra checkbox/login, lọc Đã xem/Chưa xem và blur email đăng ký không có lỗi runtime. Không sửa BE/Web; chưa nghiệm thu iOS thật.
+
+## [03/12/2026] - Chuyển Dropdown Đăng ký sang Floating Anchored Select Popover (không đẩy khung dưới)
+
+- Cập nhật `RegisterScreen.jsx` theo góp ý người dùng: chuyển **Mục tiêu ĐGNL** và **Cơ sở đào tạo** sang **Floating Anchored Select Dropdown (`FloatingSelectMenu`)** đo tọa độ thực của ô chọn bằng `measureInWindow` và mở nổi đè ngay bên dưới (tự động lật lên trên nếu gần mép đáy màn hình) **không làm đẩy layout phía dưới xuống**, nền trong suốt, chạm ngoài tự đóng, hiệu ứng lò xo nhẹ (`Animated.spring`), cuộn nội bộ cho nhiều cơ sở và tự ẩn bàn phím khi mở.
+- Giữ nguyên toàn bộ `checkEmail`, `validateEmail`, `rememberMe`, trạng thái tải/thử lại/trống cơ sở và validation đăng ký.
+- **Kiểm thử vận hành**: ESLint (gồm `no-undef`) 0 lỗi/0 cảnh báo, `npm run check:js` 0 lỗi, 34/34 unit tests đạt, `npm run export:web` xuất bản 17 bundles thành công. Không sửa Backend hay Web Client.
+
+## [03/12/2026] Vùng chạm ô email đăng ký
+
+- Người dùng báo chỉ email không nhập được. Code không khóa riêng email; browser hiện tại nhập trực tiếp được nhưng chạm nhãn Địa chỉ Email không focus.
+- Thêm ref/focus cho nhãn và toàn khung email, giữ khung native không collapse, kích thước input dễ chạm. iOS dùng textContentType emailAddress, nền tảng khác giữ autoComplete email; không dùng chồng hai hint trên iOS.
+- Lint/check:js và web export đạt. Chrome fixture xác nhận click ô, gõ tuần tự, chạm nhãn/vùng icon và tiếp tục gõ sau khi đổi role học sinh/phụ huynh. Chưa khẳng định tái hiện hết lỗi iPhone; cần người dùng thử native sau reload. BE/Web không đổi.
+
+
+## [03/12/2026] Sửa vùng chạm toàn bộ form đăng ký
+
+- Đồng nhất focus qua ref cho họ tên, email, số điện thoại, trường học, mật khẩu và xác nhận; chạm nhãn/khung đưa focus đúng ô, nút hiện mật khẩu ngăn lan truyền sự kiện.
+- Lint, check:js và web export đạt. Browser fixture chạm nhãn/khung và gõ tuần tự từng ô ở cả hai vai trò đạt; chưa xác minh trên iPhone thực tế.
+
+
+## [03/12/2026] Gửi lại email xác thực đăng ký
+
+- Xác nhận mobile gọi POST /api/auth/register; backend hiện gửi OTP qua Brevo SMTP và hỗ trợ cấp lại OTP bằng cùng endpoint cho tài khoản chưa kích hoạt. Không có endpoint resend riêng.
+- Thêm nút gửi lại tại màn xác thực, chờ 60 giây, khóa thao tác khi đang gửi, hiện lỗi/retry. Payload đăng ký chỉ giữ trong RAM và xóa khi xác thực thành công; không đưa mật khẩu/OTP lên route hoặc lưu xuống storage. Sau khi mở lại app, hướng dẫn nhập lại thông tin đăng ký với email điền sẵn.
+- Lint/check:js/web export đạt; 34/34 unit tests đạt. Browser fixture xác minh POST đăng ký, payload gửi lại, cooldown, lỗi rồi thử lại, không lộ OTP trả về và fallback từ đăng nhập chưa kích hoạt.
+- Chưa xác minh gửi email thực tế: backend không lắng nghe tại cổng 5212, Docker engine không chạy. Code SMTP có nhánh gửi giả khi thiếu cấu hình và bắt lỗi gửi thư mà không báo thất bại lên API. Không sửa BE/Web.
+
+
+## [03/12/2026] Bỏ chữ gợi ý trong ô đăng nhập/đăng ký
+
+- Xóa placeholder và placeholderTextColor của cả 8 ô nhập tại LoginScreen/RegisterScreen; giữ nhãn và hành vi nhập liệu.
+- Lint và check:js đạt.
+
+
+## [03/12/2026] Kiểm tra email thật và đối chiếu web
+
+- API validate-email tại backend mobile đang cấu hình trả email hợp lệ/có MX/có thể đăng ký; kết quả không phân biệt chưa tồn tại với tài khoản chưa kích hoạt.
+- Thử gửi một email kiểm tra bằng SMTP cấu hình local: thất bại tại bước xác thực, lỗi 525 5.7.1 Unauthorized IP address. Không có thư kiểm tra được gửi; không thay đổi dữ liệu tài khoản và chưa chạy lại POST register vì thiếu payload gốc.
+- Cả hai web client có cooldown 60 giây ở ForgotPasswordModal. Nhánh activation của handleResendOtp chỉ hiện thông báo thành công, không gọi API; nhánh quên mật khẩu có gọi API.
+- Không sửa BE/web/mobile runtime. Cần chủ tài khoản Brevo cho phép IP SMTP phù hợp và kiểm tra môi trường backend thực chạy.
+
+
+## [03/12/2026] Chốt các thay đổi mobile còn lại
+
+- Gom riêng theo chức năng: xác thực/đăng ký và gửi lại OTP; giao diện danh sách con; nút đóng lịch học; tài khoản/bảo mật; thành phần giao diện và thông báo dùng chung; tài liệu.
+- Giữ toàn bộ chỉnh sửa giao diện còn lại đã có trong workspace. Không thay đổi Backend/Web Client.
+- Kiểm tra cuối: lint, check:js, 34/34 unit tests, web export tại .local_logs/final-commit-check đạt. SMTP vẫn bị lỗi 525; chưa xác nhận giao OTP thật.

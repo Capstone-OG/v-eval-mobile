@@ -370,6 +370,57 @@ ParentChildrenProvider owns the current parent's roster and active-child selecti
 | Parent | Ready for separate commit | Modal linking, per-child routes and overview/results/warnings/tuition; shared result ownership and parent tests |
 | Validation | Passed locally | Lint/check:js, 28 tests and web export; device/live API pending |
 
+## Tái thiết kế Tài khoản cá nhân & Nút Đăng xuất / Hủy / Đóng [03/12/2026]
+
+| Hạng mục | Trạng thái | Chi tiết |
+| --- | --- | --- |
+| Trang Tài khoản cá nhân (`AccountScreen.jsx`) | Hoàn thành | Hero Card sáng sủa hiện đại (ảnh bìa xanh pastel `#E0F2FE`, avatar nổi viền trắng `78×78` + chấm online, nút Cập nhật hồ sơ nhanh, 2 ô Ngày tham gia/Cơ sở), nút icon `refresh` tròn đặt cạnh tiêu đề (`headerRight`), 3 thẻ phân màu (Cá nhân `#2563EB`, Học tập `#4338CA`, Bảo mật `#059669`) |
+| Nút `Đăng xuất`, `Hủy`, `Đóng` đồng bộ (`#E11D48`) | Hoàn thành | Nâng cấp sang nút đỏ hồng đậm `#E11D48` chữ trắng + icon trắng + đổ bóng sâu trên 6 file (`AccountScreen`, `AccountSecurityScreen`, `ParentChildrenScreen`, `ResultSummaryModal`, `StudentScheduleScreen`, `NotificationCenterModal`) |
+| Kiểm tra | Đạt | ESLint 0 lỗi/0 cảnh báo, `check:js` 0 lỗi, 28/28 unit tests đạt, `export:web` 17 bundles thành công |
+
+## [03/12/2026] Link modal JSX repair
+
+| Item | Status | Evidence |
+| --- | --- | --- |
+| Duplicate modal content / mismatched tags | Fixed | One ScrollView, one input, one footer; dialog closed correctly |
+| Validation | Passed | Lint/check:js and web export; device reload pending |
+
+## Tinh gọn Header trang dùng chung & Nâng cấp Thẻ hồ sơ Tài khoản cá nhân [03/12/2026]
+
+| Hạng mục | Trạng thái | Chi tiết |
+| --- | --- | --- |
+| Page Header thoáng gọn (`src/components/ui.jsx`) | Hoàn thành | Trả về bố cục mở sạch gọn như cũ (không khung hộp/vòng sáng/vạch gạch), chỉ giữ chữ tiêu đề lớn **`36px`** (`fontWeight: 900`, `#0F172A`, `lineHeight: 43`) đồng bộ toàn ứng dụng |
+| Thẻ định danh đầu trang `AccountScreen.jsx` | Hoàn thành | Thẻ trắng bo `24px` có ánh sáng ambient góc nhẹ, Avatar `72×72` `#2563EB` + chấm online, pill vai trò xanh dương & trạng thái xanh ngọc, 2 cột `NGÀY TẠO · CƠ SỞ` tích hợp hộp icon; giữ nút `refresh` tròn trong `headerRight`, 3 thẻ phân màu và nút `Đăng xuất` / `Hủy` `#E11D48` |
+| Kiểm tra | Đạt | ESLint 0 lỗi/0 cảnh báo, `check:js` 0 lỗi, 28/28 unit tests đạt, `export:web` 17 bundles thành công |
+
+## [03/12/2026] Exam score semantics and parent header
+
+| Component | Status | Detail |
+| --- | --- | --- |
+| Exam grouping | Fixed | Authoritative history examType and submissionId deduplication; dashboard names only enrich records |
+| Score display | Fixed | Diagnostics show correct/total questions; mocks show stored score matching detail, not dashboard-rescaled values |
+| Overview/modal | Updated | History metadata enriches mixed dashboard history; modal recognizes response examType |
+| Parent header | Updated | Single light welcome card, shorter copy and prominent linking action |
+| Validation | Passed locally | Lint/check:js, 32 tests, web export, browser list/detail fixture; native/live acceptance pending |
+
+## [03/12/2026] Score list / answer-count detail
+
+| Item | Status | Detail |
+| --- | --- | --- |
+| List | Updated | Diagnostic converted score out of 1200; mock stored score; no repeated correct-count metadata |
+| Popup | Updated | Correct/total answers once, plus duration/date/status |
+| Verification | Passed | Lint/check:js, 33 tests, web export and browser fixtures; physical device pending |
+
+## [03/12/2026] Final diagnostic display preference
+
+| Exam type | List display | Source |
+| --- | --- | --- |
+| DIAGNOSTIC | Correct/total answers only | History totalCorrect/totalQuestions, no conversion |
+| MOCK_EXAM | Points | Stored totalScore |
+| Unknown dashboard row | No inferred score | Requires typed history |
+
+Lint/check:js and 33 tests passed; backend unchanged.
+
 ## [03/12/2026] Score display fix commit
 
 | Item | Status | Evidence |
@@ -377,3 +428,78 @@ ParentChildrenProvider owns the current parent's roster and active-child selecti
 | Diagnostic counts / mock points | Ready for commit | Correct/total for diagnostics, stored points for mocks; no conversion or duplicate records |
 | Verification | Passed | Lint/check:js and 33 tests; device/live-account pending |
 | Unrelated UI changes | Kept separate | Modal button styling, account/parent/header edits excluded |
+
+## Tái thiết kế Đăng nhập & Đăng ký (Dropdown Select) [03/12/2026]
+
+| Hạng mục | Trạng thái | Chi tiết |
+| --- | --- | --- |
+| Màn hình Đăng nhập (`src/screens/auth/LoginScreen.jsx`) | Hoàn thành | Brand Header thoáng sáng + tiêu đề `32px`, ô input highlight khi focus, gom `Ghi nhớ đăng nhập` & `Quên mật khẩu?` trên 1 hàng ngang, liên kết chuyển Đăng ký tinh gọn |
+| Màn hình Đăng ký (`src/screens/auth/RegisterScreen.jsx`) | Hoàn thành | Chuyển `Mục tiêu ĐGNL` và `Cơ sở đào tạo` từ danh sách radio dọc sang **Dropdown Select + Bottom Sheet Picker** (hỗ trợ loading/retry/empty), bộ chọn vai trò trượt lò xo chuẩn chiều rộng thực, phản hồi `validateEmail` ngay dưới ô Email và 3 pill kiểm tra mật khẩu trực tiếp |
+| Kiểm tra | Đạt | ESLint 0 lỗi/0 cảnh báo, `check:js` 0 lỗi, 33/33 unit tests đạt, `export:web` 17 bundles thành công |
+
+## [03/12/2026] Authentication and alert runtime regressions
+
+| Item | Status | Evidence |
+| --- | --- | --- |
+| Login rememberMe | Restored | State declaration and parameter passed to session login |
+| Registration checkEmail | Restored | Existing API handler with stale-result sequence protection |
+| Notification read filters | Hardened | Reject non-array/null data; READ/UNREAD unit and browser fixtures |
+| Undefined variables | Checked | no-undef enabled for source JS/JSX |
+| Validation | Passed locally | Lint/check:js, 34 tests, web export and browser fixture; real iOS pending |
+
+## Floating Select Dropdown cho màn Đăng ký [03/12/2026]
+
+| Hạng mục | Trạng thái | Chi tiết |
+| --- | --- | --- |
+| Floating Anchored Select (`src/screens/auth/RegisterScreen.jsx`) | Hoàn thành | `FloatingSelectMenu` đo `measureInWindow`, sổ nổi đè ngay dưới (hoặc tự lật lên trên nếu sát đáy) đúng chiều rộng ô **Mục tiêu ĐGNL** & **Cơ sở đào tạo**, không đẩy khung bên dưới xuống, chạm ngoài đóng ngay |
+| Kiểm tra | Đạt | ESLint (`no-undef`) 0 lỗi/0 cảnh báo, `check:js` 0 lỗi, 34/34 unit tests đạt, `export:web` 17 bundles thành công |
+
+## [03/12/2026] Registration email input focus
+
+| Item | Status | Detail |
+| --- | --- | --- |
+| Email label and frame | Updated | Ref-based focus from label/icon/padding taps; stable native frame and input hit area |
+| iOS email semantics | Updated | textContentType emailAddress; autoComplete email retained on other platforms |
+| Validation | Passed locally | Lint/check:js, web export and click/typing browser fixtures for both roles |
+| Native iPhone | Pending | User-reported symptom not fully reproducible in browser |
+
+
+## [03/12/2026] Registration input focus
+
+| Hạng mục | Trạng thái | Kiểm chứng |
+| --- | --- | --- |
+| Focus toàn bộ ô đăng ký qua nhãn/khung | Đã sửa | Browser fixture cả hai vai trò đạt; lint/check:js/web export đạt; cần xác minh iPhone |
+
+
+## [03/12/2026] Luồng gửi lại OTP đăng ký
+
+| Hạng mục | Trạng thái | Chi tiết |
+| --- | --- | --- |
+| Mobile yêu cầu gửi lại email xác thực | Hoàn thành | Dùng lại POST register cho tài khoản chưa kích hoạt; payload RAM, cooldown 60 giây, báo lỗi và fallback nhập lại thông tin |
+| Kiểm thử | Đạt tại fixture | Lint/check:js/web export, 34 unit tests, browser đăng ký/gửi lại/lỗi/retry/fallback |
+| Giao thư thực tế | Chưa xác minh | Cần backend chạy và kiểm tra SMTP/log Brevo; API hiện có thể thành công khi gửi thư thất bại |
+
+
+## [03/12/2026] Nội dung ô nhập xác thực
+
+- Hoàn thành: bỏ placeholder của toàn bộ ô đăng nhập và đăng ký theo yêu cầu; lint/check:js đạt.
+
+
+## [03/12/2026] Chẩn đoán giao thư
+
+- SMTP local: bị chặn tại AUTH với 525 Unauthorized IP address; chờ cấu hình danh sách IP được phép trong Brevo.
+- Đối chiếu web: cooldown 60 giây; gửi lại kích hoạt chỉ thông báo, chưa gọi API. Không thay đổi web theo phạm vi được giao.
+- Chưa kiểm chứng toàn bộ đăng ký/giao OTP thật; không tạo hoặc ghi đè tài khoản khi không có payload đăng ký gốc.
+
+
+## [03/12/2026] Bàn giao thay đổi còn lại
+
+| Nhóm | Trạng thái | Phạm vi |
+| --- | --- | --- |
+| Xác thực | Hoàn thành mobile | Giao diện login/register, focus input, bỏ placeholder, resend OTP và no-undef |
+| Phụ huynh | Hoàn thành | Giao diện danh sách con và modal liên kết |
+| Học sinh | Hoàn thành | Nút đóng chi tiết lịch học |
+| Tài khoản | Hoàn thành | Giao diện hồ sơ, làm mới và nút hủy bảo mật |
+| Dùng chung | Hoàn thành | Tiêu đề trang, nút đóng kết quả/thông báo, lọc thông báo an toàn |
+| Kiểm thử cuối | Đạt | Lint/check:js, 34 tests, web export |
+| SMTP | Chưa giải quyết | Brevo từ chối IP với mã 525 |

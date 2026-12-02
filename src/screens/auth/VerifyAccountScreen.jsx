@@ -1,5 +1,5 @@
 import { useToastState } from '../../context/ToastContext';
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { KeyboardAvoidingView, Platform, StyleSheet, Text, TextInput, View } from 'react-native';
 import { Redirect, router, useLocalSearchParams } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
@@ -8,16 +8,53 @@ import { Body, Button, Card, Label, Page, Title, colors } from '../../components
 
 export default function VerifyAccountScreen() {
   const params = useLocalSearchParams();
-  const { user, ready, verifyAccount } = useSession();
+  const { user, ready, verifyAccount, resendRegistrationOtp, pendingRegistrationEmail } = useSession();
   const [email, setEmail] = useState(typeof params.email === 'string' ? params.email : '');
   const [otp, setOtp] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useToastState();
   const [verified, setVerified] = useState(false);
+  const [resending, setResending] = useState(false);
+  const [retryAt, setRetryAt] = useState(() => pendingRegistrationEmail ? Date.now() + 60000 : 0);
+  const [secondsLeft, setSecondsLeft] = useState(() => pendingRegistrationEmail ? 60 : 0);
+  const [resendMessage, setResendMessage] = useState('');
+  const canResend = !!pendingRegistrationEmail && email.trim().toLowerCase() === pendingRegistrationEmail;
+  const working = busy || resending;
+
+  useEffect(() => {
+    if (!retryAt) return undefined;
+    const update = () => setSecondsLeft(Math.max(0, Math.ceil((retryAt - Date.now()) / 1000)));
+    update();
+    const timer = setInterval(update, 1000);
+    return () => clearInterval(timer);
+  }, [retryAt]);
+
+  async function resend() {
+    if (working || secondsLeft > 0) return;
+    if (!canResend) {
+      router.replace({ pathname: '/register', params: { email: email.trim() } });
+      return;
+    }
+    setResending(true);
+    setError('');
+    setResendMessage('');
+    try {
+      await resendRegistrationOtp(email);
+      setOtp('');
+      setResendMessage('Đã yêu cầu gửi lại mã. Vui lòng kiểm tra Hộp thư đến và Spam/Thư rác.');
+      setRetryAt(Date.now() + 60000);
+      setSecondsLeft(60);
+    } catch (e) {
+      setError(e.message);
+    } finally {
+      setResending(false);
+    }
+  }
 
   if (ready && user) return <Redirect href="/(tabs)" />;
 
   async function submit() {
+    if (working) return;
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
       return setError('Vui lòng nhập email đăng ký.');
     }
@@ -66,7 +103,7 @@ export default function VerifyAccountScreen() {
               <View style={localStyles.infoBanner}>
                 <Ionicons name="mail-unread-outline" size={20} color={colors.blue} />
                 <Body style={localStyles.infoText}>
-                  Mã OTP 6 số đã được gửi tới email của bạn. Mã có hiệu lực trong vòng 10 phút.
+                  Vui lòng kiểm tra email để lấy mã OTP 6 số, có hiệu lực trong 10 phút. Nếu chưa thấy, hãy kiểm tra cả Spam/Thư rác.
                 </Body>
               </View>
 
@@ -86,7 +123,7 @@ export default function VerifyAccountScreen() {
                     autoComplete="email"
                     placeholder="example@veval.edu.vn"
                     placeholderTextColor={colors.subtext}
-                    editable={!busy}
+                    editable={!working}
                   />
                 </View>
               </View>
@@ -105,7 +142,7 @@ export default function VerifyAccountScreen() {
                     maxLength={6}
                     placeholder="• • • • • •"
                     placeholderTextColor={colors.subtext}
-                    editable={!busy}
+                    editable={!working}
                   />
                 </View>
               </View>
@@ -123,16 +160,28 @@ export default function VerifyAccountScreen() {
               {/* Actions */}
               <Button
                 title={busy ? 'Đang xác thực…' : 'Xác thực tài khoản'}
-                disabled={busy || !ready}
+                disabled={working || !ready}
                 onPress={submit}
                 icon="shield-checkmark-outline"
                 style={{ marginTop: 4 }}
               />
 
+              {!!resendMessage && <Body accessibilityRole="alert">{resendMessage}</Body>}
+              {!canResend && (
+                <Body>Để gửi lại mã sau khi mở lại app, vui lòng nhập lại thông tin đăng ký với cùng email. Tài khoản chưa kích hoạt có thể yêu cầu mã mới theo cách này.</Body>
+              )}
+              <Button
+                title={resending ? 'Đang gửi lại…' : canResend && secondsLeft > 0 ? `Gửi lại mã sau ${secondsLeft} giây` : 'Gửi lại mã xác thực'}
+                secondary
+                disabled={working || !ready || (canResend && secondsLeft > 0)}
+                onPress={resend}
+                icon="mail-outline"
+              />
+
               <Button
                 title="Quay lại đăng ký"
                 secondary
-                disabled={busy}
+                disabled={working}
                 onPress={() => router.replace('/register')}
                 icon="arrow-back-outline"
               />
@@ -140,7 +189,7 @@ export default function VerifyAccountScreen() {
               <Button
                 title="Đã có tài khoản? Đăng nhập"
                 secondary
-                disabled={busy}
+                disabled={working}
                 onPress={() => router.replace('/login')}
               />
             </View>

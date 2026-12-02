@@ -11,6 +11,8 @@ export function SessionProvider({ children }) {
   const [user, setUser] = useState(null);
   const [ready, setReady] = useState(false);
   const [restoreError, setRestoreError] = useState('');
+  // Kept only in memory: the existing resend contract requires the original registration payload.
+  const [pendingRegistration, setPendingRegistration] = useState(null);
   const client = useMemo(() => createClient({
     baseUrl: process.env.EXPO_PUBLIC_API_URL || (Platform.OS === 'android' ? 'http://10.0.2.2:5212' : 'http://localhost:5212'),
     storage, onExpired: () => { setUser(null); showToast('Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.', 'error'); },
@@ -31,10 +33,28 @@ export function SessionProvider({ children }) {
     forgotPassword: (email) => client.forgotPassword(email),
     verifyResetOtp: (email, otpCode) => announce(() => client.verifyResetOtp(email, otpCode), 'Đã xác thực mã OTP.'),
     resetPassword: (details) => announce(() => client.resetPassword(details), 'Đã đặt lại mật khẩu thành công.'),
-    register: (details) => announce(() => client.register(details), 'Đăng ký thành công. Vui lòng xác thực email.'),
-    verifyAccount: (email, otpCode) => announce(() => client.verifyAccount(email, otpCode), 'Đã xác thực tài khoản thành công.'),
+    pendingRegistrationEmail: pendingRegistration?.email || '',
+    register: async (details) => {
+      const result = await client.register(details);
+      setPendingRegistration({ ...details, email: details.email.trim().toLowerCase() });
+      showToast('Đăng ký thành công. Vui lòng xác thực email.');
+      return result;
+    },
+    resendRegistrationOtp: async (email) => {
+      if (!pendingRegistration || pendingRegistration.email !== email.trim().toLowerCase()) {
+        throw new Error('Vui lòng quay lại đăng ký và nhập lại thông tin để yêu cầu mã mới.');
+      }
+      return client.register(pendingRegistration);
+    },
+    verifyAccount: async (email, otpCode) => {
+      const result = await client.verifyAccount(email, otpCode);
+      setPendingRegistration(null);
+      showToast('Đã xác thực tài khoản thành công.');
+      return result;
+    },
     login: async (email, password, rememberMe = true) => { const next = await client.login(email, password, rememberMe); setUser(next); showToast('Đăng nhập thành công.'); },
     logout: async () => {
+      setPendingRegistration(null);
       setUser(null);
       try { await client.logout(); showToast('Đã đăng xuất.'); }
       catch (error) { showToast('Không xóa được phiên trên thiết bị. Vui lòng thử lại.', 'error'); throw error; }

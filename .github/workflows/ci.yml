@@ -1,0 +1,42 @@
+name: CI - Mobile Verification
+
+on:
+  push:
+    branches:
+      - main
+      - develop
+  pull_request:
+    branches:
+      - main
+      - develop
+
+jobs:
+  mobile-checks:
+    name: Lint, Type-check, Test & Android Export
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+          cache-dependency-path: 'package-lock.json'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: ESLint
+        run: npm run lint
+
+      - name: TypeScript / JS Check
+        run: npm run check:js
+
+      - name: Unit Tests
+        run: npm test
+
+      - name: Expo Android Bundle Export
+        run: npm run export:android

@@ -438,3 +438,10 @@ The configured mobile backend is reachable and email validation succeeds, which 
 ## [03/12/2026] Remaining mobile changes acceptance
 
 The remaining workspace changes are grouped by authentication, parent roster/link modal presentation, student schedule close action, account/security presentation, shared UI/notifications, and documentation. Existing UI edits are preserved. Final ESLint, JavaScript checks, all 34 unit tests and web export passed. No backend or web client code changes are included. SMTP delivery remains unresolved with the independently observed 525 IP authorization rejection; successful real OTP delivery is not claimed.
+
+## [05/12/2026] GitHub Actions CI & Automated Android APK Release Pipeline
+
+- Added `.github/workflows/ci.yml` running ESLint (`npm run lint`), JS/TS type checking (`npm run check:js`), unit tests (`npm test`), and Expo Android bundle export (`npm run export:android`) on Node.js 22 for pushes and pull requests targeting `develop` and `main`.
+- Added `.github/workflows/build-and-release-apk.yml` adapted from the ShootMatch Android release pipeline for `v-eval-mobile`'s root Expo SDK 58 structure: executes `npx expo prebuild --platform android --non-interactive`, builds `arm64-v8a` release APK via Zulu JDK 17 + Gradle (`./gradlew assembleRelease`), packages `V-Eval.apk`, uploads build artifacts, creates versioned GitHub Releases (`v-eval-build-<run_number>`) on pushes or manual `workflow_dispatch` (with optional `EXPO_PUBLIC_API_URL` override), and dispatches fault-tolerant Discord status notifications.
+- Added `.github/workflows/discord-commit-tracker.yml` for automated commit & `UPDATE.md` notifications.
+- Verified YAML syntax validity across all 3 workflow files.

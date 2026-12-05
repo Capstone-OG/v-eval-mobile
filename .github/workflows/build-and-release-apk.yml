@@ -1,0 +1,159 @@
+name: Build and Release APK
+
+on:
+  push:
+    branches:
+      - main
+      - develop
+  pull_request:
+    branches:
+      - main
+      - develop
+  workflow_dispatch:
+    inputs:
+      api_url:
+        description: 'Optional EXPO_PUBLIC_API_URL override for this APK build'
+        required: false
+        default: ''
+
+concurrency:
+  group: apk-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Build and Release Android APK
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      changed_files: ""
+      build_duration: ""
+      build_result_msg: ""
+      short_sha: ""
+      EXPO_PUBLIC_API_URL: ${{ inputs.api_url || vars.EXPO_PUBLIC_API_URL || '' }}
+
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+
+      - name: Record start time & changed files
+        run: |
+          echo "START_TIME=$(date +%s)" >> $GITHUB_ENV
+          echo "SHORT_SHA=$(git rev-parse --short HEAD)" >> $GITHUB_ENV
+
+          CHANGED=$(git show --name-only --format= | grep -v -E '^(\.cursor/|\.config/|\.git)' | awk 'NF' | head -n 15 | sed 's/^/- /')
+          if [ -z "$CHANGED" ]; then
+            CHANGED="- Không có file mã nguồn nào thay đổi hoặc chỉ đổi file hệ thống"
+          fi
+
+          echo "changed_files<<EOF" >> $GITHUB_ENV
+          echo "$CHANGED" >> $GITHUB_ENV
+          echo "EOF" >> $GITHUB_ENV
+
+      - name: Notify build start to Discord
+        uses: sarisia/actions-status-discord@v1
+        continue-on-error: true
+        with:
+          webhook: ${{ secrets.DISCORD_WEBHOOK_URL || 'https://discord.com/api/webhooks/1526538394904035359/MmLUwCC2sOMjXHw-kh_f_-SjVABCyTtalAXfg6pgFsdQrsg_ISk25Nx7bfFKAWLHPCq6' }}
+          status: "Success"
+          color: "0xF1C40F"
+          noprefix: true
+          nocontext: true
+          title: "🔨 Bắt đầu build APK: ${{ github.repository }} (Build #${{ github.run_number }})"
+          description: |
+            **Người commit:** `${{ github.actor }}`
+            **Nhánh:** `${{ github.ref_name }}`
+            **Commit:** [`${{ env.SHORT_SHA }}`](https://github.com/${{ github.repository }}/commit/${{ github.sha }})
+            **Nội dung Commit:** `${{ github.event.head_commit.message || 'Manual workflow_dispatch' }}`
+
+            **Các file thay đổi:**
+            ${{ env.changed_files }}
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+          cache-dependency-path: 'package-lock.json'
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'zulu'
+          java-version: '17'
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Expo Prebuild (Android)
+        run: npx expo prebuild --platform android --non-interactive
+
+      - name: Build APK (Release - arm64-v8a)
+        working-directory: android
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleRelease -PreactNativeArchitectures=arm64-v8a
+
+      - name: Rename APK
+        run: mv android/app/build/outputs/apk/release/app-release.apk android/app/build/outputs/apk/release/V-Eval.apk
+
+      - name: Upload APK Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: V-Eval-apk
+          path: android/app/build/outputs/apk/release/V-Eval.apk
+
+      - name: Create GitHub Release
+        if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: "v-eval-build-${{ github.run_number }}"
+          name: "V-Eval Android Release #${{ github.run_number }} (${{ github.ref_name }})"
+          body: |
+            Automated Android APK release for **V-Eval Mobile** (`vn.veval.companion`).
+            - Branch: `${{ github.ref_name }}`
+            - Commit: `${{ github.sha }}`
+            - Architecture: `arm64-v8a`
+          files: android/app/build/outputs/apk/release/V-Eval.apk
+          generate_release_notes: true
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Compute build duration & status message
+        if: always()
+        run: |
+          END_TIME=$(date +%s)
+          DURATION=$((END_TIME - START_TIME))
+          MIN=$((DURATION / 60))
+          SEC=$((DURATION % 60))
+          echo "build_duration=${MIN}m ${SEC}s" >> $GITHUB_ENV
+
+          if [ "${{ job.status }}" == "success" ]; then
+            echo "build_result_msg=🚀 Bản build V-Eval.apk đã sẵn sàng để tải xuống từ GitHub Release!" >> $GITHUB_ENV
+          else
+            echo "build_result_msg=❌ Quá trình build APK gặp lỗi, vui lòng kiểm tra log." >> $GITHUB_ENV
+          fi
+
+      - name: Notify CI/CD result to Discord
+        uses: sarisia/actions-status-discord@v1
+        if: always()
+        continue-on-error: true
+        with:
+          webhook: ${{ secrets.DISCORD_WEBHOOK_URL || 'https://discord.com/api/webhooks/1526538394904035359/MmLUwCC2sOMjXHw-kh_f_-SjVABCyTtalAXfg6pgFsdQrsg_ISk25Nx7bfFKAWLHPCq6' }}
+          status: ${{ job.status }}
+          nocontext: true
+          title: "Trạng thái CI/CD APK: ${{ github.repository }}"
+          description: |
+            **Kết quả:** `${{ job.status }}`
+            **Nhánh:** `${{ github.ref_name }}`
+            **Thời gian chạy:** `${{ env.build_duration }}`
+
+            ${{ env.build_result_msg }}
+
+            👉 Bấm vào tiêu đề bên trên để xem log chi tiết.

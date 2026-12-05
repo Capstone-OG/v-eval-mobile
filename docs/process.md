@@ -503,3 +503,11 @@ Lint/check:js and 33 tests passed; backend unchanged.
 | Dùng chung | Hoàn thành | Tiêu đề trang, nút đóng kết quả/thông báo, lọc thông báo an toàn |
 | Kiểm thử cuối | Đạt | Lint/check:js, 34 tests, web export |
 | SMTP | Chưa giải quyết | Brevo từ chối IP với mã 525 |
+
+## Thiết lập CI & Auto-Release Android APK [05/12/2026]
+
+| Hạng mục | Trạng thái | Chi tiết |
+| --- | --- | --- |
+| CI kiểm định tự động (`.github/workflows/ci.yml`) | Hoàn thành | Node 22, `npm ci`, `lint`, `check:js`, `test`, `export:android` cho `develop` & `main` |
+| Auto Build & Release APK (`.github/workflows/build-and-release-apk.yml`) | Hoàn thành | `expo prebuild` + Gradle `assembleRelease` (`arm64-v8a`), xuất `V-Eval.apk`, upload artifact, tự động tạo GitHub Release & báo cáo Discord |
+| Commit Tracker (`.github/workflows/discord-commit-tracker.yml`) | Hoàn thành | Tự động gửi thông tin commit và `UPDATE.md` về Discord |

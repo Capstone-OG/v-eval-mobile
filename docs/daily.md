@@ -568,3 +568,11 @@ Versioned student progress dashboard, weekly timetable, score forecast and paren
 - Gom riêng theo chức năng: xác thực/đăng ký và gửi lại OTP; giao diện danh sách con; nút đóng lịch học; tài khoản/bảo mật; thành phần giao diện và thông báo dùng chung; tài liệu.
 - Giữ toàn bộ chỉnh sửa giao diện còn lại đã có trong workspace. Không thay đổi Backend/Web Client.
 - Kiểm tra cuối: lint, check:js, 34/34 unit tests, web export tại .local_logs/final-commit-check đạt. SMTP vẫn bị lỗi 525; chưa xác nhận giao OTP thật.
+
+## [05/12/2026] Thiết lập CI, Auto-Release Android APK & Discord Tracker
+
+- Thêm 3 GitHub Actions workflows (chuẩn hóa từ mô hình `ShootMatch` sang cấu trúc gốc Expo SDK 58 của `v-eval-mobile`):
+  - [`.github/workflows/ci.yml`](../.github/workflows/ci.yml): Chạy `npm ci`, `npm run lint`, `npm run check:js`, `npm test`, `npm run export:android` trên Node 22 khi push/PR vào `develop` và `main`.
+  - [`.github/workflows/build-and-release-apk.yml`](../.github/workflows/build-and-release-apk.yml): Tự động `expo prebuild --platform android --non-interactive`, biên dịch `./gradlew assembleRelease -PreactNativeArchitectures=arm64-v8a` với Zulu JDK 17 & Gradle cache, đóng gói `V-Eval.apk`, upload artifact và tự động phát hành GitHub Release (`v-eval-build-<run_number>`) kèm thông báo Discord. Hỗ trợ chạy tay `workflow_dispatch` (có input tùy chọn `api_url`).
+  - [`.github/workflows/discord-commit-tracker.yml`](../.github/workflows/discord-commit-tracker.yml): Gửi thông báo commit + ghi chú `UPDATE.md` về kênh Discord dự án.
+- Kiểm tra cú pháp YAML cho toàn bộ 3 file workflow đạt 100%.

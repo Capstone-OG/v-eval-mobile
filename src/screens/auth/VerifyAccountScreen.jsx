@@ -1,6 +1,6 @@
 import { useToastState } from '../../context/ToastContext';
 import React, { useEffect, useState } from 'react';
-import { KeyboardAvoidingView, Platform, StyleSheet, Text, TextInput, View } from 'react-native';
+import { StyleSheet, Text, TextInput, View } from 'react-native';
 import { Redirect, router, useLocalSearchParams } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { useSession } from '../../context/SessionContext';
@@ -75,8 +75,8 @@ export default function VerifyAccountScreen() {
   }
 
   return (
-    <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
       <Page
+        keyboardAware
         title={verified ? 'Xác thực thành công!' : 'Xác thực tài khoản'}
         subtitle="Kích hoạt tài khoản V-Eval để bắt đầu học tập."
       >
@@ -110,7 +110,7 @@ export default function VerifyAccountScreen() {
               {/* Email Input */}
               <View style={localStyles.fieldGroup}>
                 <Label>Email đăng ký</Label>
-                <View style={localStyles.inputWrapper}>
+                <View collapsable={false} style={localStyles.inputWrapper}>
                   <Ionicons name="mail-outline" size={18} color={colors.muted} style={localStyles.fieldIcon} />
                   <TextInput
                     accessibilityLabel="Email xác thực"
@@ -131,7 +131,7 @@ export default function VerifyAccountScreen() {
               {/* OTP Input */}
               <View style={localStyles.fieldGroup}>
                 <Label>Mã xác thực OTP (6 chữ số)</Label>
-                <View style={localStyles.otpInputWrapper}>
+                <View collapsable={false} style={localStyles.otpInputWrapper}>
                   <TextInput
                     accessibilityLabel="Mã OTP"
                     style={localStyles.otpTextInput}
@@ -196,7 +196,6 @@ export default function VerifyAccountScreen() {
           )}
         </Card>
       </Page>
-    </KeyboardAvoidingView>
   );
 }
 

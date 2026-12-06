@@ -4,7 +4,6 @@ import {
   ActivityIndicator,
   Animated,
   Keyboard,
-  KeyboardAvoidingView,
   Modal,
   Platform,
   Pressable,
@@ -345,8 +344,8 @@ export default function RegisterScreen() {
     emailCheck.isAvailable;
 
   return (
-    <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-      <Page hideHeader>
+    <>
+      <Page hideHeader keyboardAware>
         {/* Clean Modern Brand Header */}
         <View style={localStyles.brandHeader}>
           <View style={localStyles.logoContainer}>
@@ -458,6 +457,8 @@ export default function RegisterScreen() {
               <TextInput
                 ref={(input) => { fieldInputRefs.current.fullName = input; }}
                 accessibilityLabel="Họ và tên"
+                placeholder="Nhập họ và tên đầy đủ"
+                placeholderTextColor={colors.muted}
                 style={localStyles.textInput}
                 value={form.fullName}
                 onChangeText={change('fullName')}
@@ -493,6 +494,8 @@ export default function RegisterScreen() {
               />
               <TextInput
                 accessibilityLabel="Email đăng ký"
+                placeholder="Nhập email của bạn"
+                placeholderTextColor={colors.muted}
                 ref={(input) => { fieldInputRefs.current.email = input; }}
                 style={[localStyles.textInput, { minWidth: 0, minHeight: 50 }]}
                 value={form.email}
@@ -575,6 +578,8 @@ export default function RegisterScreen() {
               <TextInput
                 ref={(input) => { fieldInputRefs.current.phone = input; }}
                 accessibilityLabel="Số điện thoại"
+                placeholder="Ví dụ: 0912345678"
+                placeholderTextColor={colors.muted}
                 style={localStyles.textInput}
                 value={form.phone}
                 onChangeText={change('phone')}
@@ -611,6 +616,8 @@ export default function RegisterScreen() {
                   <TextInput
                 ref={(input) => { fieldInputRefs.current.schoolName = input; }}
                     accessibilityLabel="Trường đang học"
+                    placeholder="Nhập tên trường đang học"
+                    placeholderTextColor={colors.muted}
                     style={localStyles.textInput}
                     value={form.schoolName}
                     onChangeText={change('schoolName')}
@@ -741,6 +748,8 @@ export default function RegisterScreen() {
               <TextInput
                 ref={(input) => { fieldInputRefs.current.password = input; }}
                 accessibilityLabel="Mật khẩu đăng ký"
+                placeholder="Tạo mật khẩu mới"
+                placeholderTextColor={colors.muted}
                 style={localStyles.textInput}
                 value={form.password}
                 onChangeText={change('password')}
@@ -820,6 +829,8 @@ export default function RegisterScreen() {
               <TextInput
                 ref={(input) => { fieldInputRefs.current.confirm = input; }}
                 accessibilityLabel="Xác nhận mật khẩu"
+                placeholder="Nhập lại mật khẩu"
+                placeholderTextColor={colors.muted}
                 style={localStyles.textInput}
                 value={confirm}
                 onChangeText={setConfirm}
@@ -905,7 +916,7 @@ export default function RegisterScreen() {
         onSelect={setCampusId}
         onClose={() => setOpenDropdown(null)}
       />
-    </KeyboardAvoidingView>
+    </>
   );
 }
 
@@ -1055,16 +1066,9 @@ const localStyles = StyleSheet.create({
     minHeight: 52
   },
   inputWrapperFocused: {
-    borderColor: '#2563EB',
+    borderColor: colors.blue,
     backgroundColor: '#FFFFFF',
     ...Platform.select({
-      ios: {
-        shadowColor: '#2563EB',
-        shadowOffset: { width: 0, height: 3 },
-        shadowOpacity: 0.1,
-        shadowRadius: 8
-      },
-      android: { elevation: 2 },
       web: { boxShadow: '0 0 0 3px rgba(37, 99, 235, 0.12)' }
     })
   },

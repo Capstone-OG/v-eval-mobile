@@ -595,3 +595,55 @@ Separated the dismiss backdrop from the notification panel so scroll gestures do
 
 - Tách 4 commit mobile mới từ `System-Repo` (`c315e1a`..`4494287`, gồm `PaymentReceiptModal` và các bản sửa ngày `06/12/2026`) gộp cùng `origin/develop` (`6ec1072` chứa 3 GitHub Actions workflows).
 - Thiết lập `All Services/v-eval-mobile` thành repo Git độc lập với `origin` trỏ trực tiếp về `https://github.com/Capstone-OG/v-eval-mobile.git`.
+
+
+## [06/12/2026] Parent transaction receipt popup
+
+Connected each parent tuition-history row to PaymentReceiptModal using the selected payment from the currently displayed child. Added a disclosure arrow and accessible button labels. Matched the web receipt with course-name heading, payment status, order/student/recipient/method/payer/reference/time rows, framed details, dashed paper separator, pink total and confirmation caption only for successful payments. The popup is read-only and scrollable, with X/Close/backdrop/Android-back dismissal and Escape on web preview. It reuses existing tuition API data without another request.
+
+Validation: lint, check:js, all 38 tests and iOS Hermes export passed. New receipt tests cover actual fields, unknown/missing amounts, status accuracy and isolation between selected payments/children. Device interaction and visual acceptance remain pending. No backend changes.
+
+
+## [06/12/2026] - Stabilize login input focus
+
+- Email/password wrappers now explicitly remain native views via collapsable=false. Removed focus-only native shadow/elevation to avoid changing native stacking structure while TextInput becomes first responder. Focus still changes border and background; web keeps its focus ring.
+- Validation: lint and check:js passed; 38/38 tests passed; iOS Hermes export succeeded. Physical iOS keyboard/focus behavior remains to be verified on the phone.
+
+
+## [06/12/2026] - Audit keyboard focus across all forms
+
+- User confirmed Expo Go on iPhone shows then immediately hides the keyboard. Previous login-only patch did not cover registration, profile editing or password-change focus shadows.
+- Audited every TextInput in seven screens. Stabilized native input parent views across login, recovery, verification, profile, security and child linking; registration wrappers were already non-collapsible. Removed remaining focus-only native shadows/elevation from registration, profile and security.
+- Registration, password recovery and verification now use Page native iOS keyboard insets consistently with login. Page explicitly disables keyboard dismissal on scrolling and clipped-subview removal. Native modal keyboard avoidance remains in place.
+- Verification: lint and check:js passed, 38/38 tests passed, iOS Hermes export succeeded, git diff --check passed. These automated checks do not validate the physical keyboard; device retest remains pending.
+
+
+## [06/12/2026] - Password confirmation keyboard visibility
+
+- AccountSecurityScreen omitted Page keyboardAware, leaving iOS scroll content insets unchanged when the keyboard covered the confirmation field.
+- Enabled the existing Page native keyboard-inset handling for password changes so the confirmation field and save actions can scroll above the keyboard.
+- Lint, check:js and iOS Hermes export passed. Physical device scrolling verification pending.
+
+
+## [06/12/2026] - Live password-change validation
+
+- Added inline error feedback when the new password equals the current password, and live matched/mismatched feedback below confirmation. Comparisons preserve exact input, including whitespace and case.
+- Save is enabled only when the current password is present, new password meets existing complexity rules, new differs from current, and confirmation matches. Existing submit guards remain in place; server validates the actual current password.
+- Lint, check:js and git diff --check passed. Physical device verification pending.
+
+
+## [06/12/2026] - Login placeholders
+
+- Added Vietnamese placeholders to email and password inputs with the existing muted text color. Lint and check:js passed.
+
+
+## [06/12/2026] - Complete input placeholders
+
+- Audited all 17 TextInput declarations across seven screens, including dynamic profile/password helper callers. Added missing placeholders and muted hint colors to registration name, email, phone, school, password and confirmation fields.
+- Recovery, verification, child linking, profile and password-change inputs already supply placeholders. AST audit found zero missing placeholder attributes. Lint and check:js passed.
+
+
+## [06/12/2026] - Password-reset character spacing
+
+- Explicitly set normal letterSpacing=0 and left text alignment on recovery email/password/confirmation inputs. OTP retains its separate spaced, centered style. Password values are unchanged; no trimming or character replacement.
+- Lint and check:js passed. Verify password confirmation appearance on the physical phone after reloading.

@@ -62,6 +62,7 @@ export default function LoginScreen() {
           <View style={localStyles.fieldGroup}>
             <Label style={localStyles.fieldLabel}>Email</Label>
             <View
+              collapsable={false}
               style={[
                 localStyles.inputWrapper,
                 focusedField === 'email' && localStyles.inputWrapperFocused
@@ -75,6 +76,8 @@ export default function LoginScreen() {
               />
               <TextInput
                 accessibilityLabel="Email"
+                placeholder="Nhập email của bạn"
+                placeholderTextColor={colors.muted}
                 style={localStyles.textInput}
                 value={email}
                 onChangeText={setEmail}
@@ -93,6 +96,7 @@ export default function LoginScreen() {
           <View style={localStyles.fieldGroup}>
             <Label style={localStyles.fieldLabel}>Mật khẩu</Label>
             <View
+              collapsable={false}
               style={[
                 localStyles.inputWrapper,
                 focusedField === 'password' && localStyles.inputWrapperFocused
@@ -106,6 +110,8 @@ export default function LoginScreen() {
               />
               <TextInput
                 accessibilityLabel="Mật khẩu"
+                placeholder="Nhập mật khẩu"
+                placeholderTextColor={colors.muted}
                 style={localStyles.textInput}
                 value={password}
                 onChangeText={setPassword}
@@ -300,13 +306,6 @@ const localStyles = StyleSheet.create({
     borderColor: '#2563EB',
     backgroundColor: '#FFFFFF',
     ...Platform.select({
-      ios: {
-        shadowColor: '#2563EB',
-        shadowOffset: { width: 0, height: 3 },
-        shadowOpacity: 0.1,
-        shadowRadius: 8
-      },
-      android: { elevation: 2 },
       web: { boxShadow: '0 0 0 3px rgba(37, 99, 235, 0.12)' }
     })
   },

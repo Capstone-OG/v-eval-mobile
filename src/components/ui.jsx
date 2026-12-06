@@ -478,6 +478,8 @@ export function Page({
         contentContainerStyle={s.content}
         automaticallyAdjustKeyboardInsets={keyboardAware && Platform.OS === 'ios'}
         keyboardShouldPersistTaps="handled"
+        keyboardDismissMode="none"
+        removeClippedSubviews={false}
         showsVerticalScrollIndicator={false}
         refreshControl={
           resource ? (

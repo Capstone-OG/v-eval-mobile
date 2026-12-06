@@ -1,6 +1,6 @@
 import { useToastState } from '../../context/ToastContext';
 import React, { useState } from 'react';
-import { KeyboardAvoidingView, Platform, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { router } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { useSession } from '../../context/SessionContext';
@@ -115,8 +115,8 @@ export default function ForgotPasswordScreen() {
   const stepNumbers = { email: 'Bước 1/3', otp: 'Bước 2/3', password: 'Bước 3/3', done: 'Hoàn tất' };
 
   return (
-    <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
       <Page
+        keyboardAware
         eyebrow="KHÔI PHỤC MẬT KHẨU"
         title={titles[step]}
         subtitle="Khôi phục tài khoản V-Eval bằng email đã đăng ký."
@@ -134,7 +134,7 @@ export default function ForgotPasswordScreen() {
               <Body>Nhập email tài khoản V-Eval để nhận mã xác thực đặt lại mật khẩu.</Body>
               <View style={localStyles.fieldGroup}>
                 <Label>Địa chỉ Email</Label>
-                <View style={localStyles.inputWrapper}>
+                <View collapsable={false} style={localStyles.inputWrapper}>
                   <Ionicons name="mail-outline" size={18} color={colors.muted} style={localStyles.fieldIcon} />
                   <TextInput
                     accessibilityLabel="Email khôi phục"
@@ -174,7 +174,7 @@ export default function ForgotPasswordScreen() {
 
               <View style={localStyles.fieldGroup}>
                 <Label>Mã xác thực OTP (6 chữ số)</Label>
-                <View style={localStyles.otpInputWrapper}>
+                <View collapsable={false} style={localStyles.otpInputWrapper}>
                   <TextInput
                     accessibilityLabel="OTP khôi phục mật khẩu"
                     style={localStyles.otpTextInput}
@@ -207,7 +207,7 @@ export default function ForgotPasswordScreen() {
 
               <View style={localStyles.fieldGroup}>
                 <Label>Mật khẩu mới</Label>
-                <View style={localStyles.inputWrapper}>
+                <View collapsable={false} style={localStyles.inputWrapper}>
                   <Ionicons name="lock-closed-outline" size={18} color={colors.muted} style={localStyles.fieldIcon} />
                   <TextInput
                     accessibilityLabel="Mật khẩu mới"
@@ -235,7 +235,7 @@ export default function ForgotPasswordScreen() {
 
               <View style={localStyles.fieldGroup}>
                 <Label>Xác nhận mật khẩu mới</Label>
-                <View style={localStyles.inputWrapper}>
+                <View collapsable={false} style={localStyles.inputWrapper}>
                   <Ionicons name="shield-checkmark-outline" size={18} color={colors.muted} style={localStyles.fieldIcon} />
                   <TextInput
                     accessibilityLabel="Xác nhận mật khẩu mới"
@@ -345,7 +345,6 @@ export default function ForgotPasswordScreen() {
           )}
         </Card>
       </Page>
-    </KeyboardAvoidingView>
   );
 }
 
@@ -378,6 +377,8 @@ const localStyles = StyleSheet.create({
   textInput: {
     flex: 1,
     fontSize: 15,
+    letterSpacing: 0,
+    textAlign: 'left',
     color: colors.ink,
     paddingVertical: 12
   },

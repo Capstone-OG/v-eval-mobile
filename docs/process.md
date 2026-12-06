@@ -555,3 +555,68 @@ TuitionSection opens the existing PaymentReceiptModal from a transaction row. Th
 | Web-aligned paper receipt | Implemented | Course heading, status, two-column details, pink amount, success-only confirmation caption and scrollable body |
 | Status and amount integrity | Passed | Exact SUCCESS/PAID recognition; pending/failed/unknown states do not claim successful payment; unavailable fields remain unavailable |
 | Checks | Passed | Lint, check:js, 38 tests and iOS Hermes export; phone interaction/visual acceptance pending |
+
+
+## [06/12/2026] - Authentication input focus
+
+Login retains stable native containers around email/password inputs; focus changes colors without introducing a native shadow stacking context.
+
+| Item | Status | Verification |
+| --- | --- | --- |
+| Stable login field wrappers | Implemented | Lint, check:js, 38 tests and iOS Hermes export passed |
+| Keyboard on physical iOS device | Pending | Reload app, type in both fields and switch focus |
+
+
+## [06/12/2026] - Form keyboard handling
+
+Authentication pages use native iOS ScrollView insets. All input containers retain stable native views; focus styling changes colors without native shadows. Modal forms retain their own KeyboardAvoidingView.
+
+| Item | Status | Verification |
+| --- | --- | --- |
+| Seven-screen TextInput audit and focus stability changes | Implemented | Lint, check:js, 38/38 tests, iOS Hermes export and diff check passed |
+| Expo Go keyboard regression on physical iPhone | Pending | Reload; type, switch fields, toggle password and test modal profile/link form |
+
+
+## [06/12/2026] - Password-change keyboard layout
+
+AccountSecurityScreen uses Page keyboardAware to include the iOS keyboard height in its scroll insets.
+
+| Item | Status | Verification |
+| --- | --- | --- |
+| Confirmation and save-area scrolling | Implemented | Lint, check:js, iOS Hermes export passed; phone verification pending |
+
+
+## [06/12/2026] - Password validation feedback
+
+Password-change feedback is derived from current input on each render and the submit handler retains validation before calling the API.
+
+| Item | Status | Verification |
+| --- | --- | --- |
+| New/current difference, confirmation match and save gating | Implemented | Lint, check:js and diff check passed; device check pending |
+
+
+## [06/12/2026] - Login input guidance
+
+Email and password inputs show Vietnamese placeholders when empty.
+
+| Item | Status | Validation |
+| --- | --- | --- |
+| Login placeholders | Complete | Lint and check:js passed |
+
+
+## [06/12/2026] - Input placeholder coverage
+
+All mobile TextInput declarations and dynamic field-helper callers provide contextual empty-state guidance.
+
+| Item | Status | Validation |
+| --- | --- | --- |
+| Registration placeholders and all-screen audit | Complete | 17 TextInput declarations, zero missing placeholder attributes; lint and check:js passed |
+
+
+## [06/12/2026] - Recovery text spacing
+
+Recovery password fields explicitly use normal character spacing and left alignment, separate from the OTP style.
+
+| Item | Status | Validation |
+| --- | --- | --- |
+| Reset password and confirmation spacing | Implemented | Lint and check:js passed; phone visual verification pending |

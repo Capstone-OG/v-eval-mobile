@@ -1,6 +1,6 @@
-import React, { useCallback } from 'react';
-import { Platform, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
-import { Redirect, router, useFocusEffect } from 'expo-router';
+import React from 'react';
+import { ActivityIndicator, Platform, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { Redirect, router } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { useSession } from '../../context/SessionContext';
 import { useParentChildren } from '../../context/ParentChildrenContext';
@@ -144,20 +144,13 @@ function ChildContextBanner({ child }) {
 export default function ParentResultsScreen({ section, childId }) {
   const { resource, linkedChildren } = useParentChildren();
   const activeChild = linkedChildById(linkedChildren, childId);
-  const { reload } = resource;
-
-  useFocusEffect(
-    useCallback(() => {
-      reload();
-    }, [reload])
-  );
 
   const handleBack = () => {
     if (router.canGoBack()) router.back();
     else router.replace('/(tabs)');
   };
 
-  if (resource.loading || resource.error || !activeChild) {
+  if (resource.error || !activeChild) {
     return (
       <Page eyebrow="PHỤ HUYNH ĐỒNG HÀNH" title="Theo dõi con" onBack={handleBack} resource={resource}>
         {!resource.loading && !resource.error ? (
@@ -198,21 +191,22 @@ export default function ParentResultsScreen({ section, childId }) {
     );
   }
 
+  const Overview = section === 'profile' || section === 'warnings' ? ChildOverview : ChildRemoteOverview;
   return (
-    <ChildOverview
+    <Overview
       key={`${activeChild.studentId}:${section}`}
       child={activeChild}
       section={section}
       header={contextHeader}
       onBack={handleBack}
+      resource={resource}
     />
   );
 }
 
-function ChildOverview({ child, section, header, onBack }) {
+function ChildRemoteOverview({ child, section, header, onBack }) {
   const { user, api } = useSession();
   const resource = useResource(async () => {
-    if (section === 'warnings' || section === 'profile') return child;
     if (section === 'tuition') {
       const status = await api.tuition(child.studentId);
       if (status?.studentId !== child.studentId) {
@@ -227,6 +221,10 @@ function ChildOverview({ child, section, header, onBack }) {
     return dashboard;
   }, `${user.id}:${child.studentId}:${section}`);
 
+  return <ChildOverview child={child} section={section} header={header} onBack={onBack} resource={resource} />;
+}
+
+function ChildOverview({ child, section, header, onBack, resource }) {
   const data = resource.data;
   const title =
     section === 'profile'
@@ -250,6 +248,21 @@ function ChildOverview({ child, section, header, onBack }) {
       onBack={onBack}
       resource={resource}
       contentHeader={header}
+      headerRight={section === 'profile' ? (
+        <TouchableOpacity
+          accessibilityRole="button"
+          accessibilityLabel="Làm mới thông tin của con"
+          accessibilityState={{ disabled: resource.loading, busy: resource.loading }}
+          disabled={resource.loading}
+          onPress={resource.reload}
+          hitSlop={8}
+          style={styles.refreshButton}
+        >
+          {resource.loading ? <ActivityIndicator size="small" color={colors.blueDark} /> : (
+            <Ionicons name="refresh-outline" size={18} color={colors.blueDark} />
+          )}
+        </TouchableOpacity>
+      ) : undefined}
     >
       {data && section === 'profile' ? <ProfileSection child={child} /> : null}
       {data && section === 'progress' ? <ProgressSection data={data} /> : null}
@@ -961,6 +974,16 @@ function InfoRow({ icon, label, value, last = false }) {
 }
 
 const styles = StyleSheet.create({
+  refreshButton: {
+    width: 36,
+    height: 36,
+    borderRadius: 18,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: colors.blueLight,
+    borderWidth: 1,
+    borderColor: colors.blueBorder
+  },
   // Compact Child Context Banner
   childBanner: {
     backgroundColor: '#0B1E4B',

@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { KeyboardAvoidingView, Platform, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Platform, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { Redirect, router } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { useSession } from '../../context/SessionContext';
@@ -38,8 +38,7 @@ export default function LoginScreen() {
   }
 
   return (
-    <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-      <Page hideHeader>
+    <Page hideHeader keyboardAware>
         {/* Clean Modern Brand Header */}
         <View style={localStyles.brandHeader}>
           <View style={localStyles.logoContainer}>
@@ -204,8 +203,7 @@ export default function LoginScreen() {
             Dành cho học sinh và phụ huynh hệ thống V-Eval
           </Text>
         </View>
-      </Page>
-    </KeyboardAvoidingView>
+    </Page>
   );
 }
 

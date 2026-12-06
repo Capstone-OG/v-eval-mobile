@@ -511,3 +511,35 @@ Lint/check:js and 33 tests passed; backend unchanged.
 | CI kiểm định tự động (`.github/workflows/ci.yml`) | Hoàn thành | Node 22, `npm ci`, `lint`, `check:js`, `test`, `export:android` cho `develop` & `main` |
 | Auto Build & Release APK (`.github/workflows/build-and-release-apk.yml`) | Hoàn thành | `expo prebuild` + Gradle `assembleRelease` (`arm64-v8a`), xuất `V-Eval.apk`, upload artifact, tự động tạo GitHub Release & báo cáo Discord |
 | Commit Tracker (`.github/workflows/discord-commit-tracker.yml`) | Hoàn thành | Tự động gửi thông tin commit và `UPDATE.md` về Discord |
+
+### Parent child overview loading - 06/12/2026
+
+ParentChildrenProvider owns the session-scoped overview resource. Navigation focus does not invalidate it. The child profile refresh button, pull-to-refresh, retry and successful linking explicitly reload it. Progress, results and tuition retain their own section requests.
+
+| Item | Status | Validation |
+| --- | --- | --- |
+| Preserve overview on back navigation and manual refresh | Implemented | Removed both focus reload effects; profile uses shared resource. Lint, check:js, 34 tests and iOS Hermes export passed. Verify navigation and refresh on device. |
+
+
+### Login keyboard layout - 06/12/2026
+
+The login Page uses native iOS ScrollView keyboard insets as the single keyboard layout adjustment. The shared Page option defaults off to contain the change to login.
+
+| Item | Status | Evidence / remaining work |
+| --- | --- | --- |
+| First password-focus keyboard layout | Implemented; device validation pending | Removed login KeyboardAvoidingView; enabled keyboardAware on login. Lint, check:js and iOS Hermes export passed. Verify first focus, field switching, hide/show password and dismissal on iPhone. |
+
+
+### Notification detail scroll layout - 06/12/2026
+
+Modal dismissal uses a sibling backdrop Pressable; the notification panel is a View. Detail height is bounded, header/footer do not shrink and the content ScrollView fills the remaining space.
+
+| Item | Status | Validation |
+| --- | --- | --- |
+| Scroll long notification details | Implemented; device validation pending | Lint, check:js and iOS Hermes export passed. Verify long message/teacher note, close/back buttons and outside-tap dismissal on iPhone. |
+
+### Standalone repository migration - 06/12/2026
+
+| Item | Status | Details |
+| --- | --- | --- |
+| Detach `v-eval-mobile` from `System-Repo` | Completed | Independent `.git` pointing to `Capstone-OG/v-eval-mobile.git`; merged `origin/develop` (`6ec1072`) with `c315e1a`..`4494287` on `TNhan/branch-mobile`. |

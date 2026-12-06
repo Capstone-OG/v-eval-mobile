@@ -1,4 +1,4 @@
-import React, { useCallback, useState } from 'react';
+import React, { useState } from 'react';
 import {
   ActivityIndicator,
   KeyboardAvoidingView,
@@ -12,7 +12,7 @@ import {
   TouchableOpacity,
   View
 } from 'react-native';
-import { router, useFocusEffect } from 'expo-router';
+import { router } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { useSession } from '../../context/SessionContext';
 import { useParentChildren } from '../../context/ParentChildrenContext';
@@ -42,11 +42,6 @@ export default function ParentChildrenScreen() {
   const { user, api } = useSession();
   const { resource, linkedChildren } = useParentChildren();
   const { reload } = resource;
-  useFocusEffect(
-    useCallback(() => {
-      reload();
-    }, [reload])
-  );
 
   const { showToast } = useToast();
   const [linkOpen, setLinkOpen] = useState(false);

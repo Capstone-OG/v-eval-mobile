@@ -512,3 +512,12 @@ ParentChildrenProvider owns the session-scoped overview resource. Navigation foc
 | Item | Status | Validation |
 | --- | --- | --- |
 | Preserve overview on back navigation and manual refresh | Implemented | Removed both focus reload effects; profile uses shared resource. Lint, check:js, 34 tests and iOS Hermes export passed. Verify navigation and refresh on device. |
+
+
+### Login keyboard layout - 06/12/2026
+
+The login Page uses native iOS ScrollView keyboard insets as the single keyboard layout adjustment. The shared Page option defaults off to contain the change to login.
+
+| Item | Status | Evidence / remaining work |
+| --- | --- | --- |
+| First password-focus keyboard layout | Implemented; device validation pending | Removed login KeyboardAvoidingView; enabled keyboardAware on login. Lint, check:js and iOS Hermes export passed. Verify first focus, field switching, hide/show password and dismissal on iPhone. |

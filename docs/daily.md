@@ -573,3 +573,8 @@ Versioned student progress dashboard, weekly timetable, score forecast and paren
 ## [06/12/2026] Parent child overview manual refresh
 
 Removed focus-triggered parent-children reloads from the child list and child detail screens. The session-scoped ParentChildrenProvider remains the initial loader; returning from progress/results reuses its data. Profile/warnings now use that shared resource directly. Added an accessible compact refresh button to Th?ng tin c?a con with loading/disabled feedback; pull-to-refresh and reload after linking remain. Lint, check:js, 34 tests and iOS Hermes export passed. Device navigation/API-count verification remains pending.
+
+
+## [06/12/2026] Login keyboard adjustment on iOS
+
+Mobile login now opts into native ScrollView keyboard insets instead of resizing Page with KeyboardAvoidingView. Shared Page exposes keyboardAware (default false); other screens retain their behavior. Lint, JavaScript checks and iOS Hermes export passed. First password tap, email/password switching and password visibility still require verification on the reporting iPhone. No backend source changed.

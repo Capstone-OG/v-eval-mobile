@@ -445,3 +445,10 @@ The remaining workspace changes are grouped by authentication, parent roster/lin
 Removed useFocusEffect reloads from ParentChildrenScreen and ParentResultsScreen. ParentChildrenProvider continues to load the overview once per parent session; opening or returning from child sections no longer triggers an overview request from those screens. Profile and warnings consume the shared resource directly, while progress/tuition keep independent loaders and results keep their existing requests. The child profile includes a labeled refresh icon with a loading indicator and disabled state. Existing pull-to-refresh, retry and reload after linking remain available. Existing overview data stays rendered during manual refresh.
 
 Validation: lint, JavaScript checks, all 34 existing tests and iOS Hermes export passed. No backend changes. Physical-device navigation/API-count validation remains pending.
+
+
+## [06/12/2026] iOS login keyboard layout
+
+Login delegates keyboard space adjustment to the native ScrollView using automaticallyAdjustKeyboardInsets on iOS. Its outer KeyboardAvoidingView was removed to avoid viewport resizing during first-focus keyboard presentation. Page exposes an opt-in keyboardAware property, disabled by default. No dependency, backend or native configuration changes were needed.
+
+Validation: npm run lint, npm run check:js and iOS Hermes export passed. Native first-focus behavior cannot be reproduced on this Windows host; acceptance on the reporting iPhone remains pending.

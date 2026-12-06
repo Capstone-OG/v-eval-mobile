@@ -503,3 +503,12 @@ Lint/check:js and 33 tests passed; backend unchanged.
 | Dùng chung | Hoàn thành | Tiêu đề trang, nút đóng kết quả/thông báo, lọc thông báo an toàn |
 | Kiểm thử cuối | Đạt | Lint/check:js, 34 tests, web export |
 | SMTP | Chưa giải quyết | Brevo từ chối IP với mã 525 |
+
+
+### Parent child overview loading - 06/12/2026
+
+ParentChildrenProvider owns the session-scoped overview resource. Navigation focus does not invalidate it. The child profile refresh button, pull-to-refresh, retry and successful linking explicitly reload it. Progress, results and tuition retain their own section requests.
+
+| Item | Status | Validation |
+| --- | --- | --- |
+| Preserve overview on back navigation and manual refresh | Implemented | Removed both focus reload effects; profile uses shared resource. Lint, check:js, 34 tests and iOS Hermes export passed. Verify navigation and refresh on device. |

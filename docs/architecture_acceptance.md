@@ -438,3 +438,10 @@ The configured mobile backend is reachable and email validation succeeds, which 
 ## [03/12/2026] Remaining mobile changes acceptance
 
 The remaining workspace changes are grouped by authentication, parent roster/link modal presentation, student schedule close action, account/security presentation, shared UI/notifications, and documentation. Existing UI edits are preserved. Final ESLint, JavaScript checks, all 34 unit tests and web export passed. No backend or web client code changes are included. SMTP delivery remains unresolved with the independently observed 525 IP authorization rejection; successful real OTP delivery is not claimed.
+
+
+## [06/12/2026] Parent overview resource reuse
+
+Removed useFocusEffect reloads from ParentChildrenScreen and ParentResultsScreen. ParentChildrenProvider continues to load the overview once per parent session; opening or returning from child sections no longer triggers an overview request from those screens. Profile and warnings consume the shared resource directly, while progress/tuition keep independent loaders and results keep their existing requests. The child profile includes a labeled refresh icon with a loading indicator and disabled state. Existing pull-to-refresh, retry and reload after linking remain available. Existing overview data stays rendered during manual refresh.
+
+Validation: lint, JavaScript checks, all 34 existing tests and iOS Hermes export passed. No backend changes. Physical-device navigation/API-count validation remains pending.

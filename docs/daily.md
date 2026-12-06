@@ -568,3 +568,8 @@ Versioned student progress dashboard, weekly timetable, score forecast and paren
 - Gom riêng theo chức năng: xác thực/đăng ký và gửi lại OTP; giao diện danh sách con; nút đóng lịch học; tài khoản/bảo mật; thành phần giao diện và thông báo dùng chung; tài liệu.
 - Giữ toàn bộ chỉnh sửa giao diện còn lại đã có trong workspace. Không thay đổi Backend/Web Client.
 - Kiểm tra cuối: lint, check:js, 34/34 unit tests, web export tại .local_logs/final-commit-check đạt. SMTP vẫn bị lỗi 525; chưa xác nhận giao OTP thật.
+
+
+## [06/12/2026] Parent child overview manual refresh
+
+Removed focus-triggered parent-children reloads from the child list and child detail screens. The session-scoped ParentChildrenProvider remains the initial loader; returning from progress/results reuses its data. Profile/warnings now use that shared resource directly. Added an accessible compact refresh button to Th?ng tin c?a con with loading/disabled feedback; pull-to-refresh and reload after linking remain. Lint, check:js, 34 tests and iOS Hermes export passed. Device navigation/API-count verification remains pending.

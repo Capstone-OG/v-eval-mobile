@@ -469,3 +469,12 @@ Lint, JavaScript checks and iOS Hermes export passed. Physical-device confirmati
 ## [06/12/2026] Standalone repository detachment & develop merge
 
 Merged `origin/develop` (`6ec1072`) into `TNhan/branch-mobile` after splitting mobile commits (`c315e1a`..`4494287`) from `System-Repo` so `All Services/v-eval-mobile` operates as an independent Git repository pointing to `Capstone-OG/v-eval-mobile.git`. Retained `.github/workflows/*`, payment receipt UI, and all `[06/12/2026]` mobile improvements.
+
+
+## [06/12/2026] Parent transaction receipt integration
+
+ParentResultsScreen now passes the selected linked child into TuitionSection. Each transaction row opens PaymentReceiptModal, resolving the selected transaction against the current payment list; no separate detail endpoint or backend changes are needed. The existing keyed child overview remounts when the child changes, clearing the local selection.
+
+PaymentReceiptModal follows the web paper-receipt presentation: V-Eval brand, course heading, exact payment status, bordered two-column details, dashed divider, pink amount and a success-only confirmation caption. Long receipts scroll within a safe-area-bounded small popup. Users can dismiss via X, Close, backdrop, Android back or Escape in web preview. The screen and receipt share exact status mapping, preventing values such as UNPAID from being treated as PAID. Optional payer/reference fields are displayed only when supplied, and missing amounts are not rendered as zero.
+
+Validation: lint, JavaScript checks, 38 tests and iOS Hermes export passed. Four new helper tests cover field mapping, statuses, missing values and payment/child isolation. Authenticated physical-device interaction and visual comparison with the supplied screenshot remain pending. No backend/web repository changes.

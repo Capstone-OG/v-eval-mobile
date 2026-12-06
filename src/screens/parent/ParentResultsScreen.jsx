@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { ActivityIndicator, Platform, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { Redirect, router } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
@@ -10,6 +10,8 @@ import ParentFeatureGrid, { parentSections as sections } from '../../components/
 import StudentScoresScreen from '../student/StudentScoresScreen';
 import { date, number } from '../../utils/format';
 import { linkedChildById, readinessInfo } from '../../utils/parent';
+import PaymentReceiptModal from '../../components/PaymentReceiptModal';
+import { getPaymentStatusMeta } from '../../utils/paymentReceipt';
 
 function getInitials(name) {
   const parts = String(name || '')
@@ -94,20 +96,6 @@ function getAlertStyle(type = '') {
     badgeBorder: '#BFDBFE',
     badgeColor: '#1D4ED8'
   };
-}
-
-function getPaymentStatusMeta(status = '') {
-  const key = String(status).toUpperCase();
-  if (key.includes('PAID') || key.includes('SUCCESS') || key.includes('COMPLET')) {
-    return { label: status || 'Đã thanh toán', bg: '#ECFDF5', border: '#A7F3D0', color: '#047857' };
-  }
-  if (key.includes('PEND') || key.includes('WAIT') || key.includes('PROCESS')) {
-    return { label: status || 'Đang xử lý', bg: '#FFFBEB', border: '#FDE68A', color: '#B45309' };
-  }
-  if (key.includes('FAIL') || key.includes('CANCEL') || key.includes('REJECT')) {
-    return { label: status || 'Thất bại', bg: '#FFF1F2', border: '#FECDD3', color: '#BE123C' };
-  }
-  return { label: status || 'Chưa rõ', bg: '#F1F5F9', border: '#CBD5E1', color: '#475569' };
 }
 
 function getSectionEyebrow(section) {
@@ -267,7 +255,7 @@ function ChildOverview({ child, section, header, onBack, resource }) {
       {data && section === 'profile' ? <ProfileSection child={child} /> : null}
       {data && section === 'progress' ? <ProgressSection data={data} /> : null}
       {data && section === 'warnings' ? <WarningsSection child={child} /> : null}
-      {data && section === 'tuition' ? <TuitionSection data={data} /> : null}
+      {data && section === 'tuition' ? <TuitionSection data={data} child={child} /> : null}
     </Page>
   );
 }
@@ -809,10 +797,13 @@ function WarningsSection({ child }) {
 }
 
 /* ==================== 4. TUITION SECTION ==================== */
-function TuitionSection({ data }) {
+function TuitionSection({ data, child }) {
+  const [selectedPayment, setSelectedPayment] = useState(null);
   const isPaid = data.isPaid === true;
   const isUnpaid = data.isPaid === false;
   const payments = Array.isArray(data.payments) ? data.payments : [];
+  const receiptPayment = payments.find((payment) => payment === selectedPayment ||
+    (selectedPayment?.paymentId && payment.paymentId === selectedPayment.paymentId)) || null;
 
   return (
     <>
@@ -895,8 +886,13 @@ function TuitionSection({ data }) {
             {payments.map((payment, index) => {
               const statusMeta = getPaymentStatusMeta(payment.status);
               return (
-                <View
+                <TouchableOpacity
                   key={payment.paymentId || `pay-${index}`}
+                  accessibilityRole="button"
+                  accessibilityLabel={`Xem chi tiết giao dịch ${payment.courseName || 'học phí'}`}
+                  accessibilityHint="Mở phiếu thông tin giao dịch"
+                  onPress={() => setSelectedPayment(payment)}
+                  activeOpacity={0.7}
                   style={[
                     styles.paymentRow,
                     index < payments.length - 1 && styles.paymentRowDivider
@@ -928,7 +924,8 @@ function TuitionSection({ data }) {
                     </View>
                   </View>
                   <Text style={styles.paymentAmount}>{number(payment.amount, ' đ')}</Text>
-                </View>
+                  <Ionicons name="chevron-forward" size={16} color={colors.muted} />
+                </TouchableOpacity>
               );
             })}
           </View>
@@ -939,6 +936,12 @@ function TuitionSection({ data }) {
           </View>
         )}
       </Card>
+
+      <PaymentReceiptModal
+        payment={receiptPayment}
+        studentName={child.studentName}
+        onClose={() => setSelectedPayment(null)}
+      />
 
       {/* Web Portal Notice */}
       <View style={styles.noticeCard}>

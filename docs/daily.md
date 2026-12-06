@@ -595,3 +595,10 @@ Separated the dismiss backdrop from the notification panel so scroll gestures do
 
 - Tách 4 commit mobile mới từ `System-Repo` (`c315e1a`..`4494287`, gồm `PaymentReceiptModal` và các bản sửa ngày `06/12/2026`) gộp cùng `origin/develop` (`6ec1072` chứa 3 GitHub Actions workflows).
 - Thiết lập `All Services/v-eval-mobile` thành repo Git độc lập với `origin` trỏ trực tiếp về `https://github.com/Capstone-OG/v-eval-mobile.git`.
+
+
+## [06/12/2026] Parent transaction receipt popup
+
+Connected each parent tuition-history row to PaymentReceiptModal using the selected payment from the currently displayed child. Added a disclosure arrow and accessible button labels. Matched the web receipt with course-name heading, payment status, order/student/recipient/method/payer/reference/time rows, framed details, dashed paper separator, pink total and confirmation caption only for successful payments. The popup is read-only and scrollable, with X/Close/backdrop/Android-back dismissal and Escape on web preview. It reuses existing tuition API data without another request.
+
+Validation: lint, check:js, all 38 tests and iOS Hermes export passed. New receipt tests cover actual fields, unknown/missing amounts, status accuracy and isolation between selected payments/children. Device interaction and visual acceptance remain pending. No backend changes.

@@ -543,3 +543,15 @@ Modal dismissal uses a sibling backdrop Pressable; the notification panel is a V
 | Item | Status | Details |
 | --- | --- | --- |
 | Detach `v-eval-mobile` from `System-Repo` | Completed | Independent `.git` pointing to `Capstone-OG/v-eval-mobile.git`; merged `origin/develop` (`6ec1072`) with `c315e1a`..`4494287` on `TNhan/branch-mobile`. |
+
+
+### Parent payment receipt details - 06/12/2026
+
+TuitionSection opens the existing PaymentReceiptModal from a transaction row. The selected receipt is resolved against the current child's payment list, so removed payments are not shown and refreshed values are used. Receipt details use the existing tuition response; the popup performs no payment action or additional fetch.
+
+| Item | Status | Validation |
+| --- | --- | --- |
+| Transaction-row receipt navigation | Implemented | Touchable rows and accessible disclosure labels open the selected current-child payment |
+| Web-aligned paper receipt | Implemented | Course heading, status, two-column details, pink amount, success-only confirmation caption and scrollable body |
+| Status and amount integrity | Passed | Exact SUCCESS/PAID recognition; pending/failed/unknown states do not claim successful payment; unavailable fields remain unavailable |
+| Checks | Passed | Lint, check:js, 38 tests and iOS Hermes export; phone interaction/visual acceptance pending |

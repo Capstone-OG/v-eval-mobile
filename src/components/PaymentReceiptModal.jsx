@@ -31,8 +31,7 @@ export default function PaymentReceiptModal({ payment, studentName, onClose }) {
               <Ionicons name="close" size={20} color="#64748B" />
             </TouchableOpacity>
             <Text style={styles.brand}>V-EVAL EDUCATION</Text>
-            <Text accessibilityRole="header" style={styles.title}>{receipt.title}</Text>
-            <Text style={styles.course} numberOfLines={3}>{receipt.courseName}</Text>
+            <Text accessibilityRole="header" accessibilityLabel={`${receipt.title}: ${receipt.courseName}`} style={styles.title} numberOfLines={3}>{receipt.courseName}</Text>
             <View style={[styles.status, { backgroundColor: status.bg, borderColor: status.border }]}>
               <Ionicons name={status.icon} size={14} color={status.color} />
               <Text style={[styles.statusText, { color: status.color }]}>{status.title}</Text>
@@ -54,6 +53,7 @@ export default function PaymentReceiptModal({ payment, studentName, onClose }) {
             </View>
           </ScrollView>
           <View style={styles.footer}>
+            <Text style={styles.caption}>{status.success ? 'Chứng từ điện tử xác nhận đóng học phí tại V-Eval' : 'Thông tin giao dịch học phí tại V-Eval'}</Text>
             <TouchableOpacity accessibilityRole="button" onPress={onClose} style={styles.closeButton}>
               <Text style={styles.closeText}>Đóng</Text>
             </TouchableOpacity>
@@ -71,7 +71,6 @@ const styles = StyleSheet.create({
   close: { position: 'absolute', top: 10, right: 10, padding: 6, zIndex: 1 },
   brand: { fontSize: 10, fontWeight: '800', letterSpacing: 1.5, color: '#1D4ED8' },
   title: { fontSize: 18, fontWeight: '800', color: '#0F172A', textAlign: 'center' },
-  course: { fontSize: 13, fontWeight: '600', color: '#475569', textAlign: 'center', lineHeight: 19 },
   status: { borderWidth: 1, borderRadius: 999, paddingHorizontal: 10, paddingVertical: 5, flexDirection: 'row', alignItems: 'center', gap: 5 },
   statusText: { fontSize: 11, fontWeight: '700', flexShrink: 1 },
   tearLine: { marginHorizontal: 20, borderBottomWidth: 1, borderStyle: 'dashed', borderColor: '#CBD5E1' },
@@ -82,8 +81,9 @@ const styles = StyleSheet.create({
   divider: { borderTopWidth: 1, borderTopColor: '#F1F5F9' },
   label: { flexShrink: 0, maxWidth: '43%', fontSize: 12, color: '#64748B', lineHeight: 18 },
   value: { flex: 1, fontSize: 12, fontWeight: '600', color: '#0F172A', lineHeight: 18, textAlign: 'right' },
-  amount: { flex: 1, fontSize: 17, fontWeight: '800', color: '#1D4ED8', textAlign: 'right' },
+  amount: { flex: 1, fontSize: 17, fontWeight: '800', color: '#EC008C', textAlign: 'right' },
   footer: { flexShrink: 0, padding: 16, paddingTop: 4 },
+  caption: { fontSize: 10, color: '#94A3B8', textAlign: 'center', marginBottom: 12, lineHeight: 15 },
   closeButton: { backgroundColor: '#EFF6FF', borderRadius: 12, alignItems: 'center', paddingVertical: 11 },
   closeText: { fontSize: 13, fontWeight: '700', color: '#1D4ED8' }
 });

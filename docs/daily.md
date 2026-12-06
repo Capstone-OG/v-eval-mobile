@@ -578,3 +578,8 @@ Removed focus-triggered parent-children reloads from the child list and child de
 ## [06/12/2026] Login keyboard adjustment on iOS
 
 Mobile login now opts into native ScrollView keyboard insets instead of resizing Page with KeyboardAvoidingView. Shared Page exposes keyboardAware (default false); other screens retain their behavior. Lint, JavaScript checks and iOS Hermes export passed. First password tap, email/password switching and password visibility still require verification on the reporting iPhone. No backend source changed.
+
+
+## [06/12/2026] Notification detail scrolling
+
+Separated the dismiss backdrop from the notification panel so scroll gestures do not pass through nested Pressables. Detail mode now has a bounded panel with a flexible ScrollView and fixed header/footer; enabled a visible scroll indicator and nested scrolling. Selecting a different alert resets its scroll view. Lint, check:js and iOS Hermes export passed; long-message scrolling and backdrop dismissal still need physical-device verification.

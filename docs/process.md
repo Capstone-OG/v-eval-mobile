@@ -521,3 +521,12 @@ The login Page uses native iOS ScrollView keyboard insets as the single keyboard
 | Item | Status | Evidence / remaining work |
 | --- | --- | --- |
 | First password-focus keyboard layout | Implemented; device validation pending | Removed login KeyboardAvoidingView; enabled keyboardAware on login. Lint, check:js and iOS Hermes export passed. Verify first focus, field switching, hide/show password and dismissal on iPhone. |
+
+
+### Notification detail scroll layout - 06/12/2026
+
+Modal dismissal uses a sibling backdrop Pressable; the notification panel is a View. Detail height is bounded, header/footer do not shrink and the content ScrollView fills the remaining space.
+
+| Item | Status | Validation |
+| --- | --- | --- |
+| Scroll long notification details | Implemented; device validation pending | Lint, check:js and iOS Hermes export passed. Verify long message/teacher note, close/back buttons and outside-tap dismissal on iPhone. |

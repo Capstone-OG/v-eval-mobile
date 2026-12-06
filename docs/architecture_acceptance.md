@@ -452,3 +452,10 @@ Validation: lint, JavaScript checks, all 34 existing tests and iOS Hermes export
 Login delegates keyboard space adjustment to the native ScrollView using automaticallyAdjustKeyboardInsets on iOS. Its outer KeyboardAvoidingView was removed to avoid viewport resizing during first-focus keyboard presentation. Page exposes an opt-in keyboardAware property, disabled by default. No dependency, backend or native configuration changes were needed.
 
 Validation: npm run lint, npm run check:js and iOS Hermes export passed. Native first-focus behavior cannot be reproduced on this Windows host; acceptance on the reporting iPhone remains pending.
+
+
+## [06/12/2026] Notification detail scroll containment
+
+The modal backdrop Pressable is now a sibling of the animated panel rather than a pressable ancestor. The panel uses a non-pressable View. Detail mode has an explicit bounded height, a flex-constrained ScrollView, and non-shrinking header/footer. The detail scroll indicator is visible and nested scrolling is enabled. Alert identity keys reset scroll position when another notification is selected. Notification state, APIs and read-status behavior are unchanged.
+
+Lint, JavaScript checks and iOS Hermes export passed. Physical-device confirmation of scrolling, back/close controls and backdrop dismissal remains pending.

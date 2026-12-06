@@ -102,7 +102,6 @@ export default function NotificationCenterModal() {
     Math.min(windowHeight - topOffset - Math.max(insets.bottom, 16) - 20, 510)
   );
   const listMaxHeight = Math.max(160, maxPanelHeight - 162);
-  const detailMaxHeight = Math.max(180, maxPanelHeight - 120);
 
   // Align upward pointer triangle directly under Bell button center
   const bellCenterX = anchor
@@ -131,8 +130,7 @@ export default function NotificationCenterModal() {
         else closeModal();
       }}
     >
-      {/* Outer full-screen Pressable catches every tap outside the dropdown (including 2nd tap on Bell) */}
-      <Pressable
+      <View
         style={[
           styles.overlay,
           {
@@ -140,19 +138,23 @@ export default function NotificationCenterModal() {
             paddingHorizontal: horizontalMargin
           }
         ]}
-        onPress={closeModal}
       >
+        <Pressable
+          style={StyleSheet.absoluteFill}
+          onPress={closeModal}
+          accessibilityRole="button"
+          accessibilityLabel="Đóng thông báo"
+        />
         <Animated.View style={[{ width: panelWidth }, dropdownAnimatedStyle]}>
           {/* Upward Pointer Caret */}
           <View pointerEvents="none" style={[styles.caret, { left: caretLeft }]} />
 
-          <Pressable
-            style={[styles.dropdownCard, { maxHeight: maxPanelHeight }]}
-            onPress={(e) => e.stopPropagation()}
+          <View
+            style={[styles.dropdownCard, { maxHeight: maxPanelHeight }, isDetailView && { height: maxPanelHeight }]}
           >
             {isDetailView ? (
               /* =================== DETAIL VIEW =================== */
-              <View style={styles.container}>
+              <View style={styles.detailContainer}>
                 {/* Crisp Top Bar */}
                 <View style={styles.header}>
                   {returnToList ? (
@@ -188,9 +190,12 @@ export default function NotificationCenterModal() {
 
                 {/* Elevated Detail Canvas */}
                 <ScrollView
-                  style={[styles.canvasScroll, { maxHeight: detailMaxHeight }]}
+                  key={selectedAlert.id}
+                  style={[styles.canvasScroll, styles.detailScroll]}
                   contentContainerStyle={styles.detailBody}
-                  showsVerticalScrollIndicator={false}
+                  showsVerticalScrollIndicator
+                  keyboardShouldPersistTaps="handled"
+                  nestedScrollEnabled
                 >
                   {/* Hero Header Card */}
                   <View style={styles.detailHeroCard}>
@@ -524,9 +529,9 @@ export default function NotificationCenterModal() {
                 </ScrollView>
               </View>
             )}
-          </Pressable>
+          </View>
         </Animated.View>
-      </Pressable>
+      </View>
       <ToastViewport />
       </Modal>
   );
@@ -574,7 +579,16 @@ const styles = StyleSheet.create({
   container: {
     maxHeight: '100%'
   },
+  detailContainer: {
+    flex: 1,
+    minHeight: 0
+  },
+  detailScroll: {
+    flex: 1,
+    minHeight: 0
+  },
   header: {
+    flexShrink: 0,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
@@ -1079,6 +1093,7 @@ const styles = StyleSheet.create({
 
   // Detail Footer
   footerRow: {
+    flexShrink: 0,
     flexDirection: 'row',
     alignItems: 'center',
     gap: 9,

@@ -576,3 +576,22 @@ Versioned student progress dashboard, weekly timetable, score forecast and paren
   - [`.github/workflows/build-and-release-apk.yml`](../.github/workflows/build-and-release-apk.yml): Tự động `expo prebuild --platform android --non-interactive`, biên dịch `./gradlew assembleRelease -PreactNativeArchitectures=arm64-v8a` với Zulu JDK 17 & Gradle cache, đóng gói `V-Eval.apk`, upload artifact và tự động phát hành GitHub Release (`v-eval-build-<run_number>`) kèm thông báo Discord. Hỗ trợ chạy tay `workflow_dispatch` (có input tùy chọn `api_url`).
   - [`.github/workflows/discord-commit-tracker.yml`](../.github/workflows/discord-commit-tracker.yml): Gửi thông báo commit + ghi chú `UPDATE.md` về kênh Discord dự án.
 - Kiểm tra cú pháp YAML cho toàn bộ 3 file workflow đạt 100%.
+
+## [06/12/2026] Parent child overview manual refresh
+
+Removed focus-triggered parent-children reloads from the child list and child detail screens. The session-scoped ParentChildrenProvider remains the initial loader; returning from progress/results reuses its data. Profile/warnings now use that shared resource directly. Added an accessible compact refresh button to Th?ng tin c?a con with loading/disabled feedback; pull-to-refresh and reload after linking remain. Lint, check:js, 34 tests and iOS Hermes export passed. Device navigation/API-count verification remains pending.
+
+
+## [06/12/2026] Login keyboard adjustment on iOS
+
+Mobile login now opts into native ScrollView keyboard insets instead of resizing Page with KeyboardAvoidingView. Shared Page exposes keyboardAware (default false); other screens retain their behavior. Lint, JavaScript checks and iOS Hermes export passed. First password tap, email/password switching and password visibility still require verification on the reporting iPhone. No backend source changed.
+
+
+## [06/12/2026] Notification detail scrolling
+
+Separated the dismiss backdrop from the notification panel so scroll gestures do not pass through nested Pressables. Detail mode now has a bounded panel with a flexible ScrollView and fixed header/footer; enabled a visible scroll indicator and nested scrolling. Selecting a different alert resets its scroll view. Lint, check:js and iOS Hermes export passed; long-message scrolling and backdrop dismissal still need physical-device verification.
+
+## [06/12/2026] Tách repo độc lập & đồng bộ nhánh `TNhan/branch-mobile`
+
+- Tách 4 commit mobile mới từ `System-Repo` (`c315e1a`..`4494287`, gồm `PaymentReceiptModal` và các bản sửa ngày `06/12/2026`) gộp cùng `origin/develop` (`6ec1072` chứa 3 GitHub Actions workflows).
+- Thiết lập `All Services/v-eval-mobile` thành repo Git độc lập với `origin` trỏ trực tiếp về `https://github.com/Capstone-OG/v-eval-mobile.git`.

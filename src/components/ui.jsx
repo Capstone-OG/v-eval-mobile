@@ -205,6 +205,7 @@ export function Page({
   backLabel = 'Quay lại',
   hideHeader = false,
   showTopBar = true,
+  keyboardAware = false,
   backgroundGlow = true
 }) {
   const session = useSession();
@@ -475,6 +476,7 @@ export function Page({
 
       <ScrollView
         contentContainerStyle={s.content}
+        automaticallyAdjustKeyboardInsets={keyboardAware && Platform.OS === 'ios'}
         keyboardShouldPersistTaps="handled"
         showsVerticalScrollIndicator={false}
         refreshControl={

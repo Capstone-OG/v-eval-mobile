@@ -445,3 +445,27 @@ The remaining workspace changes are grouped by authentication, parent roster/lin
 - Added `.github/workflows/build-and-release-apk.yml` adapted from the ShootMatch Android release pipeline for `v-eval-mobile`'s root Expo SDK 58 structure: executes `npx expo prebuild --platform android --non-interactive`, builds `arm64-v8a` release APK via Zulu JDK 17 + Gradle (`./gradlew assembleRelease`), packages `V-Eval.apk`, uploads build artifacts, creates versioned GitHub Releases (`v-eval-build-<run_number>`) on pushes or manual `workflow_dispatch` (with optional `EXPO_PUBLIC_API_URL` override), and dispatches fault-tolerant Discord status notifications.
 - Added `.github/workflows/discord-commit-tracker.yml` for automated commit & `UPDATE.md` notifications.
 - Verified YAML syntax validity across all 3 workflow files.
+
+## [06/12/2026] Parent overview resource reuse
+
+Removed useFocusEffect reloads from ParentChildrenScreen and ParentResultsScreen. ParentChildrenProvider continues to load the overview once per parent session; opening or returning from child sections no longer triggers an overview request from those screens. Profile and warnings consume the shared resource directly, while progress/tuition keep independent loaders and results keep their existing requests. The child profile includes a labeled refresh icon with a loading indicator and disabled state. Existing pull-to-refresh, retry and reload after linking remain available. Existing overview data stays rendered during manual refresh.
+
+Validation: lint, JavaScript checks, all 34 existing tests and iOS Hermes export passed. No backend changes. Physical-device navigation/API-count validation remains pending.
+
+
+## [06/12/2026] iOS login keyboard layout
+
+Login delegates keyboard space adjustment to the native ScrollView using automaticallyAdjustKeyboardInsets on iOS. Its outer KeyboardAvoidingView was removed to avoid viewport resizing during first-focus keyboard presentation. Page exposes an opt-in keyboardAware property, disabled by default. No dependency, backend or native configuration changes were needed.
+
+Validation: npm run lint, npm run check:js and iOS Hermes export passed. Native first-focus behavior cannot be reproduced on this Windows host; acceptance on the reporting iPhone remains pending.
+
+
+## [06/12/2026] Notification detail scroll containment
+
+The modal backdrop Pressable is now a sibling of the animated panel rather than a pressable ancestor. The panel uses a non-pressable View. Detail mode has an explicit bounded height, a flex-constrained ScrollView, and non-shrinking header/footer. The detail scroll indicator is visible and nested scrolling is enabled. Alert identity keys reset scroll position when another notification is selected. Notification state, APIs and read-status behavior are unchanged.
+
+Lint, JavaScript checks and iOS Hermes export passed. Physical-device confirmation of scrolling, back/close controls and backdrop dismissal remains pending.
+
+## [06/12/2026] Standalone repository detachment & develop merge
+
+Merged `origin/develop` (`6ec1072`) into `TNhan/branch-mobile` after splitting mobile commits (`c315e1a`..`4494287`) from `System-Repo` so `All Services/v-eval-mobile` operates as an independent Git repository pointing to `Capstone-OG/v-eval-mobile.git`. Retained `.github/workflows/*`, payment receipt UI, and all `[06/12/2026]` mobile improvements.

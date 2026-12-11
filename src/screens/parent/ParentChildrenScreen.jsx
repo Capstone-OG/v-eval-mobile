@@ -254,7 +254,7 @@ export default function ParentChildrenScreen() {
                   <Text style={styles.inputLabel}>
                     {linkMode === 'code' ? 'Mã liên kết / PIN / đường dẫn' : 'Thông tin tài khoản của con'}
                   </Text>
-                  <View style={[styles.inputBox, inputFocused && styles.inputBoxFocused]}>
+                  <View collapsable={false} style={[styles.inputBox, inputFocused && styles.inputBoxFocused]}>
                     <Ionicons
                       name={linkMode === 'code' ? 'qr-code-outline' : 'person-outline'}
                       size={18}

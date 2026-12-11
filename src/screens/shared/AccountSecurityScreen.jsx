@@ -34,6 +34,9 @@ export default function AccountSecurityScreen() {
   const hasMinLen = newPassword.length >= 8;
   const hasUpperLower = /[A-Z]/.test(newPassword) && /[a-z]/.test(newPassword);
   const hasDigit = /[0-9]/.test(newPassword);
+  const sameAsCurrent = !!currentPassword && !!newPassword && newPassword === currentPassword;
+  const confirmationMatches = !!newPassword && confirmPassword === newPassword;
+  const canSave = !!currentPassword && hasMinLen && hasUpperLower && hasDigit && !sameAsCurrent && confirmationMatches;
 
   async function submit() {
     if (lock.current) return;
@@ -73,12 +76,12 @@ export default function AccountSecurityScreen() {
     }
   }
 
-  function renderPasswordField({ keyName, label, value, onChangeText, visible, onToggleVisible, placeholder }) {
+  function renderPasswordField({ keyName, label, value, onChangeText, visible, onToggleVisible, placeholder, feedback = '', invalid = false }) {
     const isFocused = focusedField === keyName;
     return (
       <View style={styles.fieldGroup}>
         <Text style={styles.fieldLabel}>{label}</Text>
-        <View style={[styles.inputWrap, isFocused && styles.inputWrapFocused, busy && { opacity: 0.6 }]}>
+        <View collapsable={false} style={[styles.inputWrap, isFocused && styles.inputWrapFocused, invalid && styles.inputWrapInvalid, busy && { opacity: 0.6 }]}>
           <Ionicons
             name="lock-closed-outline"
             size={17}
@@ -112,6 +115,11 @@ export default function AccountSecurityScreen() {
             />
           </TouchableOpacity>
         </View>
+        {!!feedback && (
+          <Text accessibilityLiveRegion="polite" style={[styles.fieldFeedback, invalid && styles.fieldFeedbackInvalid]}>
+            {feedback}
+          </Text>
+        )}
       </View>
     );
   }
@@ -127,6 +135,7 @@ export default function AccountSecurityScreen() {
 
   return (
     <Page
+      keyboardAware
       eyebrow="BẢO MẬT TÀI KHOẢN"
       title="Đổi mật khẩu"
       subtitle="Xác nhận bằng mật khẩu hiện tại để cập nhật mật khẩu mới an toàn."
@@ -180,7 +189,9 @@ export default function AccountSecurityScreen() {
               onChangeText: setNewPassword,
               visible: showNew,
               onToggleVisible: () => setShowNew((v) => !v),
-              placeholder: 'Tối thiểu 8 ký tự'
+              placeholder: 'Tối thiểu 8 ký tự',
+              feedback: sameAsCurrent ? 'Mật khẩu mới phải khác mật khẩu hiện tại.' : '',
+              invalid: sameAsCurrent
             })}
 
             {/* Password strength checklist */}
@@ -224,7 +235,9 @@ export default function AccountSecurityScreen() {
               onChangeText: setConfirmPassword,
               visible: showConfirm,
               onToggleVisible: () => setShowConfirm((v) => !v),
-              placeholder: 'Nhập lại mật khẩu mới'
+              placeholder: 'Nhập lại mật khẩu mới',
+              feedback: confirmPassword ? (confirmationMatches ? 'Mật khẩu xác nhận đã khớp.' : 'Xác nhận mật khẩu chưa khớp với mật khẩu mới.') : '',
+              invalid: !!confirmPassword && !confirmationMatches
             })}
 
             <View style={styles.actionsRow}>
@@ -242,9 +255,9 @@ export default function AccountSecurityScreen() {
 
               <TouchableOpacity
                 activeOpacity={0.82}
-                disabled={busy || !ready}
+                disabled={busy || !ready || !canSave}
                 onPress={submit}
-                style={[styles.primaryBtn, { flex: 1 }, (busy || !ready) && { opacity: 0.6 }]}
+                style={[styles.primaryBtn, { flex: 1 }, (busy || !ready || !canSave) && { opacity: 0.6 }]}
                 accessibilityRole="button"
                 accessibilityLabel="Lưu mật khẩu mới"
               >
@@ -313,19 +326,22 @@ const styles = StyleSheet.create({
     borderColor: colors.blue,
     backgroundColor: '#FFFFFF',
     ...Platform.select({
-      ios: {
-        shadowColor: colors.blue,
-        shadowOffset: { width: 0, height: 0 },
-        shadowOpacity: 0.14,
-        shadowRadius: 5
-      },
-      web: {
-        boxShadow: '0 0 0 3px rgba(37, 99, 235, 0.12)'
-      }
+      web: { boxShadow: '0 0 0 3px rgba(37, 99, 235, 0.12)' }
     })
   },
   inputIcon: {
     marginRight: 9
+  },
+  inputWrapInvalid: {
+    borderColor: colors.rose
+  },
+  fieldFeedback: {
+    color: colors.emeraldText,
+    fontSize: 12,
+    lineHeight: 18
+  },
+  fieldFeedbackInvalid: {
+    color: colors.roseText
   },
   inputText: {
     flex: 1,

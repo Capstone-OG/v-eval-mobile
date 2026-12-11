@@ -327,6 +327,7 @@ export default function AccountScreen() {
           {!!hint && <Text style={styles.fieldHint}>{hint}</Text>}
         </View>
         <View
+          collapsable={false}
           style={[
             styles.inputWrap,
             isFocused && styles.inputWrapFocused,
@@ -1781,15 +1782,7 @@ const styles = StyleSheet.create({
     borderColor: colors.blue,
     backgroundColor: '#FFFFFF',
     ...Platform.select({
-      ios: {
-        shadowColor: colors.blue,
-        shadowOffset: { width: 0, height: 0 },
-        shadowOpacity: 0.14,
-        shadowRadius: 5
-      },
-      web: {
-        boxShadow: '0 0 0 3px rgba(37, 99, 235, 0.12)'
-      }
+      web: { boxShadow: '0 0 0 3px rgba(37, 99, 235, 0.12)' }
     })
   },
   inputWrapDisabled: {

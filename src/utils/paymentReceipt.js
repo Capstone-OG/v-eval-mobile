@@ -29,7 +29,6 @@ export function buildPaymentReceipt(payment, studentName) {
     { label: 'Hình thức', value: payment.counterAccountBankName || (/payos/i.test(payment.method || '') ? 'Chuyển khoản ngân hàng (QR)' : payment.method) || 'Chưa có thông tin' }
   ];
   if (payment.counterAccountName) rows.push({ label: 'Người nộp', value: payment.counterAccountName });
-  if (payment.counterAccountNumber) rows.push({ label: 'Số tài khoản', value: payment.counterAccountNumber });
   if (payment.transactionRef) rows.push({ label: 'Mã giao dịch', value: payment.transactionRef });
   rows.push({ label: payment.paidAt ? 'Thời gian thanh toán' : 'Thời gian tạo', value: timestamp(payment.paidAt || payment.createdAt) });
   const hasAmount = payment.amount !== null && payment.amount !== undefined && payment.amount !== '' && Number.isFinite(Number(payment.amount));
